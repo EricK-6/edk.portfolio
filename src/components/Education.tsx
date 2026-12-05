@@ -73,8 +73,10 @@ export default function Education() {
                 Pinehurst is the secondary entry and was out-shouting the
                 degree above it. Same information, chip-sized — the rosette and
                 the amber syllabus carry it without a box each. */}
-            <div className="mt-4">
-              <div className="mb-2 font-mono text-[11px] font-medium tracking-[0.16em] text-grey-500">
+            {/* the label and its chips on one line; on a narrow screen the
+                chips wrap under the label */}
+            <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2">
+              <div className="font-mono text-[11px] font-medium tracking-[0.16em] text-grey-500">
                 Diligence Awards
               </div>
               <div className="flex flex-wrap gap-1.5">

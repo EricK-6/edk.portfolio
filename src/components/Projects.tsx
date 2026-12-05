@@ -14,8 +14,11 @@ const DISCIPLINES = [
 ] as const
 
 // The same idea for the self-initiated shelf: what kind of system each one is.
+// Laid out two to a row, so this order is also the grid's: the two newest
+// builds on top, the club site and the booking API under them.
 const KINDS = [
   { id: 'fullstack', label: 'Full-stack' },
+  { id: 'ml', label: 'Machine Learning' },
   { id: 'frontend', label: 'Frontend' },
   { id: 'backend', label: 'Backend' },
 ] as const
@@ -26,23 +29,28 @@ function Columns({
   columns,
   items,
   equal = false,
+  perRow = 3,
 }: {
   columns: readonly { id: string; label: string }[]
   items: Project[]
   equal?: boolean
+  // 3 for the degree's three disciplines; 2 for the self-initiated four,
+  // which then read as a 2x2 of larger cards
+  perRow?: 2 | 3
 }) {
+  // only the columns that hold something, so the hairlines land between real neighbours
+  const filled = columns.filter(({ id }) => items.some((p) => p.discipline === id))
   return (
-    <div className="mt-6 grid gap-x-5 gap-y-9 sm:grid-cols-2 lg:grid-cols-3">
-      {columns.map(({ id, label }, i) => {
+    <div className={`mt-6 grid gap-x-5 gap-y-9 sm:grid-cols-2 ${perRow === 3 ? 'lg:grid-cols-3' : ''}`}>
+      {filled.map(({ id, label }, i) => {
         const group = items.filter((p) => p.discipline === id)
-        if (!group.length) return null
         return (
           // The hairline is a pseudo-element parked in the middle of the 20px
           // column gap, so the partition costs the columns no width and all
           // three stay exactly as wide as each other. Only from lg, where the
           // three really are side by side; narrower than that they wrap, and
           // the rule under each label does the separating on its own.
-          <div key={id} className={`relative flex flex-col ${i > 0 ? 'lg:before:absolute lg:before:-left-[10px] lg:before:top-1 lg:before:h-[calc(100%-0.5rem)] lg:before:w-px lg:before:bg-grey-200 lg:before:content-[""]' : ''}`}>
+          <div key={id} className={`relative flex flex-col ${perRow === 2 ? (i % 2 === 1 ? 'sm:before:absolute sm:before:-left-[10px] sm:before:top-1 sm:before:h-[calc(100%-0.5rem)] sm:before:w-px sm:before:bg-grey-200 sm:before:content-[""]' : '') : i > 0 ? 'lg:before:absolute lg:before:-left-[10px] lg:before:top-1 lg:before:h-[calc(100%-0.5rem)] lg:before:w-px lg:before:bg-grey-200 lg:before:content-[""]' : ''}`}>
             <div className="mb-4 border-b border-grey-200 pb-2 text-center font-mono text-[10px] uppercase tracking-[0.18em] text-grey-400">
               {label}
             </div>
@@ -95,13 +103,12 @@ export default function Projects() {
   //   uni      a third-width card, in its discipline's column
   //
   // Depth did not go anywhere: the build log is still one click away on the
-  // four that have one.
-  // Newest first on every shelf, so what I am doing now leads and the oldest
-  // work is the last thing read. `filter` hands back a new array, so sorting
-  // it in place leaves the authored order alone.
+  // ones that have one.
   // The awarded pair keeps the order it is written in rather than sorting by
   // date: the two rows alternate sides, so their order is a composition and
-  // not a chronology. The other two shelves are newest first.
+  // not a chronology. The self-initiated four are placed by KINDS, as a 2x2.
+  // The degree shelf is newest first within each column. `filter` hands back
+  // a new array, so sorting it in place leaves the authored order alone.
   const awarded = PROJECTS.filter((p) => p.shelf === 'awarded')
   const self = PROJECTS.filter((p) => p.shelf === 'self').sort(byRecent)
   const uni = PROJECTS.filter((p) => p.shelf === 'uni').sort(byRecent)
@@ -134,10 +141,11 @@ export default function Projects() {
         ))}
       </div>
 
-      {/* Half-width, so these two sit between the awarded rows and the degree
-          work: nobody set them, which is the whole reason they are here. */}
+      {/* Half-width, two to a row, so these sit between the awarded rows and
+          the degree work: nobody set them, which is the whole reason they are
+          here. The grid follows KINDS, not the dates. */}
       <SubLabel count={self.length} className="mt-14">Self-initiated</SubLabel>
-      <Columns columns={KINDS} items={self} />
+      <Columns columns={KINDS} items={self} perRow={2} />
 
       {/* One column a discipline, so the degree's range reads at a glance
           rather than as six cards in a row. The labels are lighter than the
@@ -631,6 +639,7 @@ const ICON_STYLES: Record<string, string> = {
   chart: 'text-orange-600/80',
   phone: 'text-emerald-600/80',
   database: 'text-teal-600/80',
+  hand: 'text-fuchsia-600/80',
 }
 
 const ICON_PATHS: Record<string, ReactNode> = {
@@ -685,6 +694,15 @@ const ICON_PATHS: Record<string, ReactNode> = {
     <>
       <rect x="7" y="2" width="10" height="20" rx="2" />
       <path d="M12 18h.01" />
+    </>
+  ),
+  // an open hand, four fingers and a thumb: the one project you sign to
+  hand: (
+    <>
+      <path d="M18 11V6a2 2 0 0 0-4 0" />
+      <path d="M14 10V4a2 2 0 0 0-4 0v2" />
+      <path d="M10 10.5V6a2 2 0 0 0-4 0v8" />
+      <path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-6-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15" />
     </>
   ),
 }

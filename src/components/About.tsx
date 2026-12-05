@@ -30,12 +30,12 @@ export default function About() {
             with <Bold>{CERTS.length} certs</Bold> to back it up.
           </p>
           <p>
-            I trained as a research assistant at <Bold>CARES</Bold>, working on robot soccer vision
+            I was a research trainee at <Bold>CARES</Bold>, working on robot soccer vision
             and TurtleBot navigation. I also taught robotics at <Bold>ciLab</Bold>, coaching student
             teams for national competitions.
           </p>
           <p>
-            I'm currently interning as a <Bold>Data Platform Engineer</Bold> at <Bold>Mercury NZ</Bold>, working
+            I'm currently a <Bold>Data Platform Intern</Bold> at <Bold>Mercury NZ</Bold>, working
             with Databricks on <Bold>AWS</Bold>. Outside of work, I drum with friends and train at the
             gym. Oh, and I love my vertical mouse.
           </p>

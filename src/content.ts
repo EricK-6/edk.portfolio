@@ -38,13 +38,14 @@ export type ResumeId = (typeof RESUMES)[number]['id']
 // so every phrase here must start with a consonant sound.
 export const HERO_PHRASES = [
   'solution that quietly helps people',
-  // the five I lead with, in the order I would tell them: Winnie, Spottern,
-  // PULSE, KEB, SLOTLY. Then the degree work by discipline, as the cards are laid out:
+  // the six I lead with, in the order I would tell them: Winnie, Spottern,
+  // PULSE, Fivean, KEB, SLOTLY. Then the degree work by discipline, as the cards are laid out:
   // software, firmware, hardware, newest first within each.
   // Plain words on purpose: the card blurbs carry the jargon, these should not.
   'robot that looks you in the eye',
   'tool that spots fraud and shows why',
   'mood tracker for what people post',
+  'translator from hand signs to speech',
   'website a whole club runs on',
   'lab booking tool that refuses clashes',
   'phone app that plans your meals',
@@ -92,7 +93,7 @@ export type Shelf = 'awarded' | 'self' | 'uni'
 
 // The column a university project sits in. The degree covers all three, and
 // saying which is which is the only thing six cards in a row cannot.
-export type Discipline = 'software' | 'firmware' | 'hardware' | 'backend' | 'fullstack' | 'frontend'
+export type Discipline = 'software' | 'firmware' | 'hardware' | 'backend' | 'fullstack' | 'frontend' | 'ml'
 
 export interface Project {
   title: string
@@ -270,7 +271,7 @@ export const PROJECTS: Project[] = [
     discipline: 'backend',
     blurb: 'Lab equipment booking API · Postgres refuses double bookings',
     icon: 'database',
-    tag: 'SQL · Personal Project',
+    tag: 'PostgreSQL · Personal Project',
     year: '2026',
     period: 'Oct 2026',
     role: 'Lab Equipment Booking System',
@@ -376,6 +377,69 @@ export const PROJECTS: Project[] = [
         code: '04 · OUTCOME',
         body: [
           'The Kinesis shard bills about $11 a month with no free tier, so the backend is deployed on demand and the hosted demo runs on a built-in simulation. 21 frontend and 8 backend tests run on every push. At real volume I would shard the ByTimestamp index, which keeps every record in one partition.',
+        ],
+      },
+    ],
+  },
+  {
+    title: 'Fivean',
+    slug: 'fivean',
+    floors: [4, 3],
+    shelf: 'self',
+    discipline: 'ml',
+    blurb: 'Sign language to captions and speech · PyTorch models in the browser',
+    icon: 'hand',
+    tag: 'PyTorch · Personal Project',
+    year: '2026',
+    period: 'Dec 2026',
+    role: 'Sign Language Communication Aid',
+    highlights: [
+      'Built a browser based communication aid with **MediaPipe and PyTorch models exported to JavaScript**, turning ASL fingerspelling and air drawn sketches into captions and speech on device.',
+      'Trained an ASL alphabet network on **2,122 licensed webcam samples to 98.7% held out accuracy** and a sketch CNN on 312k drawings to 95.3%, checking each exported model against PyTorch.',
+      'Wrote an **in browser trainer (backprop with Adam)** so users can teach the app their own signs in seconds, and detected **NZSL vowels from two hand fingertip geometry** without a dataset.',
+    ],
+    tech: ['Python', 'PyTorch', 'MediaPipe', 'TensorFlow.js', 'JavaScript', 'OpenCV', 'GitHub Actions'],
+    image: './fivean.webp', // also the video's poster
+    video: './fivean.mp4',
+    // portrait clip in a wide well: hold the laptop screen, not the desk
+    focus: '35% 45%',
+    links: [
+      { label: 'Deployed DEMO', href: 'https://erick-6.github.io/fivean/' },
+      { label: 'Git repo', href: 'https://github.com/EricK-6/fivean' },
+    ],
+    log: [
+      {
+        code: '01 · BRIEF',
+        body: [
+          'It started as a Python and OpenCV webcam demo that tracked my hand. Then the goal changed: a communication aid for people who cannot speak, that turns hand signs and air drawing into captions and speech. It had to open from a link on any laptop, with no install and no account, and the camera feed could never leave the device.',
+          'It has three modes. Sign Alphabet types ASL fingerspelling, with NZSL as a beta. Teach It Live learns signs you show it. Air Draw guesses what you sketch in the air and says it out loud.',
+        ],
+      },
+      {
+        code: '02 · ARCHITECTURE',
+        flow: [
+          { node: 'Webcam', does: 'frames stay in the browser tab and are never uploaded' },
+          { node: 'MediaPipe Hand Landmarker', does: '21 points per hand, on the GPU with a CPU fallback' },
+          { node: 'Features', does: 'points normalised to the wrist and hand size, mirrored for left hands' },
+          { node: 'Models', does: 'ASL network in plain JavaScript, sketch CNN in TensorFlow.js, your own signs trained live' },
+          { node: 'Speller', does: 'hold a letter to type it, lower your hand to end the word' },
+          { node: 'Web Speech', does: 'the caption appears on screen and is spoken aloud' },
+        ],
+        body: [
+          'Both models are trained in PyTorch, then exported with BatchNorm folded into the weights, so the browser does one matrix multiply per layer. NZSL has no public dataset, so the vowels come from geometry instead: which fingertip of the open hand the other index finger touches. Every other NZSL letter is taught by the person signing it.',
+        ],
+      },
+      {
+        code: '03 · SETBACK',
+        body: [
+          'The first ASL model trained well on two photo sets from Hugging Face. Before putting it on my portfolio I checked their licences, and neither had one, so I could not publish a model built on them. I retrained from scratch on ASLNow!, an MIT licensed set of 2,122 webcam letters. I added mirrored and 4:3 and 16:9 copies so it would work on any camera, and split validation by recording so near duplicate frames could not inflate the score.',
+          'Teach It Live began as a recurrent network in TensorFlow.js, which took too long to train in a browser tab. I replaced it with a small network written by hand, backprop and Adam included, and checked its gradients against numerical ones. It now trains in under five seconds.',
+        ],
+      },
+      {
+        code: '04 · OUTCOME',
+        body: [
+          'Live on GitHub Pages, deployed by GitHub Actions on every push. There is no server and no third party request: the models, libraries and fonts ship with the page. A test suite checks each model in the browser against its PyTorch output, to within 0.0001.',
         ],
       },
     ],
@@ -600,13 +664,22 @@ export const byRecent = (a: Project, b: Project) => recency(b) - recency(a)
 // Bullets are kept to a similar length on purpose: at the section's width
 // each one then sets a single line, so the list reads as an even block
 // instead of one two-line entry sitting above two one-line entries.
-export const EXPERIENCE = [
+export const EXPERIENCE: {
+  id: string
+  floor?: number
+  role: string
+  org: string
+  // a line under the org, such as the team; optional
+  detail?: string
+  period: string
+  image: string
+  bullets: string[]
+}[] = [
   {
     id: 'mercury',
     floor: 5,
-    role: 'Data Platform Engineer Intern',
+    role: 'Data Platform Intern',
     org: 'Mercury NZ',
-    detail: 'Data & Analytics Enablement Team',
     period: 'Nov 2026 - Present',
     image: './mercury.jpg',
     bullets: [
@@ -617,9 +690,8 @@ export const EXPERIENCE = [
   {
     id: 'cares',
     floor: 3,
-    role: 'Research Assistant Trainee',
+    role: 'Research Trainee',
     org: 'University of Auckland',
-    detail: 'CARES (Centre for Automation and Robotic Engineering Science)',
     period: 'Jul 2026 - Nov 2026',
     image: './UoA.jpg',
     bullets: [
@@ -710,8 +782,8 @@ export const STACK: Floor[] = [
     id: 'software',
     name: 'Software',
     title: 'Software people actually use.',
-    body: 'Android, desktop and web apps, and a booking API where the database itself makes a double booking impossible.',
-    tools: ['Java', 'Python', 'TypeScript', 'React.js', 'PostgreSQL'],
+    body: 'A browser app that reads hand signs and says them out loud, with PyTorch models running on the device so the camera never leaves it. Alongside it, Android, desktop and web apps.',
+    tools: ['Python', 'PyTorch', 'MediaPipe', 'JavaScript', 'React.js'],
   },
   {
     level: 5,
@@ -883,7 +955,7 @@ export const CLUBS = [
     mark: 'WEB3',
     role: 'Technical Executive',
     org: 'WEB3UOA',
-    detail: 'Technical Executive in Events Team',
+    detail: 'Events Team',
     period: 'Oct 2026 - Present',
     image: './web3.jpg',
     bullets: [
@@ -961,8 +1033,6 @@ export const ROLES: {
 
 // --- about -------------------------------------------------------------------
 
-const issuers = [...new Set(CERTS.map((c) => c.issuer))]
-
 // Every line here is verifiable further down the page: the roles in
 // Experience, the placements in Projects, the certificates in Certifications, the
 // counts from those lists themselves — which is why the counts are computed
@@ -974,10 +1044,10 @@ const issuers = [...new Set(CERTS.map((c) => c.issuer))]
 // context for all of it. The volunteering stays out: it is a section of its
 // own further down.
 export const HIGHLIGHTS = [
-  'Top 8 finalist · AWS×BNZ AI Hackathon 2026',
-  '3rd place · ECSE Design Competition 2025',
-  `${CERTS.length} cloud certifications · ${issuers.slice(0, -1).join(', ')}${issuers.length > 1 ? ' and ' : ''}${issuers.at(-1)}`,
-  `${PROJECTS.length} projects across cloud and robotics`,
-  'Data Platform Engineer Intern @ Mercury NZ',
-  'Research Assistant Trainee @ UoA',
+  'Top 8 finalist · AWS×BNZ AI Hackathon',
+  '3rd place · ECSE Design Competition',
+  `${CERTS.length} devops certifications · AWS and IaC`,
+  `${PROJECTS.length} projects across AI, Robotics & Cloud`,
+  'Data Platform Intern @ Mercury NZ',
+  'Research Trainee @ UoA CARES',
 ]

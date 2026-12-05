@@ -5,7 +5,8 @@
 // the energy monitor's display and the light board's six phototransistors,
 // the 16 bit LFSR from Flappy Universe with its actual taps, a UART frame
 // spelling two initials, a maze being searched the way the PhotonTracker
-// searches one, SLOTLY refusing an overlapping booking, Spottern's pipeline
+// searches one, SLOTLY refusing an overlapping booking, Fivean's 21 hand
+// landmarks spelling a word out loud, Spottern's pipeline
 // run once round the outline of a cloud.
 // Nothing is a stock icon. It is all drawn here, in code, with the Pen.
 //
@@ -765,6 +766,40 @@ function software(pen: Pen, pal: Palette, path: Pt[]) {
   bar(1, 9.5, 11, 'ok'); bar(1, 11, 13, 'ok')
   bar(2, 9, 12, 'ok'); bar(2, 11.5, 13, 'no')
   pen.text('20 AT ONCE  →  1 × 201,  19 × 409', -5.2, 3.9, { size: 0.14, color: hue, track: 0.03 })
+
+  // Fivean: an open hand as MediaPipe sees it, 21 landmarks and the bones
+  // between them, spelling a word that is then said out loud. It sits in the
+  // one clear corner, under the timeline and left of the way up.
+  const [hx, hy, hs] = [0.88, 5.2, 1.08]
+  const HAND: Pt[] = [
+    [0, 0],
+    [-0.18, -0.08], [-0.32, -0.2], [-0.42, -0.33], [-0.5, -0.45],
+    [-0.14, -0.5], [-0.17, -0.7], [-0.19, -0.83], [-0.2, -0.95],
+    [0, -0.52], [0, -0.74], [0, -0.88], [0, -1.0],
+    [0.13, -0.49], [0.16, -0.68], [0.18, -0.8], [0.19, -0.9],
+    [0.25, -0.43], [0.3, -0.57], [0.33, -0.67], [0.35, -0.76],
+  ].map(([u, v]): Pt => [hx + u * hs, hy + v * hs])
+  for (const chain of [[0, 1, 2, 3, 4], [0, 5, 6, 7, 8], [5, 9, 10, 11, 12], [9, 13, 14, 15, 16], [13, 17, 18, 19, 20], [0, 17]]) {
+    pen.line(chain.map((i) => HAND[i]), soft, 0.024)
+  }
+  HAND.forEach(([x, y], i) => pen.circle(x, y, [4, 8, 12, 16, 20].includes(i) ? 0.05 : 0.034, { fill: hue }))
+
+  // what the speller makes of it: two held letters, then the word spoken
+  const ry = 4.66
+  arrow(pen, [1.72, ry], [1, 0], soft, 0.13)
+  pen.line([[1.48, ry], [1.64, ry]], soft, 0.024)
+  ;['H', 'I'].forEach((ch, i) => {
+    pen.box(2.1 + i * 0.46, ry, 0.38, 0.44, { fill: glass, stroke: hue, lw: 0.03, r: 0.06 })
+    pen.text(ch, 2.1 + i * 0.46, ry + 0.08, { size: 0.22, color: line, align: 'center' })
+  })
+  pen.line([[2.9, ry], [3.12, ry]], soft, 0.024)
+  arrow(pen, [3.2, ry], [1, 0], soft, 0.13)
+  // a speaker, and the sound leaving it
+  const sx = 3.42
+  pen.poly([[sx, ry - 0.09], [sx + 0.1, ry - 0.09], [sx + 0.24, ry - 0.21], [sx + 0.24, ry + 0.21], [sx + 0.1, ry + 0.09], [sx, ry + 0.09]], { fill: line })
+  for (const r of [0.16, 0.3]) pen.arc(sx + 0.3, ry, r, -Math.PI / 3.2, Math.PI / 3.2, hue, 0.026)
+  pen.text('MEDIAPIPE  ·  PYTORCH', 1.48, 4.26, { size: 0.125, color: soft, track: 0.04 })
+  pen.text('21 POINTS  →  A TO Z  →  SPEECH', 1.48, 5.16, { size: 0.14, color: hue, track: 0.03 })
 
   port(pen, pal, V5, '', -1)
   pen.text('TO L5', V5[0], V5[1] + 0.82, { size: 0.13, color: soft, align: 'center', track: 0.04 })
