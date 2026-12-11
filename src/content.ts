@@ -525,8 +525,10 @@ export const PROJECTS: Project[] = [
       "Added a **Three.js 3D hero** that rebuilds the stack from each user's picks, falling back to a flat logo grid without WebGL, and packed **each whole blueprint into one share link**.",
     ],
     tech: ['JavaScript', 'Three.js', 'WebGL', 'HTML/CSS', 'Node.js'],
-    image: './vibeandstack.webp', // also the video's poster
-    video: './vibeandstack.mp4',
+    image: './vibeandstack.webp', // the project's own social card
+    // wider than the card's 16:10, so it is cut from the right, where the
+    // logo tiles run off the edge anyway, and the title stays whole
+    focus: 'left center',
     links: [
       { label: 'Deployed DEMO', href: 'https://erick-6.github.io/vibe-and-stack/' },
       { label: 'Git repo', href: 'https://github.com/EricK-6/vibe-and-stack' },
