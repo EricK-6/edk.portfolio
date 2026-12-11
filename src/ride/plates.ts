@@ -6,8 +6,9 @@
 // the 16 bit LFSR from Flappy Universe with its actual taps, a UART frame
 // spelling two initials, a maze being searched the way the PhotonTracker
 // searches one, SLOTLY refusing an overlapping booking, Fivean's 21 hand
-// landmarks spelling a word out loud, Spottern's pipeline
-// run once round the outline of a cloud.
+// landmarks spelling a word out loud, bLLaMe's commit to PR to issue links
+// strung along the way up, V&S's stack of slabs, Spottern's pipeline run once
+// round the outline of a cloud.
 // Nothing is a stock icon. It is all drawn here, in code, with the Pen.
 //
 // One wire on each plate is the signal's route across that floor. It enters
@@ -800,6 +801,43 @@ function software(pen: Pen, pal: Palette, path: Pt[]) {
   for (const r of [0.16, 0.3]) pen.arc(sx + 0.3, ry, r, -Math.PI / 3.2, Math.PI / 3.2, hue, 0.026)
   pen.text('MEDIAPIPE  ·  PYTORCH', 1.48, 4.26, { size: 0.125, color: soft, track: 0.04 })
   pen.text('21 POINTS  →  A TO Z  →  SPEECH', 1.48, 5.16, { size: 0.14, color: hue, track: 0.03 })
+
+  // bLLaMe: the way up to L5 is a repository's history. Commits sit on the
+  // signal's own wire, a branch leaves it and is merged back as a pull
+  // request, and that PR is tied to the issue it closed: the commit to PR to
+  // issue links the agent walks, and the one it cites.
+  const gx = V5[0]
+  const fork: Pt = [gx, 0.0]
+  const merge: Pt = [gx, 1.7]
+  pen.line([fork, [gx + 0.6, 0.6], [gx + 0.6, 1.1], merge], hue, 0.035)
+  for (const [x, y] of [fork, [gx, 0.75], [gx + 0.6, 0.6], [gx + 0.6, 1.1]] as Pt[]) {
+    pen.circle(x, y, 0.09, { fill: glass, stroke: line, lw: 0.03 })
+  }
+  pen.circle(merge[0], merge[1], 0.12, { fill: glass, stroke: hue, lw: 0.04 })
+  pen.circle(merge[0], merge[1], 0.045, { fill: hue })
+  // the issue, drawn the way GitHub draws one, and the link back to it
+  const issue: Pt = [gx - 0.68, merge[1]]
+  pen.line([[issue[0] + 0.19, issue[1]], [merge[0] - 0.14, merge[1]]], soft, 0.024, { dash: [0.06, 0.06] })
+  pen.circle(issue[0], issue[1], 0.17, { stroke: line, lw: 0.03 })
+  pen.circle(issue[0], issue[1], 0.045, { fill: line })
+  // and the citation the answer carries for it
+  pen.box(gx + 0.5, merge[1] + 0.34, 0.3, 0.3, { fill: hue, r: 0.06 })
+  pen.text('1', gx + 0.5, merge[1] + 0.41, { size: 0.19, color: INK, align: 'center' })
+  pen.text('COMMIT  →  PR  →  ISSUE', gx - 0.9, -0.3, { size: 0.125, color: soft, track: 0.03 })
+
+  // V&S: a stack picked layer by layer, as its 3D hero draws it, slabs with
+  // a logo on each front edge and the newest pick lit on top.
+  const [vx, a, b, t] = [4.78, 0.46, 0.22, 0.09]
+  for (let i = 0; i < 3; i++) {
+    const y = 4.74 - i * 0.3
+    const top = i === 2
+    const edge = top ? hue : soft
+    pen.poly([[vx - a, y], [vx, y + b], [vx, y + b + t], [vx - a, y + t]], { fill: 'rgba(5, 16, 30, 0.95)', stroke: edge, lw: 0.024 })
+    pen.poly([[vx + a, y], [vx, y + b], [vx, y + b + t], [vx + a, y + t]], { fill: 'rgba(5, 16, 30, 0.95)', stroke: edge, lw: 0.024 })
+    pen.poly([[vx - a, y], [vx, y - b], [vx + a, y], [vx, y + b]], { fill: top ? 'rgba(147, 197, 253, 0.18)' : glass, stroke: edge, lw: 0.028 })
+    pen.box(vx - a * 0.5, y + b * 0.5 + t * 0.5, 0.07, 0.07, { fill: edge, r: 0.015 })
+  }
+  pen.text('V&S  ·  THREE.JS', vx, 3.62, { size: 0.125, color: soft, align: 'center', track: 0.03 })
 
   port(pen, pal, V5, '', -1)
   pen.text('TO L5', V5[0], V5[1] + 0.82, { size: 0.13, color: soft, align: 'center', track: 0.04 })

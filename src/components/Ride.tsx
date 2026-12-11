@@ -125,7 +125,7 @@ function Typing({ still }: { still: boolean }) {
         </span>
       </span>
       {/* the phrase is decorative motion; this is the sentence AT reads */}
-      <span className="sr-only">embedded systems, robots, fraud detection, live dashboards, websites, energy monitors, FPGA games, analytics and Android apps.</span>
+      <span className="sr-only">embedded systems, robots, fraud detection, live dashboards, sign language translation, a code history agent, websites, energy monitors, FPGA games, analytics and Android apps.</span>
     </p>
   )
 }

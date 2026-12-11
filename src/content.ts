@@ -387,7 +387,7 @@ export const PROJECTS: Project[] = [
   {
     title: 'Fivean',
     slug: 'fivean',
-    floors: [4, 3],
+    floors: [4],
     shelf: 'self',
     discipline: 'ml',
     blurb: 'Sign language to captions and speech · PyTorch models in the browser',
@@ -853,9 +853,12 @@ export const EXPERIENCE: {
 // one signal up through them, and the terminal lists them with `stack`.
 //
 // A floor says what kind of engineering happens there, in the same plain voice
-// as the rest of the page. What was built on it is never typed here: it is
-// read off each project's `floors` and each role's `floor`, so a new project
-// lands on the right floor everywhere by itself.
+// as the rest of the page. Which projects were built on it is read off each
+// project's `floors` and each role's `floor`, so a new project lands on the
+// right floor everywhere by itself. The one thing typed here is `lead`: the
+// strongest work on the floor, which the body describes first and the list
+// under it names first. Every body is about the same length and leads with
+// that project, then the rest of the floor.
 export interface Floor {
   level: number
   id: string
@@ -864,6 +867,8 @@ export interface Floor {
   title: string
   body: string
   tools: string[]
+  // the slug of the project the floor leads with
+  lead: string
 }
 
 export const STACK: Floor[] = [
@@ -872,24 +877,27 @@ export const STACK: Floor[] = [
     id: 'silicon',
     name: 'Silicon',
     title: 'Boards and analog front ends.',
-    body: 'Signal conditioning, sensor boards and two-layer PCBs: simulated in LTSpice, laid out in Altium, then built and measured against a spec.',
+    body: 'A light board that finds a line by its 60 Hz flicker and an energy monitor PCB accurate to 5% of full scale: simulated in LTSpice, laid out in Altium.',
     tools: ['Altium Designer', 'LTSpice', 'Proteus'],
+    lead: 'autonomous-pathfinding-bot',
   },
   {
     level: 1,
     id: 'logic',
     name: 'Logic',
     title: 'A game written in gates.',
-    body: 'VHDL on an FPGA: a custom VGA sync generator, PLL clock division, and a hardware LFSR that decides where the next pipe goes.',
+    body: 'VHDL on an FPGA, for a game: a custom VGA sync generator, PLL clock division, and a hardware LFSR that decides where the next pipe goes.',
     tools: ['VHDL', 'DE0-CV FPGA', 'Intel Quartus Prime', 'ModelSim'],
+    lead: 'flappy-universe',
   },
   {
     level: 2,
     id: 'firmware',
     name: 'Firmware',
     title: 'Bare-metal C, no OS underneath.',
-    body: 'Embedded C on ATmega328P and PSoC 5: ADC sampling, servo and motor control and UART, all running at once with nothing underneath to lean on.',
+    body: "An ADC interrupt on an ATmega328P that works out RMS voltage, current and power in real time, motor control on a PSoC 5, and a robot's face, arms and voice.",
     tools: ['Embedded C', 'ATmega328P', 'PSoC', 'Atmel AVR'],
+    lead: 'smart-energy-monitor',
   },
   {
     level: 3,
@@ -898,30 +906,34 @@ export const STACK: Floor[] = [
     title: 'Machines that sense, plan and move.',
     body: 'A traffic sign classifier steering a robot in real time, BFS path planning through a projected maze, and LiDAR navigation on a TurtleBot2 in ROS.',
     tools: ['ROS', 'OpenCV', 'scikit-learn', 'Embedded Linux'],
+    lead: 'embedded-vision-jetbot',
   },
   {
     level: 4,
     id: 'software',
     name: 'Software',
     title: 'Software people actually use.',
-    body: 'A browser app that reads hand signs and says them out loud, with PyTorch models running on the device so the camera never leaves it. Alongside it, Android, desktop and web apps.',
-    tools: ['Python', 'PyTorch', 'MediaPipe', 'JavaScript', 'React.js'],
+    body: 'An agent that explains why code changed, citing the commits behind it, and a browser app that turns hand signs into speech. Plus Android, desktop and web apps.',
+    tools: ['Python', 'LangGraph', 'PyTorch', 'JavaScript', 'React.js'],
+    lead: 'bllame',
   },
   {
     level: 5,
     id: 'cloud',
     name: 'Cloud',
     title: 'Serverless, and defined as code.',
-    body: 'Event-driven pipelines on AWS with Lambda, Bedrock and Kinesis, infrastructure in Terraform and SAM, and a data platform internship on Databricks.',
+    body: 'A fraud pipeline where Bedrock reads bank statements and cites its evidence, a live sentiment stream on Kinesis, and a data platform internship on Databricks.',
     tools: ['AWS', 'Terraform', 'Databricks', 'Docker'],
+    lead: 'spottern',
   },
 ]
 
-// What was built on a floor: the projects that mostly live there first, then
-// the ones that only pass through it, newest first within each.
+// What was built on a floor: its lead, then the projects that mostly live
+// there, then the ones that only pass through it, newest first within each.
 export function projectsOn(level: number): Project[] {
   const on = PROJECTS.filter((p) => p.floors.includes(level))
-  const rank = (p: Project) => (p.floors[0] === level ? 0 : 1)
+  const lead = STACK[level]?.lead
+  const rank = (p: Project) => (p.slug === lead ? -1 : p.floors[0] === level ? 0 : 1)
   return on.sort((a, b) => rank(a) - rank(b) || byRecent(a, b))
 }
 
