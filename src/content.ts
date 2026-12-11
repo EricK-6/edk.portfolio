@@ -212,7 +212,7 @@ export const PROJECTS: Project[] = [
       'Built a serverless fraud pipeline with **AWS (S3, Lambda, Textract, Bedrock, DynamoDB)**, using Claude Opus 4.8 on Bedrock **to extract and flag anomalies from bank statements** with cited transaction evidence.',
       'Led a team of three new collaborators, **proposing the solution to BNZ** from prior experience with serverless AWS pipelines and coordinating development through **Agile practices**, placing **top 8 among 20+ teams**.',
     ],
-    tech: ['AWS Lambda', 'Amazon Textract', 'Amazon Bedrock', 'Claude Opus 4.8', 'DynamoDB', 'Amazon S3', 'Amazon SNS', 'AWS SAM', 'React.js'],
+    tech: ['Lambda', 'Textract', 'Bedrock', 'Claude Opus 4.8', 'DynamoDB', 'S3', 'Amazon SNS', 'AWS SAM', 'React'],
     image: './spottern.webp', // also the video's poster
     video: './spottern.mp4',
     // 2940x1436. A dashboard is the one thing you cannot crop — a slice off
@@ -283,7 +283,7 @@ export const PROJECTS: Project[] = [
       'Wrote **24 integration tests** against a real Postgres, using a 20 request concurrency test to expose a deadlock and row level locking to fix it, cutting failures from 5 in 10 runs to 0 in 20.',
       'Defined the API\'s **AWS infrastructure (VPC, RDS, EC2) in Terraform**, applying my Terraform Associate certification, and packaged it as a **non root Docker** image with GitHub Actions CI.',
     ],
-    tech: ['SQL', 'PostgreSQL', 'Express.js', 'Docker', 'Terraform', 'REST APIs', 'GitHub Actions'],
+    tech: ['SQL', 'Postgres', 'Express', 'Docker', 'Terraform', 'REST APIs', 'GitHub Actions'],
     image: './slotly.webp',
     letterbox: '#181820', // a terminal screenshot: shown whole on its own dark, not cropped to 16:10
     links: [
@@ -341,7 +341,7 @@ export const PROJECTS: Project[] = [
       'Replaced full table scans with a **bounded DynamoDB GSI query** to keep read latency low, and batched **Comprehend calls per Lambda invocation** to cut API overhead.',
       'Built a live React dashboard on AWS Amplify with a client-side simulation fallback and **GitHub Actions CI (21 frontend, 8 backend tests)**, applying **AWS certification fundamentals** hands-on.',
     ],
-    tech: ['Amazon Kinesis', 'AWS Lambda', 'Amazon Comprehend', 'DynamoDB', 'AWS SAM', 'GitHub Actions', 'React.js', 'AWS Amplify'],
+    tech: ['Kinesis', 'Lambda', 'Comprehend', 'DynamoDB', 'AWS SAM', 'GitHub Actions', 'React', 'AWS Amplify'],
     image: './pulse.webp',
     video: './pulse.mp4',
     links: [
@@ -583,7 +583,7 @@ export const PROJECTS: Project[] = [
       "Delivered the Korean Engineering Body's **first website** with **React 19, Vite, and React Bootstrap**, giving the club a centralised hub for events, registration links, and updates.",
       'Collaborated with **senior software students** through the KEB Project Playground competition, shipping a **production ready platform** from scratch.',
     ],
-    tech: ['JavaScript', 'React.js', 'HTML/CSS', 'Node.js'],
+    tech: ['JavaScript', 'React', 'HTML/CSS', 'Node.js'],
     image: './KEBWebDesign.webp',
     links: [
       { label: 'Deployed DEMO', href: 'https://keb-project.vercel.app/' },
@@ -914,7 +914,7 @@ export const STACK: Floor[] = [
     name: 'Software',
     title: 'Software people actually use.',
     body: 'An agent that explains why code changed, citing the commits behind it, and a browser app that turns hand signs into speech. Plus Android, desktop and web apps.',
-    tools: ['Python', 'LangGraph', 'PyTorch', 'JavaScript', 'React.js'],
+    tools: ['Python', 'LangGraph', 'PyTorch', 'JavaScript', 'React'],
     lead: 'bllame',
   },
   {
@@ -944,13 +944,13 @@ export const floorCode = (level: number) => `L${level}`
 
 // --- skills ------------------------------------------------------------------
 
-// Four groups, read straight off the two CVs' skills rows.
+// Five groups, read straight off the two CVs' skills rows.
 export const SKILL_GROUPS = [
   {
     id: 'languages',
     label: 'Programming Languages',
     // The SWE CV's own first row, plus VHDL — that one is a language on the
-    // EEE CV and has nowhere else to sit here. React.js lives under Frameworks
+    // EEE CV and has nowhere else to sit here. React lives under Frameworks
     // & Tools instead, which is where the SWE CV files it.
     items: ['Python', 'C/C++', 'Java', 'JavaScript', 'TypeScript', 'HTML/CSS', 'SQL', 'R', 'VHDL', 'MIPS Assembly', 'MATLAB'],
   },
@@ -966,12 +966,18 @@ export const SKILL_GROUPS = [
   {
     id: 'frameworks-tools',
     label: 'Frameworks & Tools',
-    items: ['React.js', 'Tailwind CSS', 'Node.js', 'Express.js', 'PostgreSQL', 'JUnit', 'ROS', 'REST APIs', 'Spring Boot', 'PySpark', 'Git', 'Android Studio', 'Figma', 'Embedded Linux'],
+    items: ['React', 'Three.js', 'Tailwind CSS', 'Node.js', 'Express', 'FastAPI', 'Postgres', 'JUnit', 'REST APIs', 'Spring Boot', 'PySpark', 'Git', 'Android Studio', 'Figma', 'Embedded Linux', 'ROS'],
   },
   {
     id: 'hardware-eda',
     label: 'Hardware Tools',
     items: ['Altium Designer', 'LTSpice', 'Intel Quartus Prime', 'ModelSim', 'PSoC', 'Atmel AVR', 'Proteus', 'AutoCAD'],
+  },
+  {
+    id: 'ai-ml',
+    label: 'AI & ML',
+    // The SWE CV's own AI & ML row, as it is written there.
+    items: ['PyTorch', 'scikit-learn', 'Pandas', 'NumPy', 'OpenCV', 'MediaPipe', 'LangGraph', 'LangChain', 'Ollama', 'RAG', 'MCP'],
   },
 ]
 

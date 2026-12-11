@@ -2,7 +2,7 @@ import Section from './Section'
 import Reveal from './Reveal'
 import { SKILL_GROUPS } from '../content'
 
-// Four groups, read straight off the two CVs' skills rows (the lists
+// Five groups, read straight off the two CVs' skills rows (the lists
 // themselves live in content.ts).
 //
 // This section used to carry a logo beside every one of the thirty-seven
@@ -18,12 +18,15 @@ import { SKILL_GROUPS } from '../content'
 export default function Skills() {
   return (
     <Section id="skills" kicker="Skills" title="What I work with" wide>
-      {/* Two across, not three. The groups hold 11, 14, 10 and 7 items — close
-          enough in length to sit level in a 2x2, where a three-column split
-          left one tall column towering over two short ones. */}
+      {/* Two across, not three. The groups hold 11, 12, 16, 8 and 11 items:
+          close enough in length to sit level two to a row, where a
+          three-column split left one tall column towering over two short
+          ones. An odd group out at the end keeps the same width as the rest and
+          is centred under the row above it (half of the grid less half the
+          40px gap), rather than hanging on one side. */}
       <div className="grid gap-x-10 gap-y-9 sm:grid-cols-2">
         {SKILL_GROUPS.map((g, i) => (
-          <Reveal key={g.label} delay={i * 70}>
+          <Reveal key={g.label} delay={i * 70} className={i === SKILL_GROUPS.length - 1 && SKILL_GROUPS.length % 2 === 1 ? 'sm:col-span-2 sm:mx-auto sm:w-[calc(50%-20px)]' : ''}>
             <div className="flex items-baseline gap-3 border-b border-grey-200 pb-2.5">
               <h3 className="font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-grey-500">
                 {g.label}
