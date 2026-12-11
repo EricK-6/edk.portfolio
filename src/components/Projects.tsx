@@ -14,46 +14,63 @@ const DISCIPLINES = [
 ] as const
 
 // The same idea for the self-initiated shelf: what kind of system each one is.
-// Laid out two to a row, so this order is also the grid's: the two newest
-// builds on top, the club site and the booking API under them.
-const KINDS = [
-  { id: 'fullstack', label: 'Full-stack' },
-  { id: 'ml', label: 'Machine Learning' },
-  { id: 'frontend', label: 'Frontend' },
-  { id: 'backend', label: 'Backend' },
-] as const
+// These do not fall into columns the way the degree does, so a label sits over
+// the run of cards it names instead: neighbours of the same kind share one.
+// The two learning projects read as one kind, so they share one too.
+const KINDS: Record<string, string> = {
+  fullstack: 'Full-stack',
+  ml: 'AI & ML',
+  ai: 'AI & ML',
+  frontend: 'Frontend',
+  backend: 'Backend',
+}
+
+// The self-initiated shelf in reading order, three to a row like the degree's:
+// PULSE, Fivean and bLLaMe on top, KEB, V&S and SLOTLY under them. A project
+// not listed here still shows, after these, newest first.
+const SELF_ORDER = ['sentiment-pulse', 'fivean', 'bllame', 'keb-web-design', 'vibe-and-stack', 'slotly']
+const selfRank = (p: Project) => {
+  const i = SELF_ORDER.indexOf(p.slug)
+  return i === -1 ? SELF_ORDER.length : i
+}
+
+// The hairline is a pseudo-element parked in the middle of the 20px column
+// gap, so the partition costs the columns no width and all three stay exactly
+// as wide as each other. Only from lg, where the three really are side by
+// side; narrower than that they wrap, and the rule under each label does the
+// separating on its own.
+const HAIRLINE =
+  'lg:before:absolute lg:before:-left-[10px] lg:before:top-1 lg:before:h-[calc(100%-0.5rem)] lg:before:w-px lg:before:bg-grey-200 lg:before:content-[""]'
+
+function KindLabel({ children }: { children: ReactNode }) {
+  return (
+    <div className="mb-4 border-b border-grey-200 pb-2 text-center font-mono text-[10px] uppercase tracking-[0.18em] text-grey-400">
+      {children}
+    </div>
+  )
+}
 
 // One column a kind of work, each under its own label, so the range reads at a
-// glance rather than as a row of cards. `equal` pins the card height.
+// glance rather than as a row of cards. `equal` gives every card one height
+// (see ProjectCard), so the cards line up across the columns.
 function Columns({
   columns,
   items,
   equal = false,
-  perRow = 3,
 }: {
   columns: readonly { id: string; label: string }[]
   items: Project[]
   equal?: boolean
-  // 3 for the degree's three disciplines; 2 for the self-initiated four,
-  // which then read as a 2x2 of larger cards
-  perRow?: 2 | 3
 }) {
   // only the columns that hold something, so the hairlines land between real neighbours
   const filled = columns.filter(({ id }) => items.some((p) => p.discipline === id))
   return (
-    <div className={`mt-6 grid gap-x-5 gap-y-9 sm:grid-cols-2 ${perRow === 3 ? 'lg:grid-cols-3' : ''}`}>
+    <div className="mt-6 grid gap-x-5 gap-y-9 sm:grid-cols-2 lg:grid-cols-3">
       {filled.map(({ id, label }, i) => {
         const group = items.filter((p) => p.discipline === id)
         return (
-          // The hairline is a pseudo-element parked in the middle of the 20px
-          // column gap, so the partition costs the columns no width and all
-          // three stay exactly as wide as each other. Only from lg, where the
-          // three really are side by side; narrower than that they wrap, and
-          // the rule under each label does the separating on its own.
-          <div key={id} className={`relative flex flex-col ${perRow === 2 ? (i % 2 === 1 ? 'sm:before:absolute sm:before:-left-[10px] sm:before:top-1 sm:before:h-[calc(100%-0.5rem)] sm:before:w-px sm:before:bg-grey-200 sm:before:content-[""]' : '') : i > 0 ? 'lg:before:absolute lg:before:-left-[10px] lg:before:top-1 lg:before:h-[calc(100%-0.5rem)] lg:before:w-px lg:before:bg-grey-200 lg:before:content-[""]' : ''}`}>
-            <div className="mb-4 border-b border-grey-200 pb-2 text-center font-mono text-[10px] uppercase tracking-[0.18em] text-grey-400">
-              {label}
-            </div>
+          <div key={id} className={`relative flex flex-col ${i > 0 ? HAIRLINE : ''}`}>
+            <KindLabel>{label}</KindLabel>
             <div className={`flex flex-1 flex-col gap-5 ${equal ? '' : '[&>article]:flex-1'}`}>
               {group.map((p) => (
                 <ProjectCard key={p.title} project={p} equal={equal} />
@@ -62,6 +79,46 @@ function Columns({
           </div>
         )
       })}
+    </div>
+  )
+}
+
+// Written out whole so Tailwind sees every class it has to generate.
+const SPAN = ['', 'lg:col-span-1', 'lg:col-span-2', 'lg:col-span-3']
+const COLS = ['', 'lg:grid-cols-1', 'lg:grid-cols-2', 'lg:grid-cols-3']
+
+// The same grid and the same card as the degree's, read row by row. From lg,
+// where three sit side by side, a run of neighbours of one kind shares a label
+// across its cards (a run never crosses into the next row). Narrower than
+// that the rows reflow, so the runs are flattened with `contents` and every
+// card carries its kind on its own.
+function Cells({ items }: { items: Project[] }) {
+  const runs: { label: string; start: number; items: Project[] }[] = []
+  items.forEach((p, i) => {
+    const label = p.discipline ? KINDS[p.discipline] ?? '' : ''
+    const last = runs[runs.length - 1]
+    if (last && last.label === label && i % 3 !== 0) last.items.push(p)
+    else runs.push({ label, start: i, items: [p] })
+  })
+  return (
+    <div className="mt-6 grid gap-x-5 gap-y-9 sm:grid-cols-2 lg:grid-cols-3">
+      {runs.map(({ label, start, items: run }) => (
+        <div key={run[0].title} className={`contents lg:relative lg:flex lg:flex-col ${SPAN[run.length]} ${start % 3 > 0 ? HAIRLINE : ''}`}>
+          <div className="hidden lg:block">
+            <KindLabel>{label}</KindLabel>
+          </div>
+          <div className={`contents lg:grid lg:flex-1 lg:gap-x-5 ${COLS[run.length]}`}>
+            {run.map((p) => (
+              <div key={p.title} className="flex flex-col [&>article]:flex-1">
+                <div className="lg:hidden">
+                  <KindLabel>{label}</KindLabel>
+                </div>
+                <ProjectCard project={p} equal />
+              </div>
+            ))}
+          </div>
+        </div>
+      ))}
     </div>
   )
 }
@@ -99,18 +156,18 @@ export default function Projects() {
   // shelves, and the shelf a project sits on is also how big it is drawn:
   //
   //   awarded  a full-width row each, big enough for the clip to read
-  //   self     half-width: taken on outside any course, which is the point
+  //   self     a third-width card, three to a row, each under its kind
   //   uni      a third-width card, in its discipline's column
   //
   // Depth did not go anywhere: the build log is still one click away on the
   // ones that have one.
   // The awarded pair keeps the order it is written in rather than sorting by
   // date: the two rows alternate sides, so their order is a composition and
-  // not a chronology. The self-initiated four are placed by KINDS, as a 2x2.
+  // not a chronology. The self-initiated shelf is placed by SELF_ORDER.
   // The degree shelf is newest first within each column. `filter` hands back
   // a new array, so sorting it in place leaves the authored order alone.
   const awarded = PROJECTS.filter((p) => p.shelf === 'awarded')
-  const self = PROJECTS.filter((p) => p.shelf === 'self').sort(byRecent)
+  const self = PROJECTS.filter((p) => p.shelf === 'self').sort((a, b) => selfRank(a) - selfRank(b) || byRecent(a, b))
   const uni = PROJECTS.filter((p) => p.shelf === 'uni').sort(byRecent)
   const logs = PROJECTS.filter((p) => p.log).length
   return (
@@ -141,11 +198,11 @@ export default function Projects() {
         ))}
       </div>
 
-      {/* Half-width, two to a row, so these sit between the awarded rows and
-          the degree work: nobody set them, which is the whole reason they are
-          here. The grid follows KINDS, not the dates. */}
+      {/* The same cards as the degree work, so the two shelves read as one
+          body of work: nobody set these, which is the whole reason they sit
+          apart. The grid follows SELF_ORDER, not the dates. */}
       <SubLabel count={self.length} className="mt-14">Self-initiated</SubLabel>
-      <Columns columns={KINDS} items={self} perRow={2} />
+      <Cells items={self} />
 
       {/* One column a discipline, so the degree's range reads at a glance
           rather than as six cards in a row. The labels are lighter than the
@@ -436,8 +493,14 @@ function ProjectCard({ project, equal = false }: { project: Project; equal?: boo
     }
   }, [open])
 
+  // `equal` is a floor, not a fixed height: 33.5rem is what the tallest card
+  // (a build log and two buttons under two rows of tags) needs at the widest a
+  // three-up card gets, so on a desktop every card on both shelves is exactly
+  // this tall. On a tablet the 16:10 well grows with the card and a card may
+  // grow past it rather than cut off its own buttons. On a phone, one to a
+  // row, there is nothing to line up with, so each is as tall as it is.
   return (
-    <article id={project.slug} className={`card relative flex flex-col overflow-hidden !p-0 ${equal ? 'h-[27rem]' : 'h-full'}`}>
+    <article id={project.slug} className={`card relative flex flex-col overflow-hidden !p-0 ${equal ? 'sm:min-h-[33.5rem]' : 'h-full'}`}>
       {/* the part that turns over */}
       <div className="relative flex flex-1 flex-col">
         <div
@@ -640,6 +703,8 @@ const ICON_STYLES: Record<string, string> = {
   phone: 'text-emerald-600/80',
   database: 'text-teal-600/80',
   hand: 'text-fuchsia-600/80',
+  branch: 'text-pink-600/80',
+  layers: 'text-blue-600/80',
 }
 
 const ICON_PATHS: Record<string, ReactNode> = {
@@ -703,6 +768,24 @@ const ICON_PATHS: Record<string, ReactNode> = {
       <path d="M14 10V4a2 2 0 0 0-4 0v2" />
       <path d="M10 10.5V6a2 2 0 0 0-4 0v8" />
       <path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-6-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15" />
+    </>
+  ),
+  // a git branch, a trunk and the commit it split from: the one project that
+  // reads a repository's history
+  branch: (
+    <>
+      <path d="M6 3v12" />
+      <circle cx="18" cy="6" r="3" />
+      <circle cx="6" cy="18" r="3" />
+      <path d="M18 9a9 9 0 0 1-9 9" />
+    </>
+  ),
+  // three stacked sheets: the one project about picking each layer of a stack
+  layers: (
+    <>
+      <path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z" />
+      <path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65" />
+      <path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65" />
     </>
   ),
 }

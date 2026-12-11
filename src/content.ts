@@ -38,16 +38,18 @@ export type ResumeId = (typeof RESUMES)[number]['id']
 // so every phrase here must start with a consonant sound.
 export const HERO_PHRASES = [
   'solution that quietly helps people',
-  // the six I lead with, in the order I would tell them: Winnie, Spottern,
-  // PULSE, Fivean, KEB, SLOTLY. Then the degree work by discipline, as the cards are laid out:
+  // the eight I lead with, in the order I would tell them: Winnie, Spottern,
+  // PULSE, Fivean, bLLaMe, KEB, SLOTLY, V&S. Then the degree work by discipline, as the cards are laid out:
   // software, firmware, hardware, newest first within each.
   // Plain words on purpose: the card blurbs carry the jargon, these should not.
   'robot that looks you in the eye',
   'tool that spots fraud and shows why',
   'mood tracker for what people post',
   'translator from hand signs to speech',
+  'helper that explains why code changed',
   'website a whole club runs on',
   'lab booking tool that refuses clashes',
+  'map for choosing what an app is built with',
   'phone app that plans your meals',
   'forecasting app for the quarter ahead',
   'tiny car that sees the road',
@@ -91,9 +93,10 @@ export interface ProjectDocument {
 //   uni      built for the degree: a third-width card in its discipline's column
 export type Shelf = 'awarded' | 'self' | 'uni'
 
-// The column a university project sits in. The degree covers all three, and
-// saying which is which is the only thing six cards in a row cannot.
-export type Discipline = 'software' | 'firmware' | 'hardware' | 'backend' | 'fullstack' | 'frontend' | 'ml'
+// What kind of work a project is. On the degree shelf it is the column a card
+// sits in (software, firmware, hardware); on the self-initiated shelf it is
+// the label over the card, and ml and ai share one (see KINDS in Projects).
+export type Discipline = 'software' | 'firmware' | 'hardware' | 'backend' | 'fullstack' | 'frontend' | 'ml' | 'ai'
 
 export interface Project {
   title: string
@@ -445,6 +448,125 @@ export const PROJECTS: Project[] = [
     ],
   },
   {
+    title: 'bLLaMe',
+    slug: 'bllame',
+    floors: [4],
+    shelf: 'self',
+    discipline: 'ai',
+    blurb: 'Local AI agent that explains why code changed · LangGraph + RAG + MCP',
+    icon: 'branch',
+    tag: 'LangGraph · Personal Project',
+    year: '2026',
+    period: 'Dec 2026',
+    role: 'Code History AI Agent',
+    highlights: [
+      'Built a local **AI agent with LangGraph, LangChain and Ollama** that explains why code changed, tracing it through **git history, pull requests and issues** and citing every claim to its source.',
+      'Combined **RAG over ChromaDB** with exact git search and a 4,600 link commit to PR to issue graph, lifting a 12 question benchmark from **5 to 12 correct** and citing the right source on **7 of 8 held out questions**.',
+      'Served the agent as an **MCP server** for Claude Code and Cursor, kept its index fresh with **n8n workflows**, and built a **FastAPI** chat UI that streams each step onto a live evidence timeline.',
+    ],
+    tech: ['LangGraph', 'LangChain', 'Ollama', 'MCP', 'n8n', 'ChromaDB', 'FastAPI', 'Python', 'SQLite'],
+    image: './bllame.webp', // also the video's poster
+    video: './bllame.mp4',
+    links: [
+      { label: 'Git repo', href: 'https://github.com/EricK-6/bllame' },
+    ],
+    log: [
+      {
+        code: '01 · BRIEF',
+        body: [
+          'Code assistants explain what code does. The harder question is why: why an option was renamed, why a dependency disappeared. That answer is rarely in the code itself. It is spread across commit messages, pull request threads and issues.',
+          'bLLaMe, blame with an LLM inside, answers that question the way a developer would and cites where each part of the answer came from. It had to run on my own 8 GB laptop, with no API key and no cost. I tested it on pallets/click, a Python library with 3,439 commits, 740 pull requests and 724 issues.',
+        ],
+      },
+      {
+        code: '02 · ARCHITECTURE',
+        flow: [
+          { node: 'git · GitHub GraphQL', does: 'pulls every commit, pull request and issue into the index' },
+          { node: 'ChromaDB · SQLite', does: 'embeds them for semantic search, beside a graph of commit, PR and issue links' },
+          { node: 'LangGraph', does: 'plans, digs through git, searches, follows links, then grades the evidence and loops if it is thin' },
+          { node: 'Ollama · Qwen3 4B', does: 'writes a dated answer from the chosen evidence only' },
+          { node: 'FastAPI · MCP', does: 'streams each step to a web chat, and offers the same tools to Claude Code' },
+          { node: 'n8n', does: 'refreshes the index every 15 minutes or on a GitHub webhook' },
+        ],
+        body: [
+          'Semantic search finds text that sounds similar, not the change that caused something. So the agent also runs exact git searches and walks the links from a commit to the PR that merged it and the issue that PR closed. Every piece of evidence gets one comparable score, however it was found, and the answer may only cite what reached the final set.',
+        ],
+      },
+      {
+        code: '03 · SETBACK',
+        body: [
+          'The first model, Qwen3 4B in its thinking mode, spent three and a half minutes reasoning before every answer, and some of that reasoning leaked into the answers. Switching to its instruct build and letting the graph do the reasoning brought answers down to about a minute.',
+          'Then the first benchmark run got 5 of 12 questions right. The traces showed why: git searches matched moved files and changelog lines, a bug replaced strong leads with weaker ones, and the agent could go from a PR to its issue but never back. I fixed each in turn with code only searches, a rule that keeps the best lead per item, and a hop from issue back to PR. The score reached 12 of 12.',
+        ],
+      },
+      {
+        code: '04 · OUTCOME',
+        body: [
+          'On 8 questions written before any tuning, it found the right PR or issue for all 8 and cited it in 7. It runs from a browser chat, the terminal, Claude Code over MCP, or an n8n webhook, and 26 unit tests cover the citation and linking logic. A 4B model can still miss nuance in a long thread; a bigger one is a single setting away.',
+        ],
+      },
+    ],
+  },
+  {
+    title: 'V&S: Vibe & Stack',
+    slug: 'vibe-and-stack',
+    floors: [4],
+    shelf: 'self',
+    discipline: 'frontend',
+    blurb: 'Tech stack design playground · 802 cards · compatibility engine · Three.js hero',
+    icon: 'layers',
+    tag: 'Three.js · Personal Project',
+    year: '2026',
+    period: 'Dec 2026',
+    role: 'Tech Stack Design Playground',
+    highlights: [
+      'Built a tech stack design playground that walks beginners through **802 technologies across 52 categories**, then turns their picks into an **architecture diagram, decision log and AI brief**.',
+      'Wrote a **compatibility engine** that refuses parts that cannot work together and says why, adds missing dependencies on its own, and passes **25 tests** covering all 10 starter templates.',
+      "Added a **Three.js 3D hero** that rebuilds the stack from each user's picks, falling back to a flat logo grid without WebGL, and packed **each whole blueprint into one share link**.",
+    ],
+    tech: ['JavaScript', 'Three.js', 'WebGL', 'HTML/CSS', 'Node.js'],
+    image: './vibeandstack.webp', // also the video's poster
+    video: './vibeandstack.mp4',
+    links: [
+      { label: 'Deployed DEMO', href: 'https://erick-6.github.io/vibe-and-stack/' },
+      { label: 'Git repo', href: 'https://github.com/EricK-6/vibe-and-stack' },
+    ],
+    log: [
+      {
+        code: '01 · BRIEF',
+        body: [
+          'AI coding assistants will happily choose your database, framework and hosting for you. I wanted beginners to make those choices themselves first, so I built a map of every layer of a real product where each piece explains itself, and pieces that cannot work together refuse to merge and say why.',
+        ],
+      },
+      {
+        code: '02 · ARCHITECTURE',
+        flow: [
+          { node: 'Card data', does: '802 technologies, each declaring what it needs, provides and clashes with' },
+          { node: 'Compatibility engine', does: 'marks every card as fits, swaps, breaks or locked, with a plain English reason' },
+          { node: 'Horizontal journey', does: 'one category per screen, wheel driven on desktop, vertical on phones' },
+          { node: 'Three.js hero', does: 'the nine layers as slabs, rebuilt from your own picks' },
+          { node: 'Review', does: 'an architecture diagram, a decision log and an AI brief to hand your assistant' },
+        ],
+        body: [
+          'There is no framework, bundler or backend. The engine is plain JavaScript that runs in the browser and in Node, so the file the page uses is the same file the tests check. A whole blueprint, reasons included, is encoded into the share link.',
+        ],
+      },
+      {
+        code: '03 · SETBACK',
+        body: [
+          "The 3D hero fought back twice. Nine stacked slabs hid each other's logos, so I flattened the camera, widened the gaps and moved the logo tiles to each slab's front edges, the part the slab above never covers.",
+          'Then clicks started missing. A hovered slab slides towards you, and its label rode along with it, slipping out from under the cursor. Labels now pin to where each slab rests, and the stack stops tilting and breathing while the cursor is over it.',
+        ],
+      },
+      {
+        code: '04 · OUTCOME',
+        body: [
+          'Live on GitHub Pages on desktop, tablet and phone. 25 engine tests cover the compatibility rules and all 10 starter templates. Three.js loads only once WebGL is confirmed, and if it cannot, the page falls back to a flat logo grid.',
+        ],
+      },
+    ],
+  },
+  {
     title: 'KEB Web Design',
     slug: 'keb-web-design',
     floors: [4],
@@ -461,7 +583,7 @@ export const PROJECTS: Project[] = [
       "Delivered the Korean Engineering Body's **first website** with **React 19, Vite, and React Bootstrap**, giving the club a centralised hub for events, registration links, and updates.",
       'Collaborated with **senior software students** through the KEB Project Playground competition, shipping a **production ready platform** from scratch.',
     ],
-    tech: ['HTML/CSS', 'JavaScript', 'React.js', 'Node.js'],
+    tech: ['JavaScript', 'React.js', 'HTML/CSS', 'Node.js'],
     image: './KEBWebDesign.webp',
     links: [
       { label: 'Deployed DEMO', href: 'https://keb-project.vercel.app/' },
