@@ -113,6 +113,9 @@ export interface Project {
   hostedBy?: string[]
   // the kind of system it is; a project still being built has none yet
   role?: string
+  // the one result worth reading without turning the card over: a short
+  // line, drawn from the highlights, set on the front of a grid card
+  outcome?: string
   highlights?: string[]
   tech?: string[]
   image?: string
@@ -170,27 +173,27 @@ export const PROJECTS: Project[] = [
       {
         code: '01 · BRIEF',
         body: [
-          'Build a companion robot for the UoA ECSE Design Competition 2025 that can hold your gaze, wave, and talk back. An embedded system that reads as a character, not a circuit board.',
+          'Build a companion robot for the UoA ECSE Design Competition 2025 that can **hold your gaze, wave, and talk back**. An embedded system that **reads as a character, not a circuit board**.',
         ],
       },
       {
         code: '02 · BUILD',
         body: [
-          'Dual ATmega328P Nanos share the workload across servos for head and arm motion, an AI camera for face tracking, and audio peripherals for voice dialogue, all running simultaneously on hardware with no operating system underneath.',
-          'The enclosure was 3D modelled and printed across multiple design revisions, packing every board, servo, and speaker into a compact, durable, desk-friendly form factor.',
+          'Dual ATmega328P Nanos share the workload across servos for head and arm motion, an AI camera for face tracking, and audio peripherals for voice dialogue, all running simultaneously on hardware with **no operating system underneath**.',
+          'The enclosure was 3D modelled and printed across **multiple design revisions**, packing every board, servo, and speaker into a compact, durable, desk-friendly form factor.',
         ],
       },
       {
         code: '03 · SETBACK',
         body: [
-          "The enclosure fought back at the CAD stage. Winnie's parts are doll sized, small enough that measuring them by eye was hopeless and their true dimensions were genuinely hard to pin down.",
-          'The fix was proper metrology: vernier calipers and lab grade measurement equipment, one component at a time, recording actual sizes until the numbers could be trusted. Those measurements became the 3D CAD model the final enclosure was built from.',
+          "The enclosure fought back at the CAD stage. Winnie's parts are **doll sized**, small enough that measuring them by eye was hopeless and their true dimensions were genuinely hard to pin down.",
+          'The fix was **proper metrology**: vernier calipers and lab grade measurement equipment, one component at a time, recording actual sizes until the numbers could be trusted. Those measurements became the 3D CAD model the final enclosure was built from.',
         ],
       },
       {
         code: '04 · OUTCOME',
         body: [
-          '3rd place at the UoA ECSE Design Competition 2025, awarded by the Department of ECSE in September 2025.',
+          '**3rd place** at the UoA ECSE Design Competition 2025, awarded by the Department of ECSE in September 2025.',
         ],
       },
     ],
@@ -223,20 +226,20 @@ export const PROJECTS: Project[] = [
     shelf: 'awarded',
     rank: 'Top 8',
     links: [
-      { label: 'Deployed DEMO', href: 'https://erick-6.github.io/Spottern/' },
+      { label: 'Live demo', href: 'https://erick-6.github.io/Spottern/' },
       { label: 'Git repo', href: 'https://github.com/EricK-6/Spottern' },
     ],
     log: [
       {
         code: '01 · BRIEF',
         body: [
-          'The AWS×BNZ AI Hackathon 2026. Spottern reads a whole bank statement, sorts the spending, and flags anything unusual with a plain-language reason.',
+          'The AWS×BNZ AI Hackathon 2026. Spottern reads a whole bank statement, sorts the spending, and **flags anything unusual with a plain-language reason**.',
         ],
       },
       {
         code: '02 · TEAM',
         body: [
-          'I was grouped with two people I had never met. I volunteered to lead and met each of them one to one to find their strengths: one had strong front-end skills, the other real presentation experience. I split the work along those lines, took the AWS pipeline myself, and listened before deciding.',
+          'I was grouped with two people I had never met. **I volunteered to lead** and met each of them one to one to find their strengths: one had strong front-end skills, the other real presentation experience. I split the work along those lines, **took the AWS pipeline myself**, and listened before deciding.',
         ],
       },
       {
@@ -249,19 +252,19 @@ export const PROJECTS: Project[] = [
           { node: 'SNS · SES', does: 'alerts BNZ fraud-ops and the customer' },
         ],
         body: [
-          'The whole statement goes to the model at once, because duplicates and out-of-pattern spending only show up in context. A forced tool call with a JSON schema holds the answer to a contract: a category, a flag, a 0 to 1 score and a plain-language reason for every transaction, clamped on merge so a bad verdict can never corrupt a stored record.',
+          '**The whole statement goes to the model at once**, because duplicates and out-of-pattern spending only show up in context. A forced tool call with a JSON schema holds the answer to a contract: a category, a flag, a 0 to 1 score and a plain-language reason for every transaction, clamped on merge so **a bad verdict can never corrupt a stored record**.',
         ],
       },
       {
         code: '04 · SETBACK',
         body: [
-          "Bedrock was the wall. On the university's AWS account, InvokeModel was blocked by a Marketplace subscription policy only an org admin could lift. The Converse API was allowed, so I moved the categorize Lambda onto it and kept the structured output with a forced tool call. The demo cannot depend on any of that, so the frontend falls back to three sample statements with fraud planted in them, and the hosted demo runs on those.",
+          "Bedrock was the wall. On the university's AWS account, **InvokeModel was blocked** by a Marketplace subscription policy only an org admin could lift. The Converse API was allowed, so I **moved the categorize Lambda onto it** and kept the structured output with a forced tool call. The demo cannot depend on any of that, so the frontend falls back to three sample statements with fraud planted in them, and the hosted demo runs on those.",
         ],
       },
       {
         code: '05 · OUTCOME',
         body: [
-          "Top 8 of 20+ teams. We finished before the deadline and were invited to BNZ's office to present to the panel as finalists.",
+          "**Top 8 of 20+ teams**. We finished before the deadline and were invited to BNZ's office to **present to the panel as finalists**.",
         ],
       },
     ],
@@ -278,6 +281,7 @@ export const PROJECTS: Project[] = [
     year: '2026',
     period: 'Oct 2026',
     role: 'Lab Equipment Booking System',
+    outcome: '0 failures in 20 concurrent booking runs',
     highlights: [
       'Built a lab equipment booking REST API with **Express.js and PostgreSQL**, using an exclusion constraint (btree_gist, tstzrange) to make double booking impossible at the database level.',
       'Wrote **24 integration tests** against a real Postgres, using a 20 request concurrency test to expose a deadlock and row level locking to fix it, cutting failures from 5 in 10 runs to 0 in 20.',
@@ -293,7 +297,7 @@ export const PROJECTS: Project[] = [
       {
         code: '01 · BRIEF',
         body: [
-          "Inspired by a lab session this semester in the ECSE lab, where the equipment was overbooked. So I built a booking API for university lab equipment: FPGA boards, oscilloscopes and Raspberry Pis. The one rule that matters is that two students can never hold the same device at the same time, even if they press Book in the same instant.",
+          "Inspired by a lab session this semester in the ECSE lab, where the equipment was overbooked. So I built a booking API for university lab equipment: FPGA boards, oscilloscopes and Raspberry Pis. The one rule that matters is that **two students can never hold the same device at the same time**, even if they press Book in the same instant.",
         ],
       },
       {
@@ -306,20 +310,20 @@ export const PROJECTS: Project[] = [
           { node: 'Response', does: '201 for the winner, a clean 409 for everyone else' },
         ],
         body: [
-          'Most booking code checks "is this slot free?" and then inserts, which races: two requests can both see a free slot. SLOTLY skips the check and lets the database decide. Time ranges are half open, so a booking ending at 10:00 and one starting at 10:00 do not clash, and cancelled bookings are excluded so their slot is free again.',
+          'Most booking code checks "is this slot free?" and then inserts, which races: two requests can both see a free slot. SLOTLY skips the check and **lets the database decide**. Time ranges are half open, so a booking ending at 10:00 and one starting at 10:00 do not clash, and cancelled bookings are excluded so their slot is free again.',
         ],
       },
       {
         code: '03 · SETBACK',
         body: [
-          'My first concurrency test passed, so I made it harder: 20 simultaneous requests for the same slot, repeated for 10 rounds. Then it failed, about once in every two runs. Postgres was aborting some requests with "deadlock detected", so users would have seen a 500 error instead of a 409.',
-          'The cause was two exclusion checks waiting on each other. The fix was to lock the device row at the start of the transaction, so requests for the same device queue up while different devices never wait on each other. After that, 20 runs in a row passed with zero failures.',
+          'My first concurrency test passed, so I made it harder: 20 simultaneous requests for the same slot, repeated for 10 rounds. Then it failed, **about once in every two runs**. Postgres was aborting some requests with "**deadlock detected**", so users would have seen a 500 error instead of a 409.',
+          'The cause was two exclusion checks waiting on each other. The fix was to **lock the device row at the start of the transaction**, so requests for the same device queue up while different devices never wait on each other. After that, **20 runs in a row passed with zero failures**.',
         ],
       },
       {
         code: '04 · OUTCOME',
         body: [
-          '24 tests run against a real Postgres on every push, along with a Docker build and smoke test and Terraform format and validate checks. Removing the constraint makes all 20 concurrent requests succeed, which proves the tests catch the bug they exist for. The Terraform is validated but not applied, so it costs nothing to leave in the repo.',
+          '**24 tests run against a real Postgres** on every push, along with a Docker build and smoke test and Terraform format and validate checks. Removing the constraint makes all 20 concurrent requests succeed, which **proves the tests catch the bug they exist for**. The Terraform is validated but not applied, so it costs nothing to leave in the repo.',
         ],
       },
     ],
@@ -336,6 +340,7 @@ export const PROJECTS: Project[] = [
     year: '2026',
     period: 'Jun 2026',
     role: 'Real-time Sentiment Dashboard',
+    outcome: 'Streaming pipeline with 29 tests in CI',
     highlights: [
       'Built a serverless **streaming sentiment pipeline** on **AWS (Kinesis, Lambda, Comprehend, DynamoDB)** using SAM, with idempotent writes, partial batch retries and a DLQ to prevent data loss.',
       'Replaced full table scans with a **bounded DynamoDB GSI query** to keep read latency low, and batched **Comprehend calls per Lambda invocation** to cut API overhead.',
@@ -345,14 +350,14 @@ export const PROJECTS: Project[] = [
     image: './pulse.webp',
     video: './pulse.mp4',
     links: [
-      { label: 'Deployed DEMO', href: 'https://master.d3t61ak2oiedfz.amplifyapp.com/' },
+      { label: 'Live demo', href: 'https://master.d3t61ak2oiedfz.amplifyapp.com/' },
       { label: 'Git repo', href: 'https://github.com/EricK-6/sentiment-dashboard' },
     ],
     log: [
       {
         code: '01 · BRIEF',
         body: [
-          'A solo project to put certification study into practice: stream text in, classify its sentiment with a managed service, and watch it on a live dashboard, all defined as code.',
+          'A solo project to **put certification study into practice**: stream text in, classify its sentiment with a managed service, and watch it on a live dashboard, all defined as code.',
         ],
       },
       {
@@ -366,20 +371,20 @@ export const PROJECTS: Project[] = [
           { node: 'React on Amplify', does: 'polls every five seconds' },
         ],
         body: [
-          'The whole stack is one AWS SAM template.',
+          'The whole stack is **one AWS SAM template**.',
         ],
       },
       {
         code: '03 · FAILURE MODES',
         body: [
-          "Version one worked end to end and was still wrong twice. Kinesis delivers at least once, so a retry could write the same review twice, and every poll scanned the whole table. Using the producer's UUID as the key made retries idempotent, and a ByTimestamp index turned \"latest N\" into a bounded query.",
-          'Then the stream itself: one bad record used to fail its whole batch. Now only the failed records are retried, and whatever still fails after two retries lands in an SQS dead letter queue instead of disappearing.',
+          "Version one worked end to end and was **still wrong twice**. Kinesis delivers at least once, so a retry could write the same review twice, and every poll scanned the whole table. Using the producer's UUID as the key **made retries idempotent**, and a ByTimestamp index turned \"latest N\" into a bounded query.",
+          'Then the stream itself: one bad record used to fail its whole batch. Now **only the failed records are retried**, and whatever still fails after two retries lands in an **SQS dead letter queue** instead of disappearing.',
         ],
       },
       {
         code: '04 · OUTCOME',
         body: [
-          'The Kinesis shard bills about $11 a month with no free tier, so the backend is deployed on demand and the hosted demo runs on a built-in simulation. 21 frontend and 8 backend tests run on every push. At real volume I would shard the ByTimestamp index, which keeps every record in one partition.',
+          'The Kinesis shard bills about $11 a month with no free tier, so the backend is **deployed on demand** and the hosted demo runs on a built-in simulation. **21 frontend and 8 backend tests** run on every push. At real volume I would shard the ByTimestamp index, which keeps every record in one partition.',
         ],
       },
     ],
@@ -396,6 +401,7 @@ export const PROJECTS: Project[] = [
     year: '2026',
     period: 'Dec 2026',
     role: 'Sign Language Communication Aid',
+    outcome: '98.7% held out accuracy on ASL letters',
     highlights: [
       'Built a browser based communication aid with **MediaPipe and PyTorch models exported to JavaScript**, turning ASL fingerspelling and air drawn sketches into captions and speech on device.',
       'Trained an ASL alphabet network on **2,122 licensed webcam samples to 98.7% held out accuracy** and a sketch CNN on 312k drawings to 95.3%, checking each exported model against PyTorch.',
@@ -407,15 +413,15 @@ export const PROJECTS: Project[] = [
     // portrait clip in a wide well: hold the laptop screen, not the desk
     focus: '35% 45%',
     links: [
-      { label: 'Deployed DEMO', href: 'https://erick-6.github.io/fivean/' },
+      { label: 'Live demo', href: 'https://erick-6.github.io/fivean/' },
       { label: 'Git repo', href: 'https://github.com/EricK-6/fivean' },
     ],
     log: [
       {
         code: '01 · BRIEF',
         body: [
-          'It started as a Python and OpenCV webcam demo that tracked my hand. Then the goal changed: a communication aid for people who cannot speak, that turns hand signs and air drawing into captions and speech. It had to open from a link on any laptop, with no install and no account, and the camera feed could never leave the device.',
-          'It has three modes. Sign Alphabet types ASL fingerspelling, with NZSL as a beta. Teach It Live learns signs you show it. Air Draw guesses what you sketch in the air and says it out loud.',
+          'It started as a Python and OpenCV webcam demo that tracked my hand. Then the goal changed: **a communication aid for people who cannot speak**, that turns hand signs and air drawing into captions and speech. It had to open from a link on any laptop, with no install and no account, and **the camera feed could never leave the device**.',
+          'It has **three modes**. Sign Alphabet types ASL fingerspelling, with NZSL as a beta. Teach It Live learns signs you show it. Air Draw guesses what you sketch in the air and says it out loud.',
         ],
       },
       {
@@ -429,20 +435,20 @@ export const PROJECTS: Project[] = [
           { node: 'Web Speech', does: 'the caption appears on screen and is spoken aloud' },
         ],
         body: [
-          'Both models are trained in PyTorch, then exported with BatchNorm folded into the weights, so the browser does one matrix multiply per layer. NZSL has no public dataset, so the vowels come from geometry instead: which fingertip of the open hand the other index finger touches. Every other NZSL letter is taught by the person signing it.',
+          'Both models are trained in PyTorch, then exported with **BatchNorm folded into the weights**, so the browser does one matrix multiply per layer. NZSL has no public dataset, so **the vowels come from geometry instead**: which fingertip of the open hand the other index finger touches. Every other NZSL letter is taught by the person signing it.',
         ],
       },
       {
         code: '03 · SETBACK',
         body: [
-          'The first ASL model trained well on two photo sets from Hugging Face. Before putting it on my portfolio I checked their licences, and neither had one, so I could not publish a model built on them. I retrained from scratch on ASLNow!, an MIT licensed set of 2,122 webcam letters. I added mirrored and 4:3 and 16:9 copies so it would work on any camera, and split validation by recording so near duplicate frames could not inflate the score.',
-          'Teach It Live began as a recurrent network in TensorFlow.js, which took too long to train in a browser tab. I replaced it with a small network written by hand, backprop and Adam included, and checked its gradients against numerical ones. It now trains in under five seconds.',
+          'The first ASL model trained well on two photo sets from Hugging Face. Before putting it on my portfolio I checked their licences, and **neither had one**, so I could not publish a model built on them. I **retrained from scratch** on ASLNow!, an MIT licensed set of 2,122 webcam letters. I added mirrored and 4:3 and 16:9 copies so it would work on any camera, and split validation by recording so near duplicate frames could not inflate the score.',
+          'Teach It Live began as a recurrent network in TensorFlow.js, which took too long to train in a browser tab. I replaced it with **a small network written by hand**, backprop and Adam included, and checked its gradients against numerical ones. It now trains in **under five seconds**.',
         ],
       },
       {
         code: '04 · OUTCOME',
         body: [
-          'Live on GitHub Pages, deployed by GitHub Actions on every push. There is no server and no third party request: the models, libraries and fonts ship with the page. A test suite checks each model in the browser against its PyTorch output, to within 0.0001.',
+          'Live on GitHub Pages, deployed by GitHub Actions on every push. There is **no server and no third party request**: the models, libraries and fonts ship with the page. A test suite checks each model in the browser against its PyTorch output, **to within 0.0001**.',
         ],
       },
     ],
@@ -459,6 +465,7 @@ export const PROJECTS: Project[] = [
     year: '2026',
     period: 'Dec 2026',
     role: 'Code History AI Agent',
+    outcome: 'Benchmark lifted from 5 to 12 of 12 correct',
     highlights: [
       'Built a local **AI agent with LangGraph, LangChain and Ollama** that explains why code changed, tracing it through **git history, pull requests and issues** and citing every claim to its source.',
       'Combined **RAG over ChromaDB** with exact git search and a 4,600 link commit to PR to issue graph, lifting a 12 question benchmark from **5 to 12 correct** and citing the right source on **7 of 8 held out questions**.',
@@ -474,8 +481,8 @@ export const PROJECTS: Project[] = [
       {
         code: '01 · BRIEF',
         body: [
-          'Code assistants explain what code does. The harder question is why: why an option was renamed, why a dependency disappeared. That answer is rarely in the code itself. It is spread across commit messages, pull request threads and issues.',
-          'bLLaMe, blame with an LLM inside, answers that question the way a developer would and cites where each part of the answer came from. It had to run on my own 8 GB laptop, with no API key and no cost. I tested it on pallets/click, a Python library with 3,439 commits, 740 pull requests and 724 issues.',
+          'Code assistants explain what code does. **The harder question is why**: why an option was renamed, why a dependency disappeared. That answer is rarely in the code itself. It is spread across commit messages, pull request threads and issues.',
+          'bLLaMe, blame with an LLM inside, answers that question the way a developer would and **cites where each part of the answer came from**. It had to run on **my own 8 GB laptop, with no API key and no cost**. I tested it on pallets/click, a Python library with 3,439 commits, 740 pull requests and 724 issues.',
         ],
       },
       {
@@ -489,20 +496,20 @@ export const PROJECTS: Project[] = [
           { node: 'n8n', does: 'refreshes the index every 15 minutes or on a GitHub webhook' },
         ],
         body: [
-          'Semantic search finds text that sounds similar, not the change that caused something. So the agent also runs exact git searches and walks the links from a commit to the PR that merged it and the issue that PR closed. Every piece of evidence gets one comparable score, however it was found, and the answer may only cite what reached the final set.',
+          'Semantic search finds text that sounds similar, not the change that caused something. So the agent also runs **exact git searches** and walks the links from a commit to the PR that merged it and the issue that PR closed. Every piece of evidence gets one comparable score, however it was found, and the answer **may only cite what reached the final set**.',
         ],
       },
       {
         code: '03 · SETBACK',
         body: [
-          'The first model, Qwen3 4B in its thinking mode, spent three and a half minutes reasoning before every answer, and some of that reasoning leaked into the answers. Switching to its instruct build and letting the graph do the reasoning brought answers down to about a minute.',
-          'Then the first benchmark run got 5 of 12 questions right. The traces showed why: git searches matched moved files and changelog lines, a bug replaced strong leads with weaker ones, and the agent could go from a PR to its issue but never back. I fixed each in turn with code only searches, a rule that keeps the best lead per item, and a hop from issue back to PR. The score reached 12 of 12.',
+          'The first model, Qwen3 4B in its thinking mode, spent **three and a half minutes** reasoning before every answer, and some of that reasoning leaked into the answers. Switching to its instruct build and letting the graph do the reasoning brought answers down to **about a minute**.',
+          'Then the first benchmark run **got 5 of 12 questions right**. The traces showed why: git searches matched moved files and changelog lines, a bug replaced strong leads with weaker ones, and the agent could go from a PR to its issue but never back. I fixed each in turn with code only searches, a rule that keeps the best lead per item, and a hop from issue back to PR. The score **reached 12 of 12**.',
         ],
       },
       {
         code: '04 · OUTCOME',
         body: [
-          'On 8 questions written before any tuning, it found the right PR or issue for all 8 and cited it in 7. It runs from a browser chat, the terminal, Claude Code over MCP, or an n8n webhook, and 26 unit tests cover the citation and linking logic. A 4B model can still miss nuance in a long thread; a bigger one is a single setting away.',
+          'On 8 questions written before any tuning, it **found the right PR or issue for all 8 and cited it in 7**. It runs from a browser chat, the terminal, Claude Code over MCP, or an n8n webhook, and **26 unit tests** cover the citation and linking logic. A 4B model can still miss nuance in a long thread; a bigger one is a single setting away.',
         ],
       },
     ],
@@ -519,6 +526,7 @@ export const PROJECTS: Project[] = [
     year: '2026',
     period: 'Dec 2026',
     role: 'Tech Stack Design Playground',
+    outcome: '802 technologies, one compatibility engine',
     highlights: [
       'Built a tech stack design playground that walks beginners through **802 technologies across 52 categories**, then turns their picks into an **architecture diagram, decision log and AI brief**.',
       'Wrote a **compatibility engine** that refuses parts that cannot work together and says why, adds missing dependencies on its own, and passes **25 tests** covering all 10 starter templates.',
@@ -530,14 +538,14 @@ export const PROJECTS: Project[] = [
     // logo tiles run off the edge anyway, and the title stays whole
     focus: 'left center',
     links: [
-      { label: 'Deployed DEMO', href: 'https://erick-6.github.io/vibe-and-stack/' },
+      { label: 'Live demo', href: 'https://erick-6.github.io/vibe-and-stack/' },
       { label: 'Git repo', href: 'https://github.com/EricK-6/vibe-and-stack' },
     ],
     log: [
       {
         code: '01 · BRIEF',
         body: [
-          'AI coding assistants will happily choose your database, framework and hosting for you. I wanted beginners to make those choices themselves first, so I built a map of every layer of a real product where each piece explains itself, and pieces that cannot work together refuse to merge and say why.',
+          'AI coding assistants will happily choose your database, framework and hosting for you. I wanted beginners to **make those choices themselves first**, so I built a map of every layer of a real product where each piece explains itself, and pieces that cannot work together **refuse to merge and say why**.',
         ],
       },
       {
@@ -550,20 +558,20 @@ export const PROJECTS: Project[] = [
           { node: 'Review', does: 'an architecture diagram, a decision log and an AI brief to hand your assistant' },
         ],
         body: [
-          'There is no framework, bundler or backend. The engine is plain JavaScript that runs in the browser and in Node, so the file the page uses is the same file the tests check. A whole blueprint, reasons included, is encoded into the share link.',
+          '**There is no framework, bundler or backend**. The engine is plain JavaScript that runs in the browser and in Node, so the file the page uses is **the same file the tests check**. A whole blueprint, reasons included, is encoded into the share link.',
         ],
       },
       {
         code: '03 · SETBACK',
         body: [
-          "The 3D hero fought back twice. Nine stacked slabs hid each other's logos, so I flattened the camera, widened the gaps and moved the logo tiles to each slab's front edges, the part the slab above never covers.",
-          'Then clicks started missing. A hovered slab slides towards you, and its label rode along with it, slipping out from under the cursor. Labels now pin to where each slab rests, and the stack stops tilting and breathing while the cursor is over it.',
+          "The 3D hero fought back twice. Nine stacked slabs **hid each other's logos**, so I **flattened the camera, widened the gaps** and moved the logo tiles to each slab's front edges, the part the slab above never covers.",
+          'Then **clicks started missing**. A hovered slab slides towards you, and its label rode along with it, slipping out from under the cursor. **Labels now pin to where each slab rests**, and the stack stops tilting and breathing while the cursor is over it.',
         ],
       },
       {
         code: '04 · OUTCOME',
         body: [
-          'Live on GitHub Pages on desktop, tablet and phone. 25 engine tests cover the compatibility rules and all 10 starter templates. Three.js loads only once WebGL is confirmed, and if it cannot, the page falls back to a flat logo grid.',
+          'Live on GitHub Pages on desktop, tablet and phone. **25 engine tests** cover the compatibility rules and all 10 starter templates. Three.js loads only once WebGL is confirmed, and if it cannot, the page **falls back to a flat logo grid**.',
         ],
       },
     ],
@@ -580,6 +588,7 @@ export const PROJECTS: Project[] = [
     year: '2025',
     period: 'Aug 2025',
     role: 'Homepage for Club',
+    outcome: "The club's first website, shipped from scratch",
     hostedBy: ['Korean Engineering Body (KEB)'],
     highlights: [
       "Delivered the Korean Engineering Body's **first website** with **React 19, Vite, and React Bootstrap**, giving the club a centralised hub for events, registration links, and updates.",
@@ -588,32 +597,32 @@ export const PROJECTS: Project[] = [
     tech: ['JavaScript', 'React', 'HTML/CSS', 'Node.js'],
     image: './KEBWebDesign.webp',
     links: [
-      { label: 'Deployed DEMO', href: 'https://keb-project.vercel.app/' },
+      { label: 'Live demo', href: 'https://keb-project.vercel.app/' },
       { label: 'Git repo', href: 'https://github.com/Patrick-Sheng/keb-project' },
     ],
     log: [
       {
         code: '01 · BRIEF',
         body: [
-          "KEB Project Playground 2025, my first competition at university. Each team was set a mission: build something genuinely useful for the Korean Engineering Body. Ours was the club's first website, with a home page, an events listing with a sign-up form, and an About page for the executive team, built in about a week in React 19 with Vite, React Router and React Bootstrap.",
+          "KEB Project Playground 2025, **my first competition at university**. Each team was set a mission: build something genuinely useful for the Korean Engineering Body. Ours was the club's first website, with a home page, an events listing with a sign-up form, and an About page for the executive team, built **in about a week** in React 19 with Vite, React Router and React Bootstrap.",
         ],
       },
       {
         code: '02 · TEAM',
         body: [
-          'I was a junior engineering student on a team of senior software students, so the least experienced person in the room. I opened with a team discussion where each of us shared our strengths and weaknesses, and I went first, admitting my front-end gaps, so the others felt safe doing the same. We divided the work on that basis.',
+          'I was a junior engineering student on a team of senior software students, so **the least experienced person in the room**. I opened with a team discussion where each of us shared our strengths and weaknesses, and **I went first, admitting my front-end gaps**, so the others felt safe doing the same. We divided the work on that basis.',
         ],
       },
       {
         code: '03 · BUILD',
         body: [
-          "I took on the parts I could realistically catch up on fast, asking the seniors questions and learning as I went. The page I owned was About: the club's executive team as cards built from one reusable component, each with the team's role, the member's photo, and a link to their profile.",
+          "I took on the parts I could realistically catch up on fast, asking the seniors questions and learning as I went. The page I owned was About: the club's executive team as cards built from **one reusable component**, each with the team's role, the member's photo, and a link to their profile.",
         ],
       },
       {
         code: '04 · OUTCOME',
         body: [
-          "We delivered on time, and the site became the club's first website. What it taught me: being upfront about what you don't know is what actually lets a team move fast together.",
+          "We delivered on time, and the site became the club's first website. What it taught me: **being upfront about what you don't know** is what actually lets a team move fast together.",
         ],
       },
     ],
@@ -631,6 +640,7 @@ export const PROJECTS: Project[] = [
     period: 'Oct 2025',
     org: 'University of Auckland (UoA)',
     role: 'Embedded Energy Monitoring System',
+    outcome: 'Met a ±5% full scale accuracy spec',
     highlights: [
       'Designed a dual channel energy monitoring system, using **signal conditioned ADC sampling on an ATmega328P**, to compute RMS voltage, peak current, and average power in real time.',
       'Built and validated a double layer PCB, using **Altium Designer** and UART based output, **to meet a ±5% full scale accuracy spec** across a 2.5 to 7.5 VA load range.',
@@ -659,6 +669,7 @@ export const PROJECTS: Project[] = [
     period: 'Jun 2026',
     org: 'University of Auckland (UoA)',
     role: 'FPGA Game Implementation',
+    outcome: 'A real time VGA game, written in VHDL',
     highlights: [
       'Implemented a Flappy Bird style game in **VHDL**, using a custom VGA sync generator and PLL based clock division on a **DE0-CV FPGA**, to render real time sprite based gameplay.',
       'Built a **hardware LFSR random number generator**, using **shift register feedback logic**, to procedurally place pipe gaps and drive collision detection and scoring.',
@@ -683,6 +694,7 @@ export const PROJECTS: Project[] = [
     period: 'May 2026',
     org: 'University of Auckland (UoA)',
     role: 'Business Analytics Dashboard',
+    outcome: 'Report time cut from a day to under 30 s',
     highlights: [
       'Built a PyQt6 desktop analytics app with **pandas and Matplotlib**, automating a manual Excel workflow across **3 business units** and **52,000+ records**, cutting report time from a full day to **under 30 seconds**.',
       "Implemented three forecasting models across **36 months of data**, combining **scikit-learn** regression with a custom **NumPy** build of Holt's Exponential Smoothing, validated with MAE and RMSE.",
@@ -705,6 +717,7 @@ export const PROJECTS: Project[] = [
     period: 'Jun 2026',
     org: 'University of Auckland (UoA)',
     role: 'Android Meal Planning App',
+    outcome: 'Recipe details and meal plans on Firestore',
     highlights: [
       'Built the **DetailsActivity screen** with **Firebase Firestore** data binding and an image slider, displaying recipe steps, ingredients, and nutrition metrics for each food item.',
       'Implemented meal plan persistence through **SharedPreferences** backed food ID storage grouped by meal type, ensuring items added from the details screen appear under the correct meal plan header.',
@@ -722,6 +735,7 @@ export const PROJECTS: Project[] = [
     icon: 'bot',
     tag: 'Python · Team Project',
     role: 'Vision-based Traffic Robot',
+    outcome: '99.6% cross validation accuracy on signs',
     year: '2026',
     period: 'Oct 2026',
     org: 'University of Auckland (UoA)',
@@ -746,6 +760,7 @@ export const PROJECTS: Project[] = [
     icon: 'car',
     tag: 'Embedded C · Team Project',
     role: 'Autonomous Pathfinding Robot',
+    outcome: 'BFS paths verified on 46 maze routes',
     year: '2026',
     period: 'Oct 2026',
     org: 'University of Auckland (UoA)',

@@ -204,7 +204,7 @@ const COMMANDS: Command[] = [
       const project = findProject(key) ?? (node?.type === 'dir' ? findProject(node.anchor) : null)
       if (project) {
         const what2 = project.log ? 'log' : 'details'
-        out.push(L(dim('→ '), project.title, dim(project.log ? ': opening its build log' : ': turning its card over')))
+        out.push(L(dim('→ '), project.title, dim(project.log ? ': opening its build log' : ': opening its details')))
         ctx.goTo(project.slug)
         ctx.later(() => ctx.openProject(project.slug, what2), 500)
         if (ctx.small && !project.log) ctx.later(ctx.close, 450)

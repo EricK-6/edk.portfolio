@@ -53,7 +53,7 @@ function projectDir(p: Project): DirNode {
       ...(i ? [blank] : []),
       L(accent(entry.code)),
       ...(entry.flow ?? []).map((st, n) => L(dim(`${String(n + 1).padStart(2, '0')} `), strong(st.node), dim(`  ${st.does}`))),
-      ...entry.body.map((para) => L(para)),
+      ...entry.body.map((para) => rich(para)),
     ]))
   }
   for (const l of p.links) children[/demo/i.test(l.label) ? 'demo' : 'repo'] = { type: 'link', href: l.href }

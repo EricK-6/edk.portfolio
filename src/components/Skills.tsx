@@ -1,6 +1,7 @@
 import Section from './Section'
 import Reveal from './Reveal'
 import { SKILL_GROUPS } from '../content'
+import { projectsUsing, setTechFilter, techsFor, useTechFilter } from '../techFilter'
 
 // Five groups, read straight off the two CVs' skills rows (the lists
 // themselves live in content.ts).
@@ -15,9 +16,30 @@ import { SKILL_GROUPS } from '../content'
 // SQL is mush: the word "Python" is more legible than the Python logo. So the
 // marks are gone, and with them thirty-seven image requests. What is left is
 // the thing a reader was scanning for in the first place — the words.
+//
+// A skill that a project on the page was built with answers the next
+// question too: pressing it lights those projects up above and takes the
+// reader to the first of them. A skill no project lists (R, JUnit) stays a
+// plain word, so nothing offers a jump that lands nowhere.
+function pick(item: string) {
+  const techs = techsFor(item)
+  const hits = projectsUsing(techs)
+  if (!hits.length) return
+  setTechFilter({ label: item, techs })
+  // after the fade has started, so the reader lands on the lit work
+  requestAnimationFrame(() => document.getElementById(hits[0].slug)?.scrollIntoView({ block: 'start' }))
+}
+
 export default function Skills() {
+  const filter = useTechFilter()
   return (
-    <Section id="skills" kicker="Skills" title="What I work with" wide>
+    <Section
+      id="skills"
+      kicker="Skills"
+      title="What I work with"
+      subtitle="Pick one to see the projects it was used in."
+      wide
+    >
       {/* Two across, not three. The groups hold 11, 12, 16, 8 and 11 items:
           close enough in length to sit level two to a row, where a
           three-column split left one tall column towering over two short
@@ -36,14 +58,31 @@ export default function Skills() {
               </span>
             </div>
             <ul className="mt-3.5 flex flex-wrap gap-1.5">
-              {g.items.map((item) => (
-                <li
-                  key={item}
-                  className="rounded-md bg-grey-100 px-2.5 py-1 text-sm text-grey-800 ring-1 ring-inset ring-grey-200"
-                >
-                  {item}
-                </li>
-              ))}
+              {g.items.map((item) => {
+                const chip = 'rounded-md bg-grey-100 px-2.5 py-1 text-sm ring-1 ring-inset ring-grey-200'
+                const n = projectsUsing(techsFor(item)).length
+                const on = filter?.label === item
+                return (
+                  <li key={item}>
+                    {n > 0 ? (
+                      <button
+                        type="button"
+                        onClick={() => pick(item)}
+                        aria-pressed={on}
+                        title={`${n} ${n === 1 ? 'project' : 'projects'} built with ${item}`}
+                        data-track={`skill-${item}`}
+                        className={`${chip} cursor-pointer text-grey-800 transition-colors hover:text-grey-900 hover:ring-grey-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+                          on ? '!bg-accent/10 !text-accent-deep !ring-accent/30' : ''
+                        }`}
+                      >
+                        {item}
+                      </button>
+                    ) : (
+                      <span className={`inline-block ${chip} text-grey-600`}>{item}</span>
+                    )}
+                  </li>
+                )
+              })}
             </ul>
           </Reveal>
         ))}
