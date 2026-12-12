@@ -13,6 +13,7 @@ It's four pages, each one a normal scrolling document, and one idea runs through
 - **Off the clock.** I drum, so the home page keeps a drum machine: sixteen steps, four voices, every sound synthesised with the Web Audio API, and a pattern is one copyable link.
 - **Everything below the ride is paper.** A flat off-white document, a narrow reading measure, hairline rules between sections, and a header that lists the four pages and underlines the one you're on. Every page ends at the lake: the photograph from Queenstown that used to be the hero is now the footer.
 - **Command palette** (`Cmd`/`Ctrl + K`) and a **terminal** (`Ctrl + \``) that browses the page as a filesystem: `ls`, `cd` (it opens the right page and scrolls there), `cat`, `grep`, pipes, `stack`, `floor 3`, `open spottern` (opens its build log), `./spottern` (a replay of the pipeline). It works like a normal shell: you type, it prints, and `help` lists the commands.
+- **A chat helper** (bottom right) answers questions about me from the site's own words, cheapest step first: rules built from `content.ts`, then a small embedding model that runs in the browser (loaded only once someone types their own question), then a language model on a Cloudflare Worker that reads only a fact sheet of the site. See [`worker/README.md`](worker/README.md).
 - **The page never fights the scroll.** There's no wheel hijacking and no snap. The ride is a `position: sticky` stage inside a tall section: the scroll is only ever read, never taken over, so the scrollbar, `Cmd+F`, the keyboard and Back all behave. An earlier version of this site reinterpreted the wheel as travel between sections, and that cost all four.
 - **It steps aside.** With reduced motion on, on a window too short to hold it, or with no WebGL, the ride becomes a still board (or none) and the six floors become a plain list with the same words and links. Add `?flat` to the URL to see that version.
 
@@ -24,9 +25,10 @@ It's four pages, each one a normal scrolling document, and one idea runs through
 - [Tailwind CSS](https://tailwindcss.com/)
 - [Three.js](https://threejs.org/) for the ride, in a lazy chunk of its own
 - The Web Audio API for the drum machine: no samples, no library
+- [Transformers.js](https://huggingface.co/docs/transformers.js) for the chat's in-browser matcher, in a Web Worker
 - Hosted on **GitHub Pages**, deployed automatically with GitHub Actions
 
-There's no backend — all the content lives in one file, `src/content.ts`, and the contact form runs through [Formspree](https://formspree.io/).
+The site itself is static: all the content lives in one file, `src/content.ts`, and the contact form runs through [Formspree](https://formspree.io/). The one backend is the chat's Cloudflare Worker in `worker/`, on the free tier. It's optional: with `VITE_CHAT_API` unset, the chat keeps its first two steps and skips the language model.
 
 ## Running it locally
 
@@ -79,10 +81,17 @@ npm run deploy
 │   │   ├── plates.ts              # the six floors' artwork, drawn in code
 │   │   ├── pen.ts                 # the 2D pen that draws a floor and its signal paths
 │   │   └── lfsr.ts                # Flappy Universe's LFSR, used by the logic floor
+│   ├── chat/                      # the chat helper's three steps
+│   │   ├── bot.ts                 # rules: instant answers built from content.ts
+│   │   ├── semantic.ts            # the in-browser matcher (semantic.worker.ts runs the model)
+│   │   ├── llm.ts                 # streams an answer from the Worker
+│   │   └── facts.ts               # the fact sheet the Worker's model reads
 │   ├── shell/                     # the terminal's brain: a filesystem built from content.ts, commands, replays
 │   ├── main.tsx
 │   ├── router.ts                  # picks the page from the URL hash and lands on the section
 │   ├── sitemap.ts                 # the pages, their sections and their labels, in one place
+│   ├── techFilter.ts              # pick a tech on a tag or in Skills, and the projects built with it light up
+│   ├── sand.ts                    # one word turning into another, as sand (SandMark.tsx)
 │   ├── useOnScreen.ts             # pauses clips and experiments when off screen
 │   ├── index.css                  # Tailwind + my shared component classes + the ride's stage
 │   └── components/
@@ -101,10 +110,12 @@ npm run deploy
 │       ├── Contact.tsx            # Formspree contact form
 │       ├── Footer.tsx             # the lake, and what time it is in Auckland
 │       ├── CommandPalette.tsx     # Cmd/Ctrl + K
+│       ├── ChatDock.tsx           # the chat helper (src/chat does the work)
 │       ├── TerminalDock.tsx       # the terminal drawer (src/shell does the work)
 │       ├── Cursor.tsx             # the dot-and-trail cursor (fine pointers only)
 │       ├── Section.tsx            # shared section wrapper
 │       └── Reveal.tsx             # scroll-into-view animation
+├── worker/                        # the chat's Cloudflare Worker (its own README)
 ├── tailwind.config.js
 ├── tsconfig.json
 ├── vite.config.ts
