@@ -231,8 +231,8 @@ export default function Projects() {
           className="underline decoration-grey-300 underline-offset-2 transition-colors hover:text-grey-700"
         >
           Tailwind CSS
-        </a>{' '}
-        and{' '}
+        </a>
+        ,{' '}
         <a
           href="https://threejs.org/"
           target="_blank"
@@ -240,6 +240,16 @@ export default function Projects() {
           className="underline decoration-grey-300 underline-offset-2 transition-colors hover:text-grey-700"
         >
           Three.js
+        </a>{' '}
+        and{' '}
+        {/* the chat's in-browser model; the four Ts are a happy accident */}
+        <a
+          href="https://huggingface.co/docs/transformers.js"
+          target="_blank"
+          rel="noreferrer"
+          className="underline decoration-grey-300 underline-offset-2 transition-colors hover:text-grey-700"
+        >
+          Transformers.js
         </a>
         .
       </p>
