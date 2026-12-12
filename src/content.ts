@@ -969,7 +969,7 @@ export const SKILL_GROUPS = [
     // The SWE CV's own first row, plus VHDL — that one is a language on the
     // EEE CV and has nowhere else to sit here. React lives under Frameworks
     // & Tools instead, which is where the SWE CV files it.
-    items: ['Python', 'C/C++', 'Java', 'JavaScript', 'TypeScript', 'HTML/CSS', 'SQL', 'R', 'VHDL', 'MIPS Assembly', 'MATLAB'],
+    items: ['Python', 'C/C++', 'Java', 'JavaScript', 'TypeScript', 'Bash', 'HTML/CSS', 'SQL', 'R', 'VHDL', 'MIPS Assembly', 'MATLAB'],
   },
   {
     id: 'cloud-devops',
