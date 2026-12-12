@@ -994,7 +994,7 @@ export const SKILL_GROUPS = [
     id: 'ai-ml',
     label: 'AI & ML',
     // The SWE CV's own AI & ML row, as it is written there.
-    items: ['PyTorch', 'scikit-learn', 'Pandas', 'NumPy', 'OpenCV', 'MediaPipe', 'LangGraph', 'LangChain', 'Ollama', 'RAG', 'MCP'],
+    items: ['PyTorch', 'scikit-learn', 'OpenCV', 'MediaPipe', 'LangGraph', 'LangChain', 'Ollama', 'RAG', 'ChromaDB', 'MCP'],
   },
 ]
 
