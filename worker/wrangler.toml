@@ -1,0 +1,26 @@
+# The chat's language model, on Cloudflare's free plan. See worker/README.md.
+name = "erickk-chat"
+# The Cloudflare account to deploy to. An identifier, not a credential:
+# deploying still needs `npx wrangler login`.
+account_id = "60912144b01c5184e77e56d6924da392"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+
+[ai]
+binding = "AI"
+
+[vars]
+# Listed as free on Workers Free (changelog, 28 Jul 2026). Any Workers AI
+# text model that takes `messages` works here.
+MODEL = "@cf/google/gemma-4-26b-a4b-it"
+ALLOWED_ORIGINS = "https://erickk.cloud,https://www.erickk.cloud,http://localhost:5173,http://localhost:4173"
+
+# Eight questions a minute per visitor. If a deploy ever refuses this block,
+# delete it: the worker falls back to its own per-instance limit.
+[[ratelimits]]
+name = "LIMITER"
+namespace_id = "1001"
+
+  [ratelimits.simple]
+  limit = 8
+  period = 60

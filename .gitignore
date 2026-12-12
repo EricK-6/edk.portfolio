@@ -40,3 +40,6 @@ me-original.jpg
 assets-src/
 
 .DS_Store
+
+# Cloudflare wrangler local state (worker/)
+.wrangler/

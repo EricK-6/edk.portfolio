@@ -15,6 +15,7 @@ import Divider from './components/Divider'
 import CommandPalette from './components/CommandPalette'
 import Cursor from './components/Cursor'
 import TerminalDock from './components/TerminalDock'
+import ChatDock from './components/ChatDock'
 import { anchorOf, type SectionId } from './sitemap'
 import { usePage } from './router'
 
@@ -42,6 +43,7 @@ export default function App() {
       <Cursor />
       <CommandPalette />
       <TerminalDock />
+      <ChatDock />
       <Navbar page={page} />
 
       {/* The fixed header is 4rem tall and takes no room in the flow. Every

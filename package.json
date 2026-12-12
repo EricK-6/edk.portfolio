@@ -10,13 +10,16 @@
     "typecheck": "tsc --noEmit",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "deploy": "rm -rf node_modules && npm ci && npm run build && gh-pages -d dist"
+    "deploy": "rm -rf node_modules && npm ci && npm run build && gh-pages -d dist",
+    "chat:deploy": "npx wrangler@4 deploy --config worker/wrangler.toml",
+    "chat:typecheck": "tsc -p worker/tsconfig.json"
   },
   "dependencies": {
     "@fontsource-variable/fraunces": "^5.3.0",
     "@fontsource/caveat": "^5.2.8",
     "@fontsource/inter": "^5.2.8",
     "@fontsource/jetbrains-mono": "^5.2.8",
+    "@huggingface/transformers": "^4.3.2",
     "react": "18.3.1",
     "react-dom": "18.3.1",
     "three": "^0.187.0"

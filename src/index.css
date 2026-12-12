@@ -241,6 +241,7 @@
        typed text. Doubled selectors out-specify the `text-sm` utilities on
        the same elements. */
     .field.field,
+    .chat-input.chat-input,
     .terminal-log.terminal-log {
       font-size: 16px;
     }
@@ -1078,4 +1079,232 @@ html[data-sky='dark'] .cursor-particle {
   .ride-phrase,
   .floor-rank,
   .floor-work a::before { color: #44403c; }
+}
+
+/* --- the chat dock ---------------------------------------------------------
+ * Quiet on purpose: one white surface, one ink, hairline rules, and colour
+ * kept for the things you can press. Every motion is opacity and transform,
+ * and the panel is never unmounted after its first open, so reopening it is
+ * instant and keeps the conversation where it was.
+ */
+
+.chat-launcher {
+  background: #1c1917;
+  box-shadow: 0 10px 24px -12px rgba(28, 25, 23, 0.55), 0 1px 2px rgba(28, 25, 23, 0.18);
+  transition: transform 220ms cubic-bezier(0.2, 0.9, 0.3, 1.15), background-color 150ms;
+}
+.chat-launcher:hover { background: #292524; transform: translateY(-1px); }
+.chat-launcher:active { transform: scale(0.95); transition-duration: 80ms; }
+
+/* the icon turns into a cross as the panel opens */
+.chat-glyph {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 160ms ease-out, transform 260ms cubic-bezier(0.2, 0.9, 0.3, 1.1);
+}
+.chat-glyph-close { opacity: 0; transform: rotate(-45deg) scale(0.7); }
+.chat-launcher[data-open='true'] .chat-glyph-open { opacity: 0; transform: rotate(45deg) scale(0.7); }
+.chat-launcher[data-open='true'] .chat-glyph-close { opacity: 1; transform: none; }
+
+/* the label beside the launcher: on hover, or once as a hello */
+.chat-hint {
+  position: absolute;
+  right: calc(100% + 0.625rem);
+  top: 50%;
+  white-space: nowrap;
+  border: 1px solid theme(colors.grey.200);
+  border-radius: 9999px;
+  background: #fff;
+  padding: 0.4rem 0.8rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: theme(colors.grey.800);
+  box-shadow: 0 6px 18px -10px rgba(28, 25, 23, 0.35);
+  opacity: 0;
+  pointer-events: none;
+  transform: translate3d(6px, -50%, 0);
+  transition: opacity 180ms ease-out, transform 240ms cubic-bezier(0.2, 0.9, 0.3, 1.1);
+}
+.chat-hint[data-show='true'] { opacity: 1; transform: translate3d(0, -50%, 0); }
+@media (hover: hover) {
+  .chat-launcher:hover .chat-hint { opacity: 1; transform: translate3d(0, -50%, 0); }
+}
+.chat-launcher[data-open='true'] .chat-hint { opacity: 0; transform: translate3d(6px, -50%, 0); }
+
+/* the panel rises out of the launcher, and settles back into it */
+.chat-panel {
+  transform-origin: calc(100% - 1.5rem) calc(100% + 2rem);
+  box-shadow: 0 24px 60px -20px rgba(28, 25, 23, 0.28), 0 2px 6px -2px rgba(28, 25, 23, 0.06);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translate3d(0, 10px, 0) scale(0.97);
+  transition:
+    opacity 140ms ease-in,
+    transform 200ms cubic-bezier(0.4, 0, 1, 1),
+    visibility 0s linear 200ms;
+}
+.chat-panel[data-open='true'] {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: none;
+  transition:
+    opacity 180ms ease-out,
+    transform 320ms cubic-bezier(0.2, 0.9, 0.3, 1.04),
+    visibility 0s;
+}
+
+.chat-icon-btn {
+  display: flex;
+  height: 2rem;
+  width: 2rem;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.5rem;
+  color: theme(colors.grey.500);
+  transition: background-color 120ms, color 120ms;
+}
+.chat-icon-btn:hover { background-color: theme(colors.grey.100); color: theme(colors.grey.900); }
+
+.chat-log {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(99, 92, 87, 0.25) transparent;
+}
+
+@keyframes chat-rise {
+  from { opacity: 0; transform: translate3d(0, 6px, 0); }
+  to   { opacity: 1; transform: none; }
+}
+.chat-rise {
+  animation: chat-rise 320ms cubic-bezier(0.22, 0.68, 0.32, 1) both;
+  animation-delay: calc(var(--i, 0) * 60ms);
+}
+
+/* the welcome's starter questions: full-width rows, quick to tap */
+.chat-starter {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  border-bottom: 1px solid theme(colors.grey.200);
+  padding: 0.8rem 0.125rem;
+  text-align: left;
+  font-size: 0.875rem;
+  color: theme(colors.grey.800);
+  transition: color 120ms;
+}
+.chat-starter:hover { color: theme(colors.accent.deep); }
+.chat-starter-arrow {
+  color: theme(colors.grey.400);
+  transition: transform 200ms cubic-bezier(0.2, 0.9, 0.3, 1.2), color 120ms;
+}
+.chat-starter:hover .chat-starter-arrow { color: theme(colors.accent.DEFAULT); transform: translateX(3px); }
+
+/* the visitor's own words: a soft pill, so the answers read as the page */
+.chat-mine { background: theme(colors.grey.100); }
+
+/* links go somewhere (outlined, with an arrow); suggestions ask (filled) */
+.chat-link,
+.chat-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  border-radius: 9999px;
+  padding: 0.3rem 0.75rem;
+  font-size: 0.75rem;
+  line-height: 1.1rem;
+  transition: background-color 120ms, border-color 120ms, color 120ms;
+}
+.chat-link {
+  border: 1px solid theme(colors.grey.200);
+  font-weight: 500;
+  color: theme(colors.accent.deep);
+}
+.chat-link:hover { border-color: theme(colors.accent.DEFAULT); background-color: rgba(15, 118, 110, 0.05); }
+.chat-link-arrow { display: inline-block; transition: transform 200ms cubic-bezier(0.2, 0.9, 0.3, 1.2); }
+.chat-link:hover .chat-link-arrow { transform: translateX(2px); }
+.chat-chip {
+  border: 1px solid transparent;
+  background-color: theme(colors.grey.100);
+  color: theme(colors.grey.700);
+}
+.chat-chip:hover { background-color: theme(colors.grey.200); color: theme(colors.grey.900); }
+
+@keyframes chat-dot {
+  0%, 60%, 100% { transform: translateY(0); opacity: 0.45; }
+  30%           { transform: translateY(-3px); opacity: 1; }
+}
+.chat-dot { animation: chat-dot 1s ease-in-out infinite; }
+
+/* a thin caret at the end of an answer still arriving */
+@keyframes chat-caret { 50% { opacity: 0; } }
+.chat-streaming > :last-child::after,
+.chat-streaming > ul:last-child > li:last-child > span:last-child::after {
+  content: '';
+  display: inline-block;
+  width: 2px;
+  height: 1.05em;
+  margin-left: 3px;
+  vertical-align: -0.18em;
+  background: theme(colors.grey.900);
+  animation: chat-caret 0.9s step-end infinite;
+}
+.chat-streaming > ul:last-child::after { display: none; }
+
+.chat-field { transition: border-color 150ms, box-shadow 150ms; }
+.chat-field:focus-within {
+  border-color: theme(colors.grey.400);
+  box-shadow: 0 0 0 3px rgba(28, 25, 23, 0.05);
+}
+
+.chat-send {
+  display: flex;
+  height: 2rem;
+  width: 2rem;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.55rem;
+  background: theme(colors.grey.100);
+  color: theme(colors.grey.400);
+  transition: background-color 150ms, color 150ms, transform 150ms;
+}
+.chat-send[data-live='true'] { background: #1c1917; color: #fff; }
+.chat-send[data-live='true']:hover { background: #292524; }
+.chat-send[data-live='true']:active { transform: scale(0.92); }
+
+/* on the dark stage: `.pop` re-inks the page greys, these follow it */
+html[data-sky='dark'] .chat-launcher { background: #f6faf8; color: #0a1414; }
+html[data-sky='dark'] .chat-launcher:hover { background: #fff; }
+html[data-sky='dark'] .chat-hint { background: #0a1414; border-color: rgba(233, 241, 238, 0.14); color: #f6faf8; }
+html[data-sky='dark'] .chat-panel { box-shadow: 0 24px 60px -20px rgba(0, 0, 0, 0.75); }
+html[data-sky='dark'] .chat-icon-btn:hover { background-color: rgba(233, 241, 238, 0.08); color: #f6faf8; }
+html[data-sky='dark'] .chat-starter { border-color: rgba(233, 241, 238, 0.12); color: #f6faf8; }
+html[data-sky='dark'] .chat-starter:hover,
+html[data-sky='dark'] .chat-starter:hover .chat-starter-arrow { color: #5eead4; }
+html[data-sky='dark'] .chat-mine,
+html[data-sky='dark'] .chat-chip { background-color: rgba(233, 241, 238, 0.08); color: #f6faf8; }
+html[data-sky='dark'] .chat-chip:hover { background-color: rgba(233, 241, 238, 0.14); }
+html[data-sky='dark'] .pop .chat-link { border-color: rgba(233, 241, 238, 0.16); color: #5eead4; background: transparent; }
+html[data-sky='dark'] .pop .chat-link:hover { border-color: #5eead4; background-color: rgba(94, 234, 212, 0.08); }
+html[data-sky='dark'] .chat-streaming > :last-child::after,
+html[data-sky='dark'] .chat-streaming > ul:last-child > li:last-child > span:last-child::after { background: #f6faf8; }
+html[data-sky='dark'] .chat-field:focus-within { border-color: rgba(233, 241, 238, 0.35); box-shadow: none; }
+html[data-sky='dark'] .chat-send { background: rgba(233, 241, 238, 0.08); color: rgba(233, 241, 238, 0.4); }
+html[data-sky='dark'] .chat-send[data-live='true'] { background: #f6faf8; color: #0a1414; }
+
+@media (prefers-reduced-motion: reduce) {
+  .chat-panel,
+  .chat-panel[data-open='true'],
+  .chat-glyph,
+  .chat-hint,
+  .chat-launcher { transition: none; }
+  .chat-rise { animation: none; }
+  .chat-dot { animation-duration: 2s; }
 }
