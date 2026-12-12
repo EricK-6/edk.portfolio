@@ -209,10 +209,10 @@ export default function Drums() {
             role="grid"
             aria-label="Drum pattern: four voices by sixteen steps"
             onKeyDown={onKey}
-            className="grid min-w-[36rem] gap-y-2 p-5 sm:min-w-0"
+            className="grid gap-y-3 p-5 sm:gap-y-2"
           >
             {VOICES.map((voice, v) => (
-              <div key={voice.id} role="row" className="grid grid-cols-[5.5rem_1fr] items-center gap-3">
+              <div key={voice.id} role="row" className="grid grid-cols-[3.25rem_1fr] items-center gap-3 sm:grid-cols-[5.5rem_1fr]">
                 <button
                   type="button"
                   onClick={() => audition(v)}
@@ -221,7 +221,7 @@ export default function Drums() {
                 >
                   <span className="text-[13px] font-semibold text-grey-900 transition-colors group-hover:text-accent-deep">{voice.name}</span>
                 </button>
-                <div className="grid grid-cols-[repeat(16,minmax(0,1fr))] gap-1">
+                <div className="grid grid-cols-8 gap-1 sm:grid-cols-[repeat(16,minmax(0,1fr))]">
                   {grid[v].map((on, i) => (
                     <button
                       key={i}
@@ -233,7 +233,7 @@ export default function Drums() {
                       aria-label={`${voice.name}, step ${i + 1}`}
                       onClick={() => { setCursor([v, i]); toggle(v, i) }}
                       onFocus={() => setCursor([v, i])}
-                      className={`h-9 rounded-md border transition-[background-color,border-color,box-shadow,transform] duration-100 ${i % 4 === 0 && i ? 'ml-1' : ''} ${
+                      className={`h-9 rounded-md border transition-[background-color,border-color,box-shadow,transform] duration-100 ${beatGap(i)} ${
                         on
                           ? `border-accent bg-accent ${at === i ? 'scale-[1.06] shadow-[0_0_0_3px_rgba(15,118,110,0.22)]' : ''}`
                           : `${i % 4 === 0 ? 'bg-grey-200/70' : 'bg-grey-100'} ${at === i ? 'border-accent/60' : 'border-grey-200 hover:border-grey-400'}`
@@ -244,11 +244,11 @@ export default function Drums() {
               </div>
             ))}
             {/* the count, under the steps: where the beats fall */}
-            <div aria-hidden="true" className="grid grid-cols-[5.5rem_1fr] gap-3">
+            <div aria-hidden="true" className="grid grid-cols-[3.25rem_1fr] gap-3 sm:grid-cols-[5.5rem_1fr]">
               <span />
-              <div className="grid grid-cols-[repeat(16,minmax(0,1fr))] gap-1 font-mono text-[9px] text-grey-400">
+              <div className="grid grid-cols-8 gap-1 gap-y-0.5 font-mono text-[9px] text-grey-400 sm:grid-cols-[repeat(16,minmax(0,1fr))]">
                 {Array.from({ length: STEPS }, (_, i) => (
-                  <span key={i} className={`text-center ${i % 4 === 0 && i ? 'ml-1' : ''} ${at === i ? 'font-semibold text-accent-deep' : ''}`}>
+                  <span key={i} className={`text-center ${beatGap(i)} ${at === i ? 'font-semibold text-accent-deep' : ''}`}>
                     {i % 4 === 0 ? i / 4 + 1 : i % 2 === 0 ? '&' : '·'}
                   </span>
                 ))}
@@ -309,4 +309,12 @@ function PlayIcon() {
 
 function StopIcon() {
   return <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="5" width="14" height="14" rx="2" /></svg>
+}
+
+// A little air before each beat. On a phone the sixteen steps wrap to two
+// lines of eight, and step 9 starts the second line, so it only gets its gap
+// from sm up, where the row is whole.
+function beatGap(i: number) {
+  if (i % 4 !== 0 || i === 0) return ''
+  return i % 8 === 0 ? 'sm:ml-1' : 'ml-1'
 }

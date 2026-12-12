@@ -16,7 +16,7 @@ import CommandPalette from './components/CommandPalette'
 import Cursor from './components/Cursor'
 import TerminalDock from './components/TerminalDock'
 import ChatDock from './components/ChatDock'
-import { anchorOf, type SectionId } from './sitemap'
+import { PAGES, anchorOf, pageHref, type SectionId } from './sitemap'
 import { usePage } from './router'
 
 // Four pages, each a scrolling document of its own sections (see sitemap.ts
@@ -60,9 +60,26 @@ export default function App() {
             </Fragment>
           )
         })}
+        <NextPage id={page.id} />
       </main>
 
       <Footer />
     </>
+  )
+}
+
+// One quiet line at the end of a page, so a reader who reached the bottom has
+// somewhere to go without climbing back to the header. The last page has none.
+// Left on a phone, where the chat launcher holds the bottom right corner.
+function NextPage({ id }: { id: string }) {
+  const next = PAGES[PAGES.findIndex((p) => p.id === id) + 1]
+  if (!next) return null
+  return (
+    <div className="container-page flex pb-4 sm:justify-end">
+      <a href={pageHref(next)} className="next-page" data-track={`next-${next.id}`}>
+        <span className="section-kicker mb-0">Next</span>
+        <span>{next.label} <span aria-hidden="true">→</span></span>
+      </a>
+    </div>
   )
 }

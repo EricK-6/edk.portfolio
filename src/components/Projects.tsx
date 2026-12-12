@@ -393,8 +393,11 @@ function ShelfSwitcher() {
 
   return (
     // pointer-events: the bar is as wide as the page, but only the pill and
-    // the chip should catch a click; the cards under its empty sides should not
-    <nav aria-label="Project shelves" className="screen-only pointer-events-none sticky top-[4.75rem] z-30 mb-10 flex flex-col items-center gap-2 sm:mb-12">
+    // the chip should catch a click; the cards under its empty sides should not.
+    // On a phone the pill is the full width, so cards scrolling past showed
+    // round it and under it: there the bar is a band of paper flush under the
+    // navbar instead, edge to edge, and what scrolls beneath it is hidden.
+    <nav aria-label="Project shelves" className="screen-only pointer-events-none sticky top-16 z-30 -mx-6 mb-10 flex flex-col items-center gap-2 border-b border-grey-200/70 bg-page/95 px-6 py-2 backdrop-blur-md sm:top-[4.75rem] sm:mx-0 sm:mb-12 sm:border-0 sm:bg-transparent sm:p-0 sm:backdrop-blur-none">
       <div className="pointer-events-auto flex w-full max-w-md items-center gap-1 rounded-full border border-grey-200 bg-page/85 p-1 shadow-[0_6px_20px_-12px_rgb(28_25_23/0.25)] backdrop-blur-xl sm:w-auto sm:max-w-none">
         {shown.map((s) => {
           const on = s.id === active

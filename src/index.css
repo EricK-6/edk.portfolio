@@ -660,7 +660,12 @@
   padding-top: max(5.25rem, 13svh);
   text-align: center;
 }
-.ride-copy-floors { align-content: end; }
+.ride-copy-floors {
+  align-content: end;
+  /* under the stack, the last row of links would run beneath the chat
+     launcher (3rem, 1rem off the bottom); the wide layout below resets this */
+  padding-bottom: 4.75rem;
+}
 /* Under the stack, a caption brings its own ground with it, exactly as tall
    as it is. A fixed shade cannot know that a long caption on a short phone
    reaches up into the plate's artwork; this one always does. */
@@ -720,24 +725,6 @@
 }
 .ride-degree span { display: block; }
 .ride-degree .ride-dot { display: none; }
-.ride-skip {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4em;
-  min-height: 44px;
-  margin-top: 0.6rem;
-  font-size: 14px;
-  color: rgba(233, 241, 238, 0.6);
-  text-decoration: underline;
-  text-decoration-color: rgba(233, 241, 238, 0.25);
-  text-underline-offset: 4px;
-  transition: color 150ms, text-decoration-color 150ms;
-}
-.ride-skip:hover,
-.ride-skip:focus-visible {
-  color: #f2c76e;
-  text-decoration-color: currentColor;
-}
 
 /* a floor, in words */
 .floor-code {
@@ -1325,4 +1312,32 @@ html[data-sky='dark'] .chat-send[data-live='true'] { background: #f6faf8; color:
   .chat-launcher { transition: none; }
   .chat-rise { animation: none; }
   .chat-dot { animation-duration: 2s; }
+}
+
+/* the way on, at the foot of a page (App.tsx) */
+.next-page {
+  display: inline-flex;
+  min-height: 44px;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 0.15rem;
+  font-size: 15px;
+  font-weight: 500;
+  color: theme(colors.grey.800);
+  transition: color 150ms;
+}
+@media (min-width: 640px) { .next-page { align-items: flex-end; } }
+.next-page:hover,
+.next-page:focus-visible { color: theme(colors.accent.DEFAULT); }
+
+/* iOS Safari zooms the page into any field set under 16px the moment it is
+   focused, and doesn't zoom back out. On phones and touch screens, every
+   text field is 16px. (:is() keeps this above a single utility class.) */
+@media (max-width: 639px), (pointer: coarse) {
+  input:is([type='text'], [type='email'], [type='search'], [type='url'], [type='tel'], :not([type])),
+  textarea,
+  select {
+    font-size: 16px;
+  }
 }

@@ -408,17 +408,6 @@ export default function Ride() {
               <span aria-hidden="true" className="ride-dot"> · </span>
               <span>University of Auckland</span>
             </p>
-
-            {/* The ride is four screens long. For a reader who came for the
-                CV rather than the show: one quiet way straight to the paper. */}
-            <a
-              href={hrefFor('about')}
-              className="ride-skip lift-in"
-              style={{ animationDelay: '480ms' }}
-              data-track="ride-skip"
-            >
-              Skip the ride <span aria-hidden="true">↓</span>
-            </a>
           </div>
         </div>
 
