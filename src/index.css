@@ -720,6 +720,24 @@
 }
 .ride-degree span { display: block; }
 .ride-degree .ride-dot { display: none; }
+.ride-skip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  min-height: 44px;
+  margin-top: 0.6rem;
+  font-size: 14px;
+  color: rgba(233, 241, 238, 0.6);
+  text-decoration: underline;
+  text-decoration-color: rgba(233, 241, 238, 0.25);
+  text-underline-offset: 4px;
+  transition: color 150ms, text-decoration-color 150ms;
+}
+.ride-skip:hover,
+.ride-skip:focus-visible {
+  color: #f2c76e;
+  text-decoration-color: currentColor;
+}
 
 /* a floor, in words */
 .floor-code {
