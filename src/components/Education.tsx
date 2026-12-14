@@ -24,9 +24,12 @@ export default function Education() {
           />
           <div className="flex-1 min-w-0">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <h3 className="m-0">
-                <span className="block text-lg font-semibold">{DEGREE.school}</span>
-                <span className="block text-sm font-medium text-grey-600">{DEGREE.city}</span>
+              {/* one line with a middle dot from sm up; on a phone the
+                  city goes under the name, as Experience sets an org */}
+              <h3 className="text-lg font-semibold">
+                <span className="block sm:inline">{DEGREE.school}</span>
+                <span className="hidden sm:inline">{' · '}</span>
+                <span className="block text-sm font-medium text-grey-600 sm:inline sm:text-lg">{DEGREE.city}</span>
               </h3>
               <span className="text-sm text-grey-500">{DEGREE.period}</span>
             </div>
@@ -56,9 +59,12 @@ export default function Education() {
           />
           <div className="flex-1 min-w-0">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <h3 className="m-0">
-                <span className="block text-lg font-semibold">{SCHOOL.school}</span>
-                <span className="block text-sm font-medium text-grey-600">{SCHOOL.city}</span>
+              {/* one line with a middle dot from sm up; on a phone the
+                  city goes under the name, as Experience sets an org */}
+              <h3 className="text-lg font-semibold">
+                <span className="block sm:inline">{SCHOOL.school}</span>
+                <span className="hidden sm:inline">{' · '}</span>
+                <span className="block text-sm font-medium text-grey-600 sm:inline sm:text-lg">{SCHOOL.city}</span>
               </h3>
               <span className="text-sm text-grey-500">{SCHOOL.period}</span>
             </div>
