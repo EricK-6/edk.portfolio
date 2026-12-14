@@ -477,6 +477,7 @@ export const PROJECTS: Project[] = [
     links: [
       { label: 'Git repo', href: 'https://github.com/EricK-6/bllame' },
     ],
+    documents: [{ label: 'Terminal demo', images: ['./bllame-cli.webp'] }],
     log: [
       {
         code: '01 · BRIEF',
