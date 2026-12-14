@@ -106,6 +106,11 @@ export default function Drums() {
 
   const kit = useCallback(() => {
     if (audio.current) return audio.current
+    // iOS files Web Audio as ringer sound, which the silent switch mutes, so
+    // a phone on silent heard nothing at all. Asking for playback puts it
+    // with music and video, which the switch leaves alone (Safari 16.4+).
+    const session = (navigator as Navigator & { audioSession?: { type: string } }).audioSession
+    if (session) { try { session.type = 'playback' } catch { /* not settable here */ } }
     const ctx = new AudioContext()
     // one second of white noise, reused by every hat and snare
     const noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate)
@@ -119,6 +124,23 @@ export default function Drums() {
     audio.current = { ctx, out, noise }
     return audio.current
   }, [])
+
+  // Wake the kit from inside a tap. A phone only lets sound start in the
+  // handler of the gesture itself: a context made or resumed a render later,
+  // in an effect, stays suspended and silent. A one-sample blank, played on
+  // the spot, is what iOS takes as the unlock. Resuming every time also
+  // brings back a context the system interrupted (a call, the app switcher).
+  const wake = useCallback(() => {
+    const k = kit()
+    if (k.ctx.state !== 'running') {
+      void k.ctx.resume()
+      const blank = k.ctx.createBufferSource()
+      blank.buffer = k.ctx.createBuffer(1, 1, k.ctx.sampleRate)
+      blank.connect(k.ctx.destination)
+      blank.start()
+    }
+    return k
+  }, [kit])
 
   useEffect(() => {
     if (!playing) return
@@ -164,10 +186,10 @@ export default function Drums() {
   const toggle = (v: number, i: number) => {
     setGrid((g) => g.map((row, r) => (r === v ? row.map((on, c) => (c === i ? !on : on)) : row)))
     // hear what was just added, unless the loop is about to play it anyway
-    if (!grid[v][i] && !playing) { const { ctx, out, noise } = kit(); void ctx.resume(); VOICES[v].hit(ctx, ctx.currentTime + 0.01, out, noise) }
+    if (!grid[v][i] && !playing) { const { ctx, out, noise } = wake(); VOICES[v].hit(ctx, ctx.currentTime + 0.01, out, noise) }
   }
 
-  const audition = (v: number) => { const { ctx, out, noise } = kit(); void ctx.resume(); VOICES[v].hit(ctx, ctx.currentTime + 0.01, out, noise) }
+  const audition = (v: number) => { const { ctx, out, noise } = wake(); VOICES[v].hit(ctx, ctx.currentTime + 0.01, out, noise) }
 
   const share = async () => {
     const url = `${window.location.origin}${window.location.pathname}?beat=${encode(grid, bpm, swing)}#offclock`
@@ -260,7 +282,7 @@ export default function Drums() {
         <div className="flex flex-wrap items-center gap-x-5 gap-y-3 border-t border-grey-200 px-5 py-4">
           <button
             type="button"
-            onClick={() => { setPlaying((p) => !p); if (!playing) track('drums-play') }}
+            onClick={() => { if (!playing) { wake(); track('drums-play') } setPlaying((p) => !p) }}
             aria-pressed={playing}
             className="btn-primary h-9 min-w-[5.5rem] justify-center"
           >

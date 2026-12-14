@@ -186,7 +186,9 @@ export default function Volunteering() {
       <div className="mt-16 flex flex-wrap items-end justify-between gap-x-6 gap-y-3 md:mt-20">
         <div>
           <h3 className={LABEL}>Competitions</h3>
-          <p className="mt-2 text-sm text-grey-600">The dot is me, always busy with competitions and community.</p>
+          {/* the dot only rides the line from md up, so on a phone there is
+              nothing for this line to point at */}
+          <p className="mt-2 hidden text-sm text-grey-600 md:block">The dot is me, always busy with competitions and community.</p>
         </div>
         <div className="hidden items-center gap-2 text-xs text-grey-500 md:flex">
           <label htmlFor="dot-speed">Make me busy</label>

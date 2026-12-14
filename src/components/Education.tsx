@@ -20,7 +20,7 @@ export default function Education() {
             alt="University of Auckland"
             loading="lazy"
             decoding="async"
-            className="hidden sm:block h-24 w-auto flex-none rounded-xl object-contain"
+            className="h-16 w-16 flex-none rounded-xl object-contain sm:h-24 sm:w-auto"
           />
           <div className="flex-1 min-w-0">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -52,7 +52,7 @@ export default function Education() {
             alt="Pinehurst School"
             loading="lazy"
             decoding="async"
-            className="hidden sm:block h-24 w-auto flex-none rounded-xl object-contain"
+            className="h-16 w-16 flex-none rounded-xl object-contain sm:h-24 sm:w-auto"
           />
           <div className="flex-1 min-w-0">
             <div className="flex flex-wrap items-baseline justify-between gap-2">

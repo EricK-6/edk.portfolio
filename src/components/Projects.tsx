@@ -159,7 +159,7 @@ function UniRow({ project }: { project: Project }) {
             onClick={has ? () => setOpen(true) : undefined}
             className={`grid grid-cols-[7.5rem_minmax(0,1fr)] items-start gap-x-4 gap-y-3 sm:grid-cols-[13rem_minmax(0,1fr)] sm:gap-x-6 lg:grid-cols-[15rem_minmax(0,1fr)_15rem_12rem] lg:items-center lg:gap-x-8 ${FACE} ${has ? 'cursor-pointer' : ''}`}
           >
-            <ProjectMedia project={project} rounded="rounded-xl" paused={still || !hover || open} bare />
+            <ProjectMedia project={project} rounded="rounded-xl" paused={still || !hover || open} turned={open} bare />
 
             <div className="min-w-0">
               {/* pr: the title line keeps clear of the date stamp in the
@@ -638,7 +638,7 @@ function ClipToggle({ title, paused, onToggle, className = '' }: { title: string
 // section, letting them all loop the whole way down the page is real battery
 // for no benefit, and `useOnScreen` answers the honest question of whether
 // anyone can see it — and while nobody has paused it.
-function ProjectMedia({ project, rounded = 'rounded-xl', fill = false, paused = false, bare = false, children }: { project: Project; rounded?: string; fill?: boolean; paused?: boolean; bare?: boolean; children?: ReactNode }) {
+function ProjectMedia({ project, rounded = 'rounded-xl', fill = false, paused = false, turned = false, bare = false, children }: { project: Project; rounded?: string; fill?: boolean; paused?: boolean; turned?: boolean; bare?: boolean; children?: ReactNode }) {
   const { title, image, video, focus, aspect, letterbox, year, period, ongoing } = project
   const ref = useRef<HTMLVideoElement | HTMLImageElement>(null)
   const onScreen = useOnScreen(ref)
@@ -689,7 +689,12 @@ function ProjectMedia({ project, rounded = 'rounded-xl', fill = false, paused = 
           playsInline
           preload="metadata"
           aria-label={`${title} demo`}
-          className="h-full w-full object-cover"
+          // On a turned card the clip is hidden outright. iOS Safari draws a
+          // video in a layer of its own that ignores backface-visibility, so
+          // it showed through the back of a turned card, and through a turned
+          // row, whose back has no fill. It goes at the halfway point of the
+          // 500ms turn, when the face is edge-on, and comes back there too.
+          className={`h-full w-full object-cover [transition:visibility_0s_linear_250ms] motion-reduce:[transition-delay:0s] ${turned ? 'invisible' : ''}`}
           style={focus ? { objectPosition: focus } : undefined}
         />
       ) : image ? (
@@ -924,7 +929,7 @@ function ProjectCard({ project }: { project: Project }) {
             className={`flex flex-1 flex-col bg-white ${FACE} ${has ? 'cursor-pointer' : ''}`}
           >
             {/* a clip nobody can see does not need to play */}
-            <ProjectMedia project={project} rounded="rounded-none" paused={paused || open} />
+            <ProjectMedia project={project} rounded="rounded-none" paused={paused || open} turned={open} />
 
             <div className="flex flex-1 flex-col p-5">
               <h4 className="flex items-center gap-2 text-[15px] font-semibold text-grey-900">
