@@ -472,12 +472,10 @@ export const PROJECTS: Project[] = [
       'Served the agent as an **MCP server** for Claude Code and Cursor, kept its index fresh with **n8n workflows**, and built a **FastAPI** chat UI that streams each step onto a live evidence timeline.',
     ],
     tech: ['LangGraph', 'LangChain', 'Ollama', 'MCP', 'n8n', 'ChromaDB', 'FastAPI', 'Python', 'SQLite'],
-    image: './bllame.webp', // also the video's poster
-    video: './bllame.mp4',
+    image: './bllame-cli.webp', // the terminal demo, animated
     links: [
       { label: 'Git repo', href: 'https://github.com/EricK-6/bllame' },
     ],
-    documents: [{ label: 'Terminal demo', images: ['./bllame-cli.webp'] }],
     log: [
       {
         code: '01 · BRIEF',

@@ -1075,7 +1075,7 @@ function ProjectLinks({ slug, links, documents, log, onOpenLog, className = '' }
       )}
       {viewing?.images && (
         <Modal label={viewing.label} heading={viewing.label} onClose={() => setViewing(null)} wide>
-          <div className={`grid gap-3 p-4 sm:gap-4 sm:p-5 ${viewing.images.length > 1 ? 'grid-cols-2' : 'grid-cols-1'}`}>
+          <div className="grid grid-cols-2 gap-3 p-4 sm:gap-4 sm:p-5">
             {viewing.images.map((src) => (
               <img key={src} src={src} alt="" className="w-full rounded-lg border border-grey-200" />
             ))}
