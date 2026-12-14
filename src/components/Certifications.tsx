@@ -3,6 +3,7 @@ import Section from './Section'
 import Reveal from './Reveal'
 import { CERTS, CERT_TIERS, type Cert } from '../content'
 import { track } from '../analytics'
+import { PRESS } from '../press'
 
 // One ink per credential tier, used for the issuer line and nothing else.
 //
@@ -111,7 +112,7 @@ function Badge({ cert }: { cert: Cert }) {
           <span className="text-grey-400"> · {cert.date}</span>
         </div>
         <div className="mt-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-grey-400">
-          Click for details
+          {PRESS} for details
         </div>
       </div>
 
@@ -128,10 +129,10 @@ function Badge({ cert }: { cert: Cert }) {
           {linked ? (
             <>
               <ExternalLinkIcon />
-              Click again to verify
+              {PRESS} again to verify
             </>
           ) : (
-            'Click to close'
+            `${PRESS} to close`
           )}
         </div>
       </div>

@@ -3,6 +3,7 @@ import Section from './Section'
 import Reveal from './Reveal'
 import { EXPERIENCE } from '../content'
 import { emphasise } from './emphasise'
+import { PRESS } from '../press'
 
 // A centred line with each employer's logo threaded on it, as rounded
 // squares. The description alternates either side of the line, starting on the
@@ -94,7 +95,7 @@ export default function Experience() {
                       >
                         {heading}
                         <span className="mt-2 block font-mono text-[10px] uppercase tracking-[0.14em] text-grey-400">
-                          {open ? 'Click again to close' : 'Click for details'}
+                          {open ? `${PRESS} again to close` : `${PRESS} for details`}
                         </span>
                       </button>
                     ) : (

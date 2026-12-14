@@ -63,20 +63,27 @@ function Step({ period, image, org, title, detail, delay, gutter, children }: St
     <Reveal as="li" delay={delay} className={`relative block md:pt-5 ${gutter}`}>
       {/* On a phone the dot sits on the list's left border (24.5px out, so
           30.5px to its own left edge) and level with the middle of the logo:
-          the date line (16px) + its gap (12px) + half the 40px logo. */}
-      <span className="absolute -left-[30.5px] top-12 h-3 w-3 -translate-y-1/2 rounded-full bg-accent ring-4 ring-page md:-left-1.5 md:-top-1.5 md:z-10 md:translate-y-0" />
+          the date line (16px) + its gap (12px) + half the 56px logo. */}
+      <span className="absolute -left-[30.5px] top-14 h-3 w-3 -translate-y-1/2 rounded-full bg-accent ring-4 ring-page md:-left-1.5 md:-top-1.5 md:z-10 md:translate-y-0" />
       <div className="text-xs text-grey-500 md:absolute md:-top-7 md:left-0">{period}</div>
-      <img
-        src={image}
-        alt={org}
-        loading="lazy"
-        decoding="async"
-        className="mt-3 h-10 w-10 rounded-lg bg-grey-50 object-contain p-1 ring-1 ring-grey-200"
-      />
-      <h4 className="mt-3 font-semibold leading-snug">{title}</h4>
-      {detail && <div className="text-xs font-medium text-accent">{detail}</div>}
-      <div className="text-xs font-medium text-grey-600">{org}</div>
-      {children}
+      {/* On a phone the logo sits beside the text at a size you can read,
+          the way a club's does above. Across the desktop row each step is
+          narrow, so it stays a small tile over the title. */}
+      <div className="mt-3 flex gap-4 md:block">
+        <img
+          src={image}
+          alt={org}
+          loading="lazy"
+          decoding="async"
+          className="block h-14 w-14 flex-none rounded-xl bg-grey-50 object-contain p-1.5 ring-1 ring-grey-200 md:h-10 md:w-10 md:rounded-lg md:p-1"
+        />
+        <div className="min-w-0 flex-1">
+          <h4 className="font-semibold leading-snug md:mt-3">{title}</h4>
+          {detail && <div className="text-xs font-medium text-accent">{detail}</div>}
+          <div className="text-xs font-medium text-grey-600">{org}</div>
+          {children}
+        </div>
+      </div>
     </Reveal>
   )
 }

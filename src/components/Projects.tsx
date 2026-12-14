@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { createPortal } from 'react-dom'
 import Section from './Section'
 import { useOnScreen } from '../useOnScreen'
@@ -133,7 +133,7 @@ function frontTech(all: string[], picked: string[] | undefined) {
 // asks for reduced motion.
 function UniRow({ project }: { project: Project }) {
   const { slug, title, tag, period, year, role, outcome, highlights, tech, icon, links, documents } = project
-  const { open, setOpen, frontRef, backRef, toggleRef } = useFlip()
+  const { open, setOpen, frontRef, backRef, toggleRef, boxRef } = useFlip()
   const [hover, setHover] = useState(false)
   const [still] = useClipPaused()
   const dimmed = useDimmed(project)
@@ -153,7 +153,7 @@ function UniRow({ project }: { project: Project }) {
       className={`relative scroll-mt-28 py-6 sm:py-7 ${DIM} ${dimmed ? 'opacity-30' : ''}`}
     >
       <div className="[perspective:1600px]">
-        <div className={`${FLIPPER} ${open ? '[transform:rotateX(180deg)]' : ''}`}>
+        <div ref={boxRef} className={`${FLIPPER} ${open ? '[transform:rotateX(180deg)]' : ''}`}>
           <div
             ref={frontRef}
             onClick={has ? () => setOpen(true) : undefined}
@@ -863,7 +863,26 @@ function useFlip() {
   const frontRef = useRef<HTMLDivElement>(null)
   const backRef = useRef<HTMLDivElement>(null)
   const toggleRef = useRef<HTMLButtonElement>(null)
+  const boxRef = useRef<HTMLDivElement>(null)
   const wasOpen = useRef(false)
+  // The back is pinned to the face's size, which on a phone is often too
+  // short for the highlights: they scrolled in a little box of their own,
+  // with Back out of sight under them. On a phone the box grows to fit the
+  // back while it is up instead, and settles back at the halfway point of
+  // the return turn, once the face is edge-on.
+  useLayoutEffect(() => {
+    const box = boxRef.current
+    const back = backRef.current
+    if (!box || !back) return
+    if (open) {
+      if (!window.matchMedia('(max-width: 639px)').matches) return
+      box.style.minHeight = ''
+      if (back.scrollHeight > back.clientHeight) box.style.minHeight = `${back.scrollHeight}px`
+      return
+    }
+    const settle = window.setTimeout(() => { box.style.minHeight = '' }, 250)
+    return () => window.clearTimeout(settle)
+  }, [open])
   useEffect(() => {
     if (frontRef.current) frontRef.current.inert = open
     if (backRef.current) backRef.current.inert = !open
@@ -875,7 +894,7 @@ function useFlip() {
       toggleRef.current?.focus({ preventScroll: true })
     }
   }, [open])
-  return { open, setOpen, frontRef, backRef, toggleRef }
+  return { open, setOpen, frontRef, backRef, toggleRef, boxRef }
 }
 
 // The control that turns a project over, and the one that turns it back.
@@ -908,7 +927,7 @@ function FlipButton({ back = false, slug, open, onClick, buttonRef, className = 
 // is one click away on either side.
 function ProjectCard({ project }: { project: Project }) {
   const { slug, title, tag, role, outcome, highlights, tech, icon, links, documents, log, video } = project
-  const { open, setOpen, frontRef, backRef, toggleRef } = useFlip()
+  const { open, setOpen, frontRef, backRef, toggleRef, boxRef } = useFlip()
   const [logOpen, setLogOpen] = useState(false)
   const [paused, setPaused] = useClipPaused()
   // A card only turns over if there is something on the other side. One
@@ -924,7 +943,7 @@ function ProjectCard({ project }: { project: Project }) {
   return (
     <article id={slug} className={`card relative flex h-full scroll-mt-28 flex-col overflow-hidden !p-0 ${DIM} ${dimmed ? 'opacity-30' : ''}`}>
       <div className="relative flex flex-1 flex-col [perspective:1400px]">
-        <div className={`flex flex-1 flex-col ${FLIPPER} ${open ? '[transform:rotateY(180deg)]' : ''}`}>
+        <div ref={boxRef} className={`flex flex-1 flex-col ${FLIPPER} ${open ? '[transform:rotateY(180deg)]' : ''}`}>
           <div
             ref={frontRef}
             onClick={has ? () => setOpen(true) : undefined}

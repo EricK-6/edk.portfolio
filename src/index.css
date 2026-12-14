@@ -471,6 +471,20 @@
   background: theme(colors.accent.DEFAULT);
   border: 0;
 }
+/* Under a thumb a 3px bar and a 10px knob are a target you keep missing. On
+   a touch screen the input is 28px tall, the bar is still drawn 3px through
+   its middle, and the knob is 20px. */
+@media (pointer: coarse) {
+  .speed-range {
+    height: 28px;
+    background-color: transparent;
+    background-size: 100% 3px;
+    background-position: center;
+    background-repeat: no-repeat;
+  }
+  .speed-range::-webkit-slider-thumb { width: 20px; height: 20px; }
+  .speed-range::-moz-range-thumb { width: 20px; height: 20px; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after {

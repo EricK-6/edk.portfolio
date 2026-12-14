@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import Section from './Section'
 import Reveal from './Reveal'
 import { track } from '../analytics'
+import { PRESS } from '../press'
 
 // Off the clock: a drum machine.
 //
@@ -291,17 +292,18 @@ export default function Drums() {
           </button>
           <Knob label="Tempo" value={bpm} unit="bpm" min={60} max={170} onChange={setBpm} />
           <Knob label="Swing" value={swing} unit="%" min={0} max={60} onChange={setSwing} />
-          <div className="ml-auto flex items-center gap-2">
-            <button type="button" onClick={() => setGrid(empty())} disabled={!hits} className="btn-secondary h-9 disabled:opacity-50">Clear</button>
-            <button type="button" onClick={() => { setGrid(groove()); setBpm(96); setSwing(18) }} className="btn-secondary h-9">Reset</button>
-            <button type="button" onClick={share} className="btn-secondary h-9" title="Copy a link that opens this page with this pattern">
+          {/* on a phone the three share the last row evenly */}
+          <div className="flex w-full items-center gap-2 sm:ml-auto sm:w-auto">
+            <button type="button" onClick={() => setGrid(empty())} disabled={!hits} className="btn-secondary h-9 flex-1 justify-center disabled:opacity-50 sm:flex-none">Clear</button>
+            <button type="button" onClick={() => { setGrid(groove()); setBpm(96); setSwing(18) }} className="btn-secondary h-9 flex-1 justify-center sm:flex-none">Reset</button>
+            <button type="button" onClick={share} className="btn-secondary h-9 flex-1 justify-center whitespace-nowrap sm:flex-none" title="Copy a link that opens this page with this pattern">
               {copied ? 'Link copied' : 'Copy beat'}
             </button>
           </div>
         </div>
       </Reveal>
       <p className="mt-4 text-center font-mono text-[11px] tracking-wide text-grey-400">
-        {shared ? 'Someone sent you this beat. ' : ''}Click a step to add a hit.
+        {shared ? 'Someone sent you this beat. ' : ''}{PRESS} a step to add a hit.
       </p>
     </Section>
   )
@@ -309,18 +311,20 @@ export default function Drums() {
 
 function Knob({ label, value, unit, min, max, onChange }: { label: string; value: number; unit: string; min: number; max: number; onChange: (value: number) => void }) {
   return (
-    <label className="flex items-center gap-2.5 text-xs text-grey-600">
-      <span className="font-medium text-grey-700">{label}</span>
+    // On a phone a knob is a row of its own, the whole width, and the label
+    // takes a fixed width so the two sliders start and end in line.
+    <label className="flex w-full items-center gap-2.5 text-xs text-grey-600 sm:w-auto">
+      <span className="w-11 flex-none font-medium text-grey-700 sm:w-auto">{label}</span>
       <input
         type="range"
         min={min}
         max={max}
         value={value}
         onChange={(e) => onChange(Number(e.target.value))}
-        className="speed-range"
+        className="speed-range min-w-0 flex-1 sm:flex-none"
         style={{ '--fill': `${((value - min) / (max - min)) * 100}%` } as React.CSSProperties}
       />
-      <span className="w-14 font-mono tabular-nums text-grey-800">{value} {unit}</span>
+      <span className="w-14 flex-none font-mono tabular-nums text-grey-800">{value} {unit}</span>
     </label>
   )
 }
