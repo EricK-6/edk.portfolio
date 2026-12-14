@@ -24,9 +24,9 @@ export default function Education() {
           />
           <div className="flex-1 min-w-0">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <h3 className="text-lg font-semibold">
-                {`${DEGREE.school} ·`}{' '}
-                <span className="text-grey-600 font-medium">{DEGREE.city}</span>
+              <h3 className="m-0">
+                <span className="block text-lg font-semibold">{DEGREE.school}</span>
+                <span className="block text-sm font-medium text-grey-600">{DEGREE.city}</span>
               </h3>
               <span className="text-sm text-grey-500">{DEGREE.period}</span>
             </div>
@@ -56,9 +56,9 @@ export default function Education() {
           />
           <div className="flex-1 min-w-0">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <h3 className="text-lg font-semibold">
-                {`${SCHOOL.school} ·`}{' '}
-                <span className="text-grey-600 font-medium">{SCHOOL.city}</span>
+              <h3 className="m-0">
+                <span className="block text-lg font-semibold">{SCHOOL.school}</span>
+                <span className="block text-sm font-medium text-grey-600">{SCHOOL.city}</span>
               </h3>
               <span className="text-sm text-grey-500">{SCHOOL.period}</span>
             </div>

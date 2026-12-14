@@ -672,9 +672,16 @@ function ProjectMedia({ project, rounded = 'rounded-xl', fill = false, paused = 
 
   const box = aspect || (fill ? 'aspect-[16/10] md:aspect-auto md:h-full' : 'aspect-[16/10]')
 
+  // On a turned card or row the whole well is hidden. iOS Safari gives a
+  // video a layer of its own, and the rounded, clipped box round it one too,
+  // and neither inherits the face's backface-visibility: they showed through
+  // the back of a turned card, and through a turned row, whose back has no
+  // fill. So each carries the property itself, and as a backstop the well
+  // goes outright at the halfway point of the 500ms turn, when the face is
+  // edge-on, and comes back at the same point.
   return (
     <div
-      className={`relative w-full ${box} overflow-hidden bg-grey-100 ${rounded} ${
+      className={`relative w-full ${box} overflow-hidden bg-grey-100 ${rounded} ${FACE} [transition:visibility_0s_linear_250ms] motion-reduce:[transition-delay:0s] ${turned ? 'invisible' : ''} ${
         image || video ? '' : 'flex items-center justify-center'
       }`}
       style={letterbox ? { background: letterbox } : undefined}
@@ -689,12 +696,7 @@ function ProjectMedia({ project, rounded = 'rounded-xl', fill = false, paused = 
           playsInline
           preload="metadata"
           aria-label={`${title} demo`}
-          // On a turned card the clip is hidden outright. iOS Safari draws a
-          // video in a layer of its own that ignores backface-visibility, so
-          // it showed through the back of a turned card, and through a turned
-          // row, whose back has no fill. It goes at the halfway point of the
-          // 500ms turn, when the face is edge-on, and comes back there too.
-          className={`h-full w-full object-cover [transition:visibility_0s_linear_250ms] motion-reduce:[transition-delay:0s] ${turned ? 'invisible' : ''}`}
+          className={`h-full w-full object-cover ${FACE}`}
           style={focus ? { objectPosition: focus } : undefined}
         />
       ) : image ? (
