@@ -398,6 +398,15 @@ function volunteering(): Reply {
   }
 }
 
+function clubs(): Reply {
+  return {
+    intent: 'clubs',
+    blocks: [p('Student clubs, listed with his roles in Experience:'), ul(CLUBS.map((c) => `${c.role}, ${c.org} (${c.period})`))],
+    links: [{ label: 'Experience', href: '#experience' }],
+    chips: CLUBS.map((c) => `Tell me about ${CLUB_ALIASES[c.id]?.[0] ?? c.org}`),
+  }
+}
+
 function club(id: string): Reply {
   const c = CLUBS.find((x) => x.id === id)!
   return {
@@ -787,18 +796,23 @@ export function respond(raw: string, last: Topic): { reply: Reply; topic: Topic 
   }
   if (PHYSICS.test(q)) return reply(physicsAnswer(), last)
   if (hasAny(q, AWARD_WORDS)) return reply(awards(), last)
+  // while the clubs are in Experience, a question about clubs is answered
+  // with them, not with the competitions Volunteering has left
+  if (CLUBS_IN_EXPERIENCE && stem(q, ['club', 'leadership', 'executive', 'society'])) return reply(clubs(), last)
   if (stem(q, ['volunteer', 'club', 'leadership', 'community', 'society', 'olympiad', 'nzro', 'nzpmc', 'ieee', 'wro', 'executive'])) {
     return reply(volunteering(), last)
   }
   if (hasAny(q, HOBBY_WORDS)) return reply(hobbies(), last)
   if (hasAny(q, EDU_WORDS)) return reply(education(q), last)
-  if (/\b(where|located|location|based|lives|live in|city|country|hometown)\b/.test(q) && !wantsProjects) return reply(location(), last)
+  // "where has he worked" asks about work, not where he lives
+  const aboutWork = stem(q, ['experience', 'job', 'work', 'career', 'intern', 'employ', 'role', 'position', 'company', 'companies'])
+  if (/\b(where|located|location|based|lives|live in|city|country|hometown)\b/.test(q) && !wantsProjects && !aboutWork) return reply(location(), last)
   if (hasAny(q, ['this site', 'this website', 'this page', 'the site', 'your site', 'his site', 'source code', 'terminal', 'command menu']) && !hasAny(q, ['on this site', 'on the site'])) {
     return reply(site(), last)
   }
   // "robotics work", "cloud experience": the kind answer names the roles too
   if (kindHit) return reply(kind(kindHit), last)
-  if (!wantsProjects && stem(q, ['experience', 'job', 'work', 'career', 'intern', 'employ', 'role', 'position', 'company', 'companies'])) {
+  if (!wantsProjects && aboutWork) {
     return reply(experience(), last)
   }
   if (wantsProjects) return reply(projects(), last)
