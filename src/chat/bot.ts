@@ -125,7 +125,7 @@ const JOB_ALIASES: Record<string, string[]> = {
 
 const CLUB_ALIASES: Record<string, string[]> = {
   web3: ['web3', 'web3uoa', 'web 3', 'blockchain', 'technical team lead', 'team lead', 'tech lead'],
-  keb: ['keb', 'korean engineering', 'korean engineering body', 'academic executive', 'founding member', 'cofound', 'cofounded', 'cofounder',
+  keb: ['keb', 'korean engineering', 'korean engineering body', 'academic coordinator', 'coordinator', 'founding member', 'cofound', 'cofounded', 'cofounder',
     'co-found', 'co-founded', 'co-founder', 'co found', 'co founded', 'co founder', 'founded', 'founder'],
 }
 

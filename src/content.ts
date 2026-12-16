@@ -1133,7 +1133,7 @@ export const CLUBS: {
   {
     id: 'keb',
     mark: 'KEB',
-    role: 'Academic Executive',
+    role: 'Academic Coordinator',
     org: 'Korean Engineering Body (KEB)',
     detail: 'Founding Member',
     period: 'Jul 2024 - Oct 2026',
