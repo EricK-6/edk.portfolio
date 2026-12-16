@@ -124,8 +124,9 @@ const JOB_ALIASES: Record<string, string[]> = {
 }
 
 const CLUB_ALIASES: Record<string, string[]> = {
-  web3: ['web3', 'web3uoa', 'web 3', 'blockchain'],
-  keb: ['keb', 'korean engineering', 'korean engineering body'],
+  web3: ['web3', 'web3uoa', 'web 3', 'blockchain', 'technical team lead', 'team lead', 'tech lead'],
+  keb: ['keb', 'korean engineering', 'korean engineering body', 'academic executive', 'founding member', 'cofound', 'cofounded', 'cofounder',
+    'co-found', 'co-founded', 'co-founder', 'co found', 'co founded', 'co founder', 'founded', 'founder'],
 }
 
 const projectBySlug = (slug: string) => PROJECTS.find((x) => x.slug === slug)
@@ -290,6 +291,19 @@ function contact(): Reply {
   }
 }
 
+function availability(): Reply {
+  const now = EXPERIENCE[0]
+  return {
+    intent: 'availability',
+    blocks: [
+      p('His Contact page says he\'s open to chats and collaborations, and always happy to hear about a professional opportunity.'),
+      p(`Right now he's a ${now.role} at ${now.org}, alongside his degree (graduating ${GRADUATES}). The quickest way to ask him is email: ${PROFILE.email}.`),
+    ],
+    links: [{ label: 'Email', href: `mailto:${PROFILE.email}`, external: true }, { label: 'Contact page', href: '#contact' }],
+    chips: ['Which CV should I read?', 'What experience does he have?'],
+  }
+}
+
 function resumes(): Reply {
   return {
     intent: 'cv',
@@ -318,9 +332,11 @@ function education(q: string): Reply {
       links: [{ label: 'Education', href: '#education' }],
     }
   }
+  const grades = hasAny(q, ['gpa', 'grades', 'grade', 'marks', 'transcript', 'gpe'])
   return {
-    intent: 'education',
+    intent: grades ? 'education-grades' : 'education',
     blocks: [
+      ...(grades ? [p('The site doesn\'t list his grades. Here is what it says about his degree:')] : []),
       p(`${DEGREE.award} at the ${DEGREE.school}, graduating ${GRADUATES}. His concentrations are ${DEGREE.concentrations}.`),
       p('Coursework includes:'),
       ul(DEGREE.coursework),
@@ -393,8 +409,9 @@ function volunteering(): Reply {
       ...(CLUBS_IN_VOLUNTEERING.length ? [p('Student clubs:'), ul(CLUBS_IN_VOLUNTEERING.map((c) => `${c.role}, ${c.org} (${c.period})`))] : []),
       p('Competitions he has helped run:'),
       ul([...ROLES].reverse().map((r) => `${r.title}, ${r.org}`)),
+      ...(CLUBS_IN_VOLUNTEERING.length ? [] : [p(`His student clubs (${list(CLUBS.map((c) => c.org))}) are listed with his roles in Experience.`)]),
     ],
-    links: [{ label: 'Volunteering', href: '#volunteering' }],
+    links: [{ label: 'Volunteering', href: '#volunteering' }, ...(CLUBS_IN_VOLUNTEERING.length ? [] : [{ label: 'Experience', href: '#experience' }])],
   }
 }
 
@@ -414,6 +431,34 @@ function club(id: string): Reply {
     blocks: [p(`${c.role} at ${c.org}${c.detail ? `, ${c.detail}` : ''} (${c.period}).`), ul(c.bullets.map(strip))],
     links: [CLUBS_IN_EXPERIENCE ? { label: 'Experience', href: '#experience' } : { label: 'Volunteering', href: '#volunteering' }],
   }
+}
+
+function spoken(): Reply {
+  return { intent: 'spoken', blocks: [p('The site doesn\'t list the languages he speaks. If you mean programming languages, ask me about his skills.')], chips: ['What are his skills?'] }
+}
+
+// What he did in a year: the roles that ran through it and the projects
+// dated in it. Asked as "what was he doing in 2025", which no other rule
+// answers, and which the plain search would send to whichever project
+// happens to mention the year.
+function year(y: number): Reply {
+  const span = (period: string) => {
+    const ys = (period.match(/\d{4}/g) ?? []).map(Number)
+    const from = ys[0] ?? NaN
+    const to = /present/i.test(period) ? Infinity : (ys[ys.length - 1] ?? from)
+    return y >= from && y <= to
+  }
+  const roles = EXPERIENCE_SHOWN.filter((j) => span(j.period)).map((j) => `${j.role}, ${j.org}`)
+  const helped = ROLES.filter((r) => span(r.period)).map((r) => `${r.title}, ${r.org}`)
+  const built = PROJECTS.filter((x) => span(String(x.period ?? x.year))).sort(byRecent).map((x) => x.title)
+  if (!roles.length && !helped.length && !built.length) {
+    return { intent: 'year-none', blocks: [p(`The site doesn't list anything for ${y}.`)], chips: ['What experience does he have?', 'What has he built?'] }
+  }
+  const blocks: Block[] = []
+  if (roles.length) blocks.push(p(`Roles in ${y}:`), ul(roles))
+  if (helped.length) blocks.push(p('Competitions he helped run:'), ul(helped))
+  if (built.length) blocks.push(p(`Projects from ${y}: ${list(built)}.`))
+  return { intent: 'year', blocks, links: [{ label: 'Experience', href: '#experience' }, { label: 'Projects', href: '#projects' }] }
 }
 
 function hobbies(): Reply {
@@ -490,7 +535,8 @@ const LOG_CHIPS: Record<LogPart, string> = {
 
 function logPart(q: string): LogPart {
   if (stem(q, ['setback', 'problem', 'challeng', 'wrong', 'difficult', 'hard', 'issue', 'struggl', 'fail', 'mistake', 'lesson', 'learn'])) return 'setback'
-  if (stem(q, ['outcome', 'result', 'end', 'finish', 'final', 'score', 'won', 'win', 'impact'])) return 'outcome'
+  // whole words for the short ones, so "winnie" is not "win"
+  if (stem(q, ['outcome', 'result', 'finish', 'final', 'score', 'impact']) || hasAny(q, ['won', 'win', 'wins', 'winning', 'end', 'ended', 'ending', 'in the end'])) return 'outcome'
   if (stem(q, ['brief', 'goal', 'why', 'purpose', 'aim', 'idea', 'motivat'])) return 'brief'
   return 'build'
 }
@@ -625,7 +671,9 @@ function physicsAnswer(): Reply {
 function site(): Reply {
   return {
     intent: 'site',
-    blocks: [p('This site is React and TypeScript with Tailwind, and the intro ride up the six floors is drawn in Three.js. It runs as a static site with no server, which is also why I\'m a set of rules rather than an AI model. There\'s a terminal too (the >_ button in the navbar) and a command menu on Ctrl or Cmd + K.')],
+    blocks: [p(`This site is React and TypeScript with Tailwind, and the intro ride up the six floors is drawn in Three.js. ${AI_ON
+      ? 'The pages are static. The one backend is a small Cloudflare Worker that answers the chat questions these pages can\'t, reading only what the site says.'
+      : 'It runs as a static site with no server, which is also why I\'m a set of rules rather than an AI model.'} There's a terminal too (the >_ button in the navbar) and a command menu on Ctrl or Cmd + K. The source is on GitHub.`)],
     links: [{ label: 'Source on GitHub', href: PROFILE.repo, external: true }],
   }
 }
@@ -654,9 +702,15 @@ const FOLLOW_UP = ['more', 'tell me more', 'go on', 'details', 'more details', '
 const STRONG_LOG = ['setback', 'problem', 'challeng', 'wrong', 'difficult', 'struggl', 'fail', 'mistake', 'outcome', 'result', 'lesson', 'learn', 'brief', 'goal', 'motivat']
 const TECH_Q = /\b(tech|technology|technologies|built with|made with|written in|language|languages|framework|frameworks|what tools|which tools)\b/
 
-const EDU_WORDS = ['uni', 'university', 'degree', 'school', 'high school', 'education', 'study', 'studies', 'studying', 'major', 'graduate', 'graduation', 'graduating', 'coursework', 'courses', 'course', 'papers', 'gpa', 'grades', 'academic', 'pinehurst', 'igcse', 'bachelor', 'honours', 'qualification', 'qualifications']
-const HOBBY_WORDS = ['hobby', 'hobbies', 'free time', 'for fun', 'fun', 'drum', 'drums', 'drumming', 'drummer', 'music', 'gym', 'spare time', 'weekend', 'weekends', 'vertical mouse', 'mouse', 'outside of work', 'off the clock', 'interests', 'personal life']
+const EDU_WORDS = ['student', 'uni', 'university', 'degree', 'school', 'high school', 'education', 'study', 'studies', 'studying', 'major', 'graduate', 'graduation', 'graduating', 'coursework', 'courses', 'course', 'papers', 'gpa', 'grades', 'academic', 'pinehurst', 'igcse', 'bachelor', 'honours', 'qualification', 'qualifications']
+const HOBBY_WORDS = ['hobby', 'hobbies', 'free time', 'for fun', 'fun', 'drum', 'drums', 'drumming', 'drummer', 'music', 'instrument', 'instruments', 'play an instrument', 'gym', 'spare time', 'weekend', 'weekends', 'vertical mouse', 'mouse', 'outside of work', 'off the clock', 'interests', 'personal life']
 const AWARD_WORDS = ['award', 'awards', 'awarded', 'achievement', 'achievements', 'prize', 'prizes', 'won', 'win', 'wins', 'competition', 'competitions', 'hackathon', 'hackathons', 'placement', 'placed', 'accomplishments']
+// "does he know Korean" asks about a language he speaks, not a skill
+const HUMAN_LANGUAGES = ['english', 'korean', 'maori', 'te reo', 'chinese', 'mandarin', 'cantonese', 'japanese', 'spanish', 'french', 'german', 'hindi']
+// asking what the site itself is or how it was made, not about Eric's projects
+const SITE_WORDS = ['this site', 'this website', 'this page', 'the site', 'the website', 'your site', 'your website', 'his site', 'his website',
+  'source code', 'open source', 'terminal', 'command menu', 'site built', 'website built', 'site made', 'website made']
+
 const BEST_WORDS = ['best', 'favourite', 'favorite', 'top', 'strongest', 'proudest', 'biggest', 'main', 'most impressive', 'most interesting', 'coolest', 'key', 'notable', 'highlight', 'highlights', 'standout']
 
 const reply = (r: Reply, topic: Topic) => ({ reply: r, topic })
@@ -681,7 +735,7 @@ export function respond(raw: string, last: Topic): { reply: Reply; topic: Topic 
   if (/\b(who|what) (are|r) (you|u)\b|\bare (you|u) (a |an )?(bot|robot|ai|human|real|person|chatgpt|gpt|claude|llm)\b|\byour name\b|\bwho (made|built|created) you\b|\bhow do you work\b/.test(q0)) {
     return reply(identity(), last)
   }
-  if (q === 'help' || /\b(what can (you|u|i)|what do you (do|know)|what (should|can|could) i ask|help me|how does this work|what is this)\b/.test(q0)) {
+  if (q === 'help' || /\b(what can (you|u|i)|what do you (do|know)|what (should|can|could) i ask|help me|how does this work|what is this$)\b/.test(q0)) {
     return reply(capabilities(), last)
   }
 
@@ -698,9 +752,7 @@ export function respond(raw: string, last: Topic): { reply: Reply; topic: Topic 
   if (!proj && !jobHit && MATH.test(q)) return reply(decline('offtopic'), last)
   if (PHYSICS.test(q) && !aboutEric) return reply(decline('offtopic'), last)
   if (OFFTOPIC.test(q) && !proj && !jobHit && !aboutEric) return reply(decline('offtopic'), last)
-  if (/\b(speak|speaks|spoken)\b/.test(q)) {
-    return reply({ intent: 'spoken', blocks: [p('The site doesn\'t list the languages he speaks. If you mean programming languages, ask me about his skills.')], chips: ['What are his skills?'] }, last)
-  }
+  if (/\b(speak|speaks|spoken)\b/.test(q)) return reply(spoken(), last)
 
   if (proj) {
     const topic: Topic = { kind: 'project', slug: proj.slug }
@@ -718,11 +770,24 @@ export function respond(raw: string, last: Topic): { reply: Reply; topic: Topic 
   if (jobHit) return reply(job(jobHit.id), { kind: 'job', id: jobHit.id })
   if (clubHit) return reply(club(clubHit.id), last)
 
+  if (/\bwhy\b/.test(q) && stem(q, ['hire', 'hiring', 'choose', 'pick'])) {
+    const r = about()
+    return reply({ ...r, intent: 'about', links: [...(r.links ?? []), { label: 'Contact', href: '#contact' }] }, last)
+  }
+
+  // --- whether he is open to work, before "hire" sends it to contact
+  // "is he available" is about him; "is the code available" is about a thing
+  const seeksWork = /\b(open to (work|opportunit\w*|roles?|offers?|new)|looking for (a |an |new )?(job|jobs|work|role|roles|internship|internships|position|positions|opportunit\w*)|seeking|job hunting|on the market)\b/.test(q)
+  const free = /\b(available|availability)\b/.test(q) && aboutEric
+    && !stem(q, ['code', 'source', 'demo', 'repo', 'link', 'cv', 'resume', 'report', 'pdf', 'site', 'website', 'online', 'download'])
+  if (seeksWork || free) return reply(availability(), last)
+
   // --- ways to reach him, which beat everything general
   if (stem(q, ['contact', 'email', 'mail', 'reach', 'linkedin', 'hire', 'hiring', 'touch']) || hasAny(q, ['get in touch', 'phone number', 'message him', 'his github', 'github profile'])) {
     return reply(contact(), last)
   }
   if (stem(q, ['cv', 'resume', 'résumé']) || has(q, 'curriculum vitae')) return reply(resumes(), last)
+  if (hasAny(q, SITE_WORDS) && !hasAny(q, ['on this site', 'on the site', 'on this website', 'on the website'])) return reply(site(), last)
 
   // --- follow-ups on what was just shown
   const lastProject = last?.kind === 'project' ? projectBySlug(last.slug) : undefined
@@ -784,6 +849,7 @@ export function respond(raw: string, last: Topic): { reply: Reply; topic: Topic 
 
   // "does he know Rust", for a skill the page never names
   const askedSkill = q.match(/\b(?:know|knows|use|used|uses|using|familiar with|experience (?:with|in)|worked with|work with|skilled in|proficient in|good at|code in|program in)\s+([a-z0-9+#.]+(?:\s[a-z0-9+#.]+)?)\s*$/)
+  if (askedSkill && hasAny(askedSkill[1], HUMAN_LANGUAGES)) return reply(spoken(), last)
   if (askedSkill && !kindHit && !/^(it|that|this|him|them|the|a|an|any|anything|what|which)\b/.test(askedSkill[1])) {
     const name = askedSkill[1].replace(/\b\w/g, (c) => c.toUpperCase())
     return reply(unknownSkill(name), last)
@@ -795,10 +861,12 @@ export function respond(raw: string, last: Topic): { reply: Reply; topic: Topic 
     return reply(current(), { kind: 'job', id: EXPERIENCE[0].id })
   }
   if (PHYSICS.test(q)) return reply(physicsAnswer(), last)
+  const helpedRun = stem(q, ['volunteer', 'staff', 'organis', 'organiz', 'logistic']) || hasAny(q, ['help run', 'helped run', 'helping run', 'help out', 'helped out', 'help with', 'helped with'])
+  if (helpedRun) return reply(volunteering(), last)
   if (hasAny(q, AWARD_WORDS)) return reply(awards(), last)
   // while the clubs are in Experience, a question about clubs is answered
   // with them, not with the competitions Volunteering has left
-  if (CLUBS_IN_EXPERIENCE && stem(q, ['club', 'leadership', 'executive', 'society'])) return reply(clubs(), last)
+  if (CLUBS_IN_EXPERIENCE && stem(q, ['club', 'leader', 'executive', 'society'])) return reply(clubs(), last)
   if (stem(q, ['volunteer', 'club', 'leadership', 'community', 'society', 'olympiad', 'nzro', 'nzpmc', 'ieee', 'wro', 'executive'])) {
     return reply(volunteering(), last)
   }
@@ -807,9 +875,6 @@ export function respond(raw: string, last: Topic): { reply: Reply; topic: Topic 
   // "where has he worked" asks about work, not where he lives
   const aboutWork = stem(q, ['experience', 'job', 'work', 'career', 'intern', 'employ', 'role', 'position', 'company', 'companies'])
   if (/\b(where|located|location|based|lives|live in|city|country|hometown)\b/.test(q) && !wantsProjects && !aboutWork) return reply(location(), last)
-  if (hasAny(q, ['this site', 'this website', 'this page', 'the site', 'your site', 'his site', 'source code', 'terminal', 'command menu']) && !hasAny(q, ['on this site', 'on the site'])) {
-    return reply(site(), last)
-  }
   // "robotics work", "cloud experience": the kind answer names the roles too
   if (kindHit) return reply(kind(kindHit), last)
   if (!wantsProjects && aboutWork) {
@@ -821,6 +886,11 @@ export function respond(raw: string, last: Topic): { reply: Reply; topic: Topic 
     return reply(about(), last)
   }
   if (/^(eric|eric kim|dohyun|dohyun kim|about|about him|about eric|who|who is he)$/.test(q)) return reply(about(), last)
+  if (/^what (does|do) (he|eric|eric kim|dohyun) do$/.test(q)) return reply(about(), last)
+
+  // "what was he doing in 2025"
+  const askedYear = q.match(/\b(20\d\d)\b/)
+  if (askedYear) return reply(year(Number(askedYear[1])), last)
 
   // --- last try: the words of every project and role
   const hit = search(q)
