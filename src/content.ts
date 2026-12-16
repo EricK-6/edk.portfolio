@@ -819,6 +819,7 @@ export const EXPERIENCE: {
     floor: 5,
     role: 'Data Platform Intern',
     org: 'Mercury NZ',
+    detail: 'Digital Services Department',
     period: 'Nov 2026 - Present',
     image: './mercury.jpg',
     bullets: [
@@ -831,6 +832,7 @@ export const EXPERIENCE: {
     floor: 3,
     role: 'Research Trainee',
     org: 'University of Auckland',
+    detail: 'Centre for Automation and Robotic Engineering Science',
     period: 'Jul 2026 - Nov 2026',
     image: './UoA.jpg',
     bullets: [
@@ -1099,24 +1101,32 @@ export type Cert = (typeof CERTS)[number]
 
 // --- volunteering ------------------------------------------------------------
 
-// The two student clubs, newest first. They sat in Experience until WEB3UOA
-// joined KEB there; an executive seat on a club is given time, not a job, so
-// both now open the Volunteering section, above the competitions.
+// The two student clubs, newest first. They have moved between Experience
+// and Volunteering; CLUBS_IN_EXPERIENCE below says where they are now.
 //
 // `mark` is the club's name as the sand wordmark over them spells it. The two
 // share "EB", which is the whole trick: KEB becomes WEB3 by turning one letter
 // to sand and pouring it back as two (see components/SandMark.tsx).
-export const CLUBS = [
+export const CLUBS: {
+  id: string
+  mark: string
+  role: string
+  org: string
+  // a line under the role, such as the team; optional
+  detail?: string
+  period: string
+  image: string
+  bullets: string[]
+}[] = [
   {
     id: 'web3',
     mark: 'WEB3',
-    role: 'Technical Executive',
+    role: 'Technical Team Lead',
     org: 'WEB3UOA',
-    detail: 'Events Team',
     period: 'Oct 2026 - Present',
     image: './web3.jpg',
     bullets: [
-      'Planning and delivering **technical workshops**, industry and social events for a community of **500+ members**.',
+      'Leading the **technical team**, delivering **technical workshops**, industry and social events for a community of **500+ members**.',
       'Building **industry connections** and collaborating within the events team to grow engagement in Web3.',
     ],
   },
@@ -1134,6 +1144,10 @@ export const CLUBS = [
     ],
   },
 ]
+
+// Trial: list the clubs in Experience, by date among the jobs, instead of at
+// the top of Volunteering. false puts them back under the sand wordmark.
+export const CLUBS_IN_EXPERIENCE = true
 
 // The competitions, oldest first (the section turns them round).
 //

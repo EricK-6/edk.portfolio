@@ -4,7 +4,7 @@ import Reveal from './Reveal'
 import SandMark, { SAND_MS } from './SandMark'
 import { emphasise } from './emphasise'
 import { useOnScreen } from '../useOnScreen'
-import { CLUBS, ROLES } from '../content'
+import { CLUBS, CLUBS_IN_EXPERIENCE, ROLES } from '../content'
 
 // newest first (ongoing roles count as newest)
 const ITEMS = [
@@ -21,6 +21,8 @@ const WAVE = Array.from({ length: 161 }, (_, n) => {
   const x = n / 160
   return `${n ? 'L' : 'M'} ${(x * 100).toFixed(2)} ${(AMP - AMP * Math.sin(2 * Math.PI * CYCLES * x)).toFixed(2)}`
 }).join(' ')
+
+const DOT_LINE = 'The dot is me, always busy with competitions and community.'
 
 const SPEED_MIN = 0.25
 const SPEED_MAX = 3
@@ -131,72 +133,86 @@ export default function Volunteering() {
   }
 
   return (
-    <Section id="volunteering" kicker="Volunteering" title="Clubs and events I've helped run">
-      <h3 className={LABEL}>Clubs</h3>
-      {/* pulled up under the label: the top of the canvas is empty air for
-          the sand to fly in, not space the page needs to keep */}
-      <Reveal className="-mt-3">
-        <div ref={markRef} className="flex">
-          <SandMark
-            words={MARKS}
-            show={mark}
-            onClick={replay}
-            label={`Replay the sand turning ${OLDER.mark} into ${NEWER.mark}`}
-          />
-        </div>
-      </Reveal>
-      {/* The same timeline as the competitions below, a dot and a date on the
-          line for each club. Under the line each one is set the way
-          Education sets a school: a large logo with the role beside it. */}
-      <ol className={`${TRACK} mt-6 md:mt-10`} style={{ gridTemplateColumns: `repeat(${CLUBS.length}, minmax(0, 1fr))` }}>
-        {CLUBS.map((c, i) => (
-          <Reveal
-            key={c.id}
-            as="li"
-            delay={i * 80}
-            className="relative block md:pr-8 md:pt-5"
-            onMouseEnter={() => point(c === OLDER ? THEN : NOW)}
-            // a moment's grace, so crossing from one club to the other does
-            // not send the sand home and straight back out again
-            onMouseLeave={() => soon(NOW, 200)}
-          >
-            {/* on a phone, level with the middle of the logo: the date line
-                (16px) + its gap (12px) + half the 64px logo */}
-            <span className="absolute -left-[30.5px] top-[60px] h-3 w-3 -translate-y-1/2 rounded-full bg-accent ring-4 ring-page md:-left-1.5 md:-top-1.5 md:z-10 md:translate-y-0" />
-            <div className="text-xs text-grey-500 md:absolute md:-top-7 md:left-0">{c.period}</div>
-            <div className="mt-3 flex gap-4">
-              <img
-                src={c.image}
-                alt={c.org}
-                loading="lazy"
-                decoding="async"
-                className="h-16 w-16 flex-none rounded-xl object-cover ring-1 ring-grey-200 md:h-20 md:w-20"
+    <Section
+      id="volunteering"
+      kicker="Volunteering"
+      title={CLUBS_IN_EXPERIENCE ? "Events I've helped run" : "Clubs and events I've helped run"}
+      // With the clubs in Experience the section is only competitions, so the
+      // dot's line becomes its subtitle, set the way Skills sets its own. The
+      // dot only rides the line from md up, so on a phone it says nothing.
+      subtitle={CLUBS_IN_EXPERIENCE ? <span className="hidden md:inline">{DOT_LINE}</span> : undefined}
+    >
+      {!CLUBS_IN_EXPERIENCE && (
+        <>
+          <h3 className={LABEL}>Clubs</h3>
+          {/* pulled up under the label: the top of the canvas is empty air for
+              the sand to fly in, not space the page needs to keep */}
+          <Reveal className="-mt-3">
+            <div ref={markRef} className="flex">
+              <SandMark
+                words={MARKS}
+                show={mark}
+                onClick={replay}
+                label={`Replay the sand turning ${OLDER.mark} into ${NEWER.mark}`}
               />
-              <div className="min-w-0 flex-1">
-                <h4 className="font-semibold leading-snug">{c.role}</h4>
-                <div className="text-xs font-medium text-accent">{c.detail}</div>
-                <div className="text-xs font-medium text-grey-600">{c.org}</div>
-                <ul className="mt-2 space-y-1.5 text-xs leading-relaxed text-grey-700">
-                  {c.bullets.map((b) => (
-                    <li key={b} className="flex gap-2">
-                      <span aria-hidden="true" className="mt-[0.6em] inline-block h-1 w-1 flex-none rounded-full bg-accent" />
-                      <span>{emphasise(b)}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
             </div>
           </Reveal>
-        ))}
-      </ol>
+          {/* The same timeline as the competitions below, a dot and a date on the
+              line for each club. Under the line each one is set the way
+              Education sets a school: a large logo with the role beside it. */}
+          <ol className={`${TRACK} mt-6 md:mt-10`} style={{ gridTemplateColumns: `repeat(${CLUBS.length}, minmax(0, 1fr))` }}>
+            {CLUBS.map((c, i) => (
+              <Reveal
+                key={c.id}
+                as="li"
+                delay={i * 80}
+                className="relative block md:pr-8 md:pt-5"
+                onMouseEnter={() => point(c === OLDER ? THEN : NOW)}
+                // a moment's grace, so crossing from one club to the other does
+                // not send the sand home and straight back out again
+                onMouseLeave={() => soon(NOW, 200)}
+              >
+                {/* on a phone, level with the middle of the logo: the date line
+                    (16px) + its gap (12px) + half the 64px logo */}
+                <span className="absolute -left-[30.5px] top-[60px] h-3 w-3 -translate-y-1/2 rounded-full bg-accent ring-4 ring-page md:-left-1.5 md:-top-1.5 md:z-10 md:translate-y-0" />
+                <div className="text-xs text-grey-500 md:absolute md:-top-7 md:left-0">{c.period}</div>
+                <div className="mt-3 flex gap-4">
+                  <img
+                    src={c.image}
+                    alt={c.org}
+                    loading="lazy"
+                    decoding="async"
+                    className="h-16 w-16 flex-none rounded-xl object-cover ring-1 ring-grey-200 md:h-20 md:w-20"
+                  />
+                  <div className="min-w-0 flex-1">
+                    <h4 className="font-semibold leading-snug">{c.role}</h4>
+                    {c.detail && <div className="text-xs font-medium text-accent">{c.detail}</div>}
+                    <div className="text-xs font-medium text-grey-600">{c.org}</div>
+                    <ul className="mt-2 space-y-1.5 text-xs leading-relaxed text-grey-700">
+                      {c.bullets.map((b) => (
+                        <li key={b} className="flex gap-2">
+                          <span aria-hidden="true" className="mt-[0.6em] inline-block h-1 w-1 flex-none rounded-full bg-accent" />
+                          <span>{emphasise(b)}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+              </Reveal>
+            ))}
+          </ol>
+        </>
+      )}
 
-      <div className="mt-16 flex flex-wrap items-end justify-between gap-x-6 gap-y-3 md:mt-20">
-        <div>
-          <h3 className={LABEL}>Competitions</h3>
-          {/* the dot only rides the line from md up, so on a phone there is
-              nothing for this line to point at */}
-          <p className="mt-2 hidden text-sm text-grey-600 md:block">The dot is me, always busy with competitions and community.</p>
-        </div>
+      <div className={`${CLUBS_IN_EXPERIENCE ? 'justify-end' : 'mt-16 justify-between md:mt-20'} flex flex-wrap items-end gap-x-6 gap-y-3`}>
+        {!CLUBS_IN_EXPERIENCE && (
+          <div>
+            <h3 className={LABEL}>Competitions</h3>
+            {/* the dot only rides the line from md up, so on a phone there is
+                nothing for this line to point at */}
+            <p className="mt-2 hidden text-sm text-grey-600 md:block">{DOT_LINE}</p>
+          </div>
+        )}
         <div className="hidden items-center gap-2 text-xs text-grey-500 md:flex">
           <label htmlFor="dot-speed">Make me busy</label>
           <input

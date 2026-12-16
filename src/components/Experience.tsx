@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import Section from './Section'
 import Reveal from './Reveal'
-import { EXPERIENCE } from '../content'
+import { CLUBS, CLUBS_IN_EXPERIENCE, EXPERIENCE } from '../content'
 import { emphasise } from './emphasise'
 import { PRESS } from '../press'
 
@@ -12,6 +12,19 @@ import { PRESS } from '../press'
 // it. Entries sit straight on the page with no box. Pressing one shows or
 // hides its two bullets, the same contract as the project cards: nothing
 // moves until you ask, and the next press puts it back.
+// "Oct 2026" as a month count, so roles sort by when they started and then by
+// when they ended (an ongoing one counts as latest)
+const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec']
+const month = (s: string) => {
+  const m = s.match(/([a-z]{3})[a-z]*\s+(\d{4})/i)
+  return m ? Number(m[2]) * 12 + MONTHS.indexOf(m[1].toLowerCase()) : Infinity
+}
+const [startOf, endOf] = [(p: string) => month(p.split(' - ')[0]), (p: string) => month(p.split(' - ')[1] ?? '')]
+
+const ENTRIES = CLUBS_IN_EXPERIENCE
+  ? [...EXPERIENCE, ...CLUBS].sort((a, b) => startOf(b.period) - startOf(a.period) || endOf(b.period) - endOf(a.period))
+  : EXPERIENCE
+
 export default function Experience() {
   const [openIds, setOpenIds] = useState<ReadonlySet<string>>(new Set())
   const toggle = (id: string) =>
@@ -30,7 +43,7 @@ export default function Experience() {
           aria-hidden="true"
           className="absolute bottom-0 left-8 top-0 w-px -translate-x-1/2 bg-grey-200 md:left-1/2"
         />
-        {EXPERIENCE.map((job, i) => {
+        {ENTRIES.map((job, i) => {
           const right = i % 2 === 0
           const expandable = job.bullets.length > 0
           const open = expandable && openIds.has(job.id)
@@ -78,9 +91,6 @@ export default function Experience() {
                           {job.role}
                         </span>
                         <span className="block text-sm font-medium text-grey-600">{job.org}</span>
-                        {job.detail && (
-                          <span className={`mt-0.5 block max-w-[21rem] text-balance text-sm font-medium text-accent ${right ? '' : 'md:ml-auto'}`}>{job.detail}</span>
-                        )}
                       </>
                     )
                     return expandable ? (
@@ -111,17 +121,29 @@ export default function Experience() {
                   width (38rem), over the line, which the page-coloured
                   background hides behind them. */}
               {open && (
-                <ul
+                <div
                   id={`exp-${job.id}`}
-                  className="col-start-2 row-start-2 mt-3 min-w-0 space-y-2 text-left text-[13px] leading-relaxed text-grey-700 md:col-span-3 md:col-start-1 md:w-full md:max-w-[38rem] md:justify-self-center md:bg-page md:py-1"
+                  className="col-start-2 row-start-2 mt-3 min-w-0 text-left text-[13px] leading-relaxed text-grey-700 md:col-span-3 md:col-start-1 md:w-full md:max-w-[38rem] md:justify-self-center md:bg-page md:py-1"
                 >
-                  {job.bullets.map((b) => (
-                    <li key={b} className="flex gap-2">
-                      <span aria-hidden="true" className="mt-[0.5em] inline-block h-1 w-1 flex-none rounded-full bg-accent" />
-                      <span>{emphasise(b)}</span>
-                    </li>
-                  ))}
-                </ul>
+                  {/* the team or department, which only matters once you are
+                      reading the details, so it opens with them */}
+                  {job.detail && (
+                    // set between two hairlines, like the rules between sections
+                    <p className="mb-3 flex items-center gap-3 text-sm font-medium text-accent">
+                      <span aria-hidden="true" className="h-px min-w-6 flex-1 bg-grey-300" />
+                      <span className="text-balance text-center">{job.detail}</span>
+                      <span aria-hidden="true" className="h-px min-w-6 flex-1 bg-grey-300" />
+                    </p>
+                  )}
+                  <ul className="space-y-2">
+                    {job.bullets.map((b) => (
+                      <li key={b} className="flex gap-2">
+                        <span aria-hidden="true" className="mt-[0.5em] inline-block h-1 w-1 flex-none rounded-full bg-accent" />
+                        <span>{emphasise(b)}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
               )}
             </Reveal>
           )

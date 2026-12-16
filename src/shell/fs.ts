@@ -133,7 +133,7 @@ export const ROOT: DirNode = dir('top', {
     ...Object.fromEntries(CLUBS.map((c) => [`${c.id}.md`, file(() => [
       heading(`# ${c.role} · ${c.org}`),
       L(dim(c.period)),
-      L(accent(c.detail)),
+      ...(c.detail ? [L(accent(c.detail))] : []),
       blank,
       ...c.bullets.map((b) => bullet(...rich(b))),
     ])])),
