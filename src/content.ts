@@ -1149,6 +1149,24 @@ export const CLUBS: {
 // the top of Volunteering. false puts them back under the sand wordmark.
 export const CLUBS_IN_EXPERIENCE = true
 
+// What the Experience section lists, newest first: the jobs, and the clubs
+// too while they are there. The page, the terminal and the chat all read this,
+// so they agree on where a club is. Sorted by when a role started, then by
+// when it ended, an ongoing one counting as latest.
+const monthOf = (s: string) => {
+  const m = s.match(/([a-z]{3})[a-z]*\s+(\d{4})/i)
+  return m ? Number(m[2]) * 12 + MONTHS.indexOf(m[1].toLowerCase()) : Infinity
+}
+const startOf = (period: string) => monthOf(period.split(' - ')[0])
+const endOf = (period: string) => monthOf(period.split(' - ')[1] ?? '')
+
+export const EXPERIENCE_SHOWN = CLUBS_IN_EXPERIENCE
+  ? [...EXPERIENCE, ...CLUBS].sort((a, b) => startOf(b.period) - startOf(a.period) || endOf(b.period) - endOf(a.period))
+  : EXPERIENCE
+
+// the clubs still listed under Volunteering
+export const CLUBS_IN_VOLUNTEERING = CLUBS_IN_EXPERIENCE ? [] : CLUBS
+
 // The competitions, oldest first (the section turns them round).
 //
 // One line a role. These were two CV bullets each, which is right on a PDF

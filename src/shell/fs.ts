@@ -8,7 +8,7 @@
 // file months out of date.
 
 import {
-  CERTS, CLUBS, DEGREE, EXPERIENCE, HIGHLIGHTS, PROFILE, PROJECTS, RESUMES, ROLES, SCHOOL, SKILL_GROUPS, STACK,
+  CERTS, CLUBS_IN_VOLUNTEERING, DEGREE, EXPERIENCE_SHOWN, HIGHLIGHTS, PROFILE, PROJECTS, RESUMES, ROLES, SCHOOL, SKILL_GROUPS, STACK,
   floorCode, projectsOn, rolesOn,
   type Project,
 } from '../content'
@@ -93,7 +93,7 @@ export const ROOT: DirNode = dir('top', {
     ]),
     'highlights.txt': file(() => HIGHLIGHTS.map((h) => bullet(h))),
   }),
-  experience: dir('experience', Object.fromEntries(EXPERIENCE.map((j) => [`${j.id}.md`, file(() => [
+  experience: dir('experience', Object.fromEntries(EXPERIENCE_SHOWN.map((j) => [`${j.id}.md`, file(() => [
     heading(`# ${j.role} · ${j.org}`),
     L(dim(j.period)),
     ...(j.detail ? [L(accent(j.detail))] : []),
@@ -128,9 +128,10 @@ export const ROOT: DirNode = dir('top', {
       L(dim('Diligence Awards  '), SCHOOL.diligence.map((d) => `${d.syllabus} ${d.subject}`).join(', ')),
     ]),
   }),
-  // the clubs first, as on the page, then the competitions
+  // the clubs first, as on the page (while they are not in Experience), then
+  // the competitions
   volunteering: dir('volunteering', {
-    ...Object.fromEntries(CLUBS.map((c) => [`${c.id}.md`, file(() => [
+    ...Object.fromEntries(CLUBS_IN_VOLUNTEERING.map((c) => [`${c.id}.md`, file(() => [
       heading(`# ${c.role} · ${c.org}`),
       L(dim(c.period)),
       ...(c.detail ? [L(accent(c.detail))] : []),

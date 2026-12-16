@@ -16,7 +16,7 @@
 // Copy rule, as everywhere on the page: no em or en dashes.
 
 import {
-  CERTS, CLUBS, DEGREE, EXPERIENCE, HIGHLIGHTS, PROFILE, PROJECTS, RESUMES,
+  CERTS, CLUBS, CLUBS_IN_EXPERIENCE, CLUBS_IN_VOLUNTEERING, DEGREE, EXPERIENCE, EXPERIENCE_SHOWN, HIGHLIGHTS, PROFILE, PROJECTS, RESUMES,
   ROLES, SCHOOL, SKILL_GROUPS, STACK, byRecent, type Project,
 } from '../content'
 
@@ -345,7 +345,7 @@ function certifications(): Reply {
 function experience(): Reply {
   return {
     intent: 'experience',
-    blocks: [p('His roles, newest first:'), ul(EXPERIENCE.map((j) => `${j.role}, ${j.org} (${j.period})`))],
+    blocks: [p('His roles, newest first:'), ul(EXPERIENCE_SHOWN.map((j) => `${j.role}, ${j.org} (${j.period})`))],
     links: [{ label: 'Experience', href: '#experience' }],
     chips: ['What did he do at Mercury?', 'What did he do at CARES?', 'What did he do at ciLab?'],
   }
@@ -389,8 +389,8 @@ function volunteering(): Reply {
   return {
     intent: 'volunteering',
     blocks: [
-      p('Student clubs:'),
-      ul(CLUBS.map((c) => `${c.role}, ${c.org} (${c.period})`)),
+      // the clubs, while they are listed here rather than in Experience
+      ...(CLUBS_IN_VOLUNTEERING.length ? [p('Student clubs:'), ul(CLUBS_IN_VOLUNTEERING.map((c) => `${c.role}, ${c.org} (${c.period})`))] : []),
       p('Competitions he has helped run:'),
       ul([...ROLES].reverse().map((r) => `${r.title}, ${r.org}`)),
     ],
@@ -403,7 +403,7 @@ function club(id: string): Reply {
   return {
     intent: `club-${c.id}`,
     blocks: [p(`${c.role} at ${c.org}${c.detail ? `, ${c.detail}` : ''} (${c.period}).`), ul(c.bullets.map(strip))],
-    links: [{ label: 'Volunteering', href: '#volunteering' }],
+    links: [CLUBS_IN_EXPERIENCE ? { label: 'Experience', href: '#experience' } : { label: 'Volunteering', href: '#volunteering' }],
   }
 }
 

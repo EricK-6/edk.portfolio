@@ -9,7 +9,7 @@
 // question, and the free tier is counted in tokens.
 
 import {
-  CERTS, CLUBS, DEGREE, EXPERIENCE, HIGHLIGHTS, PROFILE, PROJECTS, RESUMES,
+  CERTS, CLUBS_IN_VOLUNTEERING, DEGREE, EXPERIENCE_SHOWN, HIGHLIGHTS, PROFILE, PROJECTS, RESUMES,
   ROLES, SCHOOL, SKILL_GROUPS, byRecent,
 } from '../content'
 
@@ -33,7 +33,7 @@ export function factSheet(): string {
 
   line()
   line('# Experience (newest first)')
-  for (const j of EXPERIENCE) {
+  for (const j of EXPERIENCE_SHOWN) {
     line(`- ${j.role}, ${j.org}${j.detail ? ` (${j.detail})` : ''}, ${j.period}: ${join(j.bullets, ' ')}`)
   }
 
@@ -66,8 +66,8 @@ export function factSheet(): string {
   for (const c of CERTS) line(`- ${c.name} (${c.issuer}, ${c.date})`)
 
   line()
-  line('# Clubs and volunteering')
-  for (const c of CLUBS) line(`- ${c.role}, ${c.org}, ${c.period}: ${join(c.bullets, ' ')}`)
+  line(CLUBS_IN_VOLUNTEERING.length ? '# Clubs and volunteering' : '# Volunteering')
+  for (const c of CLUBS_IN_VOLUNTEERING) line(`- ${c.role}, ${c.org}, ${c.period}: ${join(c.bullets, ' ')}`)
   for (const r of ROLES) line(`- ${r.title}, ${r.org}, ${r.period}: ${clean(r.description)}`)
 
   line()
