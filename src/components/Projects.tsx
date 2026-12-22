@@ -2,7 +2,6 @@ import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefO
 import { createPortal } from 'react-dom'
 import Section from './Section'
 import RankFigure from './RankFigure'
-import StackDirectory, { Floors } from './StackDirectory'
 import { useOnScreen } from '../useOnScreen'
 import { emphasise } from './emphasise'
 import { byRecent, PROJECTS, type BuildLogEntry, type Project, type ProjectDocument, type ProjectLink } from '../content'
@@ -119,7 +118,7 @@ function frontTech(all: string[], picked: string[] | undefined) {
 // plays while the row is hovered or open, and never for anyone whose system
 // asks for reduced motion.
 function UniRow({ project }: { project: Project }) {
-  const { slug, title, tag, period, year, role, outcome, highlights, tech, floors, links, documents } = project
+  const { slug, title, tag, period, year, role, outcome, highlights, tech, links, documents } = project
   const { open, setOpen, frontRef, backRef, toggleRef, boxRef } = useFlip()
   const [hover, setHover] = useState(false)
   const [still] = useClipPaused()
@@ -159,7 +158,6 @@ function UniRow({ project }: { project: Project }) {
                   <span>{outcome}</span>
                 </div>
               )}
-              <Floors floors={floors} className="mt-2.5" />
             </div>
 
             {/* stack and actions: under the text on a phone and a tablet,
@@ -411,9 +409,8 @@ export default function Projects() {
   // which is the most persuasive thing on the site. A recruiter skimming saw a
   // list of eight words.
   //
-  // A scrolling document has no such constraint, so the section is a
-  // directory of the stack and then three shelves, and the shelf a project
-  // sits on is also how big it is drawn:
+  // A scrolling document has no such constraint, so the section is three
+  // shelves, and the shelf a project sits on is also how big it is drawn:
   //
   //   awarded  a panel each on the hero's dark, big enough for the clip to read
   //   self     half the width, two to a row, picture and words on the paper
@@ -437,8 +434,6 @@ export default function Projects() {
       // under it now say on their own.
       wide
     >
-      <StackDirectory />
-
       {/* The switcher is sticky inside this wrapper, so it lets go when the
           last shelf ends. */}
       <div className="relative">
@@ -675,7 +670,7 @@ function useProjectRequests(slug: string, setLog: (v: boolean) => void, setDetai
 // does not read as one block. Placings are the strongest proof on the site,
 // so the rank figure is the one change of scale in the section.
 function FeatureRow({ project, reverse }: { project: Project; reverse: boolean }) {
-  const { title, tag, role, awardedBy, hostedBy, org, highlights, tech, floors, links, documents, log, rank } = project
+  const { title, tag, role, awardedBy, hostedBy, org, highlights, tech, links, documents, log, rank } = project
   const [logOpen, setLogOpen] = useState(false)
   const [paused, setPaused] = useClipPaused()
   const dimmed = useDimmed(project)
@@ -739,7 +734,6 @@ function FeatureRow({ project, reverse }: { project: Project; reverse: boolean }
         {/* mt-auto: the stack below the prose sits on the bottom edge of the
             row, level with the foot of the picture beside it */}
         <div className="mt-auto pt-6">
-          <Floors floors={floors} />
           {tech && tech.length > 0 && (
             <div className="mt-3 flex flex-wrap gap-1.5">
               {tech.map((t) => <TechTag key={t} tech={t} />)}
@@ -837,7 +831,7 @@ function FlipButton({ back = false, slug, open, onClick, buttonRef, className = 
 // The links sit under the part that turns, so a demo or a repo is one click
 // away on either side.
 function ProjectCard({ project }: { project: Project }) {
-  const { slug, title, tag, role, outcome, highlights, tech, floors, discipline, links, documents, log, video } = project
+  const { slug, title, tag, role, outcome, highlights, tech, discipline, links, documents, log, video } = project
   const { open, setOpen, frontRef, backRef, toggleRef, boxRef } = useFlip()
   const [logOpen, setLogOpen] = useState(false)
   const [paused, setPaused] = useClipPaused()
@@ -879,8 +873,6 @@ function ProjectCard({ project }: { project: Project }) {
                   <span>{outcome}</span>
                 </div>
               )}
-
-              <Floors floors={floors} className="mt-3" />
 
               {all.length > 0 && (
                 <div className="mt-4 flex flex-wrap gap-1.5">

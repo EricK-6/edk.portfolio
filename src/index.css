@@ -135,15 +135,25 @@
       column-gap: 3.5rem;
       row-gap: 1.75rem;
     }
+    /* The robot's window is centred on the heading and text together, so the
+       two share one middle line. The caption hangs under it, out of flow, so
+       it does not pull the window up; the text column is always the taller
+       one here, which leaves the caption room above the proof row. */
     .about-figure {
       display: block;
-      align-self: start;
+      position: relative;
+      align-self: center;
     }
     .robot-frame {
       width: 100%;
       border-radius: 1rem;
     }
-    .about-caption { margin-top: 1rem; }
+    .about-caption {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      margin-top: 1rem;
+    }
   }
   @media (min-width: 1024px) {
     .about-spread { grid-template-columns: 15rem minmax(0, 1fr); column-gap: 4rem; }

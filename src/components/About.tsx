@@ -92,7 +92,7 @@ export default function About() {
           </p>
           <p>
             I&apos;m currently a <Bold>Data Platform Intern</Bold> at <Bold>Mercury NZ</Bold>, working
-            with Databricks on <Bold>AWS</Bold>. Outside of work, I drum with friends and train at the
+            with <Bold>Databricks on AWS</Bold>. Outside of work, I drum with friends and train at the
             gym. Oh, and I love my vertical mouse.
           </p>
           <p>
