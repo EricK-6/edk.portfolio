@@ -171,7 +171,7 @@ function UniRow({ project }: { project: Project }) {
             )}
 
             {/* a press on a report opens the report, it does not turn the row */}
-            <div onClick={(e) => e.stopPropagation()} className="col-start-2 flex items-center gap-2 lg:col-start-auto lg:justify-end">
+            <div onClick={(e) => e.stopPropagation()} className="col-start-2 flex flex-wrap items-center gap-2 lg:col-start-auto lg:justify-end">
               {(links.length > 0 || (documents?.length ?? 0) > 0) && (
                 <ProjectLinks slug={slug} links={links} documents={documents} onOpenLog={() => {}} />
               )}
@@ -328,11 +328,12 @@ function ShelfSwitcher() {
               aria-current={on ? 'true' : undefined}
               data-track={`shelf-${s.id}`}
               onClick={() => document.getElementById(shelfAnchor(s.id))?.scrollIntoView({ block: 'start' })}
-              className={`inline-flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1.5 text-[12px] font-medium transition sm:flex-none sm:px-4 sm:text-[13px] ${
+              className={`inline-flex flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-full px-1.5 py-1.5 text-[12px] font-medium transition sm:flex-none sm:px-4 sm:text-[13px] ${
                 on ? 'bg-white text-grey-900 shadow-sm ring-1 ring-grey-200' : 'text-grey-500 hover:text-grey-800'
               } ${matched && count === 0 ? 'opacity-40' : ''}`}
             >
-              <span aria-hidden="true" className={`h-1.5 w-1.5 flex-none rounded-full ${on ? s.dot : 'bg-grey-300'}`} />
+              {/* the narrowest phones drop the dot so the three still fit */}
+              <span aria-hidden="true" className={`h-1.5 w-1.5 flex-none rounded-full max-[359px]:hidden ${on ? s.dot : 'bg-grey-300'}`} />
               {s.label}
               <span className={`text-[11px] tabular-nums ${matched && count > 0 ? 'text-accent' : 'text-grey-400'}`}>{count}</span>
             </button>

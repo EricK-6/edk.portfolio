@@ -52,14 +52,13 @@ export default function StackDirectory() {
                 <span className="hidden font-mono text-xs text-grey-400 sm:inline">{floorCode(floor.level)}</span>
                 <span className="text-sm font-medium text-grey-900">{floor.name}</span>
               </div>
-              <ul className="flex flex-wrap items-center gap-x-1 gap-y-1 pl-[1.125rem] text-[15px] sm:min-h-7 sm:pl-0">
-                {here.map((p, i) => {
+              <ul className="flex flex-wrap items-center gap-x-3.5 gap-y-1 pl-[1.125rem] text-[15px] sm:min-h-7 sm:pl-0">
+                {here.map((p) => {
                   const home = lives(p)
                   const faded = filter !== null && !uses(p, filter.techs)
-                  // the separator leads, so a name hidden on a phone takes its own with it
+                  // spaced, not separated: a dot at a wrap would start the next line
                   return (
                     <li key={p.slug} className={`items-baseline transition-opacity duration-300 ${home || !living ? 'inline-flex' : 'hidden sm:inline-flex'} ${faded ? 'opacity-30' : ''}`}>
-                      {i > 0 && <span aria-hidden="true" className="mr-1 text-grey-300">·</span>}
                       <a
                         href={`#${p.slug}`}
                         data-track={`directory-${p.slug}`}
