@@ -57,42 +57,45 @@ export default function Contact() {
   }
 
   return (
-    <Section
-      id="contact"
-      // The status, moved here from the intro and set above the heading:
-      // the first thing in the section says the door is open, then how to
-      // knock. A pale green pill, the colour of the dot, so it reads as a
-      // live status rather than one more line of copy — kept faint, with the
-      // body's grey for the words, so it does not outshine the heading. Centred on its own, over
-      // the left-set heading, on the same line as the links row below.
-      above={
-        <p className="flex justify-center">
-          <span className="inline-flex items-center gap-2 rounded-full border border-emerald-200/60 bg-emerald-50/50 px-3.5 py-1.5 text-sm text-grey-700">
-            <span aria-hidden="true" className="relative flex h-2 w-2 flex-none">
-              <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-600" />
-            </span>
-            <span>
-              <span className="font-medium text-emerald-800">Status:</span> Open to chats and collaborations
-            </span>
-          </span>
-        </p>
-      }
-      kicker="Contact"
-      title="Let's talk"
-      subtitle="A professional opportunity, a collaboration or just a conversation: I'm always open to hearing from good people."
-      narrow
-    >
-      <div>
-        <Reveal className="mb-5 flex flex-wrap items-center justify-center gap-3">
-          <CopyEmail />
-          <IconLink href={PROFILE.linkedin.url} label={`LinkedIn profile ${PROFILE.linkedin.handle}`} external event="link-linkedin"><LinkedInIcon />{PROFILE.linkedin.handle}</IconLink>
-          <IconLink href={PROFILE.github.url} label={`GitHub profile ${PROFILE.github.handle}`} external event="link-github"><GitHubIcon />{PROFILE.github.handle}</IconLink>
+    // A split from lg: who to talk to and how on the left, the form on the
+    // right. It used to be one centred stack (a status pill, the heading, a
+    // row of chips, then the form), which put the quickest way to reach him,
+    // the email, in a pill among pills, and made a visitor scroll past
+    // everything to start typing.
+    <Section id="contact" wide>
+      <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.45fr)] lg:gap-16">
+        <Reveal className="min-w-0 lg:pt-2">
+          <p className="section-kicker">Contact</p>
+          <h2 className="section-title">Let&apos;s talk</h2>
+          <p className="section-subtitle">
+            A professional opportunity, a collaboration or just a conversation: I&apos;m always open to
+            hearing from good people.
+          </p>
+          {/* the status, as a line rather than a pill: a dot the colour of
+              "open", and the words in the body's grey */}
+          <p className="mt-6 flex items-center gap-2.5 text-sm text-grey-700">
+            <span aria-hidden="true" className="h-2 w-2 flex-none rounded-full bg-emerald-600" />
+            Open to chats and collaborations
+          </p>
+
+          {/* the direct ways in, as a contact card: one row each, the whole
+              row the target */}
+          <ul className="mt-8 border-t border-grey-200" aria-label="Reach me directly">
+            <li><CopyEmail /></li>
+            <li>
+              <ChannelLink href={PROFILE.linkedin.url} name="LinkedIn" value={PROFILE.linkedin.handle} event="link-linkedin" icon={<LinkedInIcon />} />
+            </li>
+            <li>
+              <ChannelLink href={PROFILE.github.url} name="GitHub" value={PROFILE.github.handle} event="link-github" icon={<GitHubIcon />} />
+            </li>
+          </ul>
         </Reveal>
 
+        <div className="min-w-0">
         <Reveal as="form" delay={120} className="card space-y-4 block" onSubmit={handleSubmit} noValidate>
           {status === 'success' && (
             <div className="rounded-lg bg-emerald-50 border border-emerald-200 px-4 py-3 text-sm text-emerald-800">
-              Message sent! I'll be in touch soon!
+              Message sent. I'll be in touch soon.
             </div>
           )}
           {status === 'error' && (
@@ -174,10 +177,11 @@ export default function Contact() {
         {/* always-mounted live region (out of the form's space-y flow) so
             screen readers announce the submit outcome */}
         <p role="status" aria-live="polite" className="sr-only">
-          {status === 'success' && "Message sent! I'll be in touch soon!"}
+          {status === 'success' && "Message sent. I'll be in touch soon."}
           {status === 'error' && 'Something went wrong. Try emailing me directly.'}
           {status === 'sending' && 'Sending message…'}
         </p>
+        </div>
       </div>
     </Section>
   )
@@ -226,7 +230,7 @@ function DeliveryTrace({ status }: { status: Status }) {
           <path d="M17.5 18.5H8.5a5.5 5.5 0 1 1 5.28-7h3.72a3.5 3.5 0 1 1 0 7Z" />
         </svg>
       </div>
-      <p className={`mt-2 text-center font-mono text-[10px] uppercase tracking-[0.14em] transition-colors ${done ? 'text-accent-deep' : failed ? 'text-red-500' : 'text-grey-400'}`}>
+      <p className={`mt-2 text-center font-mono text-[11px] transition-colors ${done ? 'text-accent-deep' : failed ? 'text-red-700' : 'text-grey-500'}`}>
         {TRACE_CAPTION[status]}
       </p>
     </div>
@@ -246,7 +250,7 @@ const inputClass = (error?: string) =>
 function Field({ label, error, children }: { label: string; error?: string; children: ReactNode }) {
   return (
     <label className="block">
-      <span className="mb-1 block text-xs font-medium uppercase tracking-wider text-grey-500">
+      <span className="mb-1.5 block text-[13px] font-medium text-grey-700">
         {label}
       </span>
       {children}
@@ -264,8 +268,8 @@ function Field({ label, error, children }: { label: string; error?: string; chil
 // below it is the mail-client route. If the clipboard is blocked, it falls
 // back to mailto: rather than doing nothing.
 //
-// Both labels sit in the same grid cell, so swapping to "Copied" never
-// changes the pill's width and nothing around it moves.
+// Both actions sit in the same grid cell, so swapping "Copy" for "Copied"
+// never changes the action's width and the address beside it stays put.
 function CopyEmail() {
   const [copied, setCopied] = useState(false)
   const timer = useRef<ReturnType<typeof setTimeout>>()
@@ -290,17 +294,22 @@ function CopyEmail() {
         onClick={copy}
         data-track="copy-email"
         aria-label={`Copy email address ${EMAIL}`}
-        title="Copy email address"
-        className="tap-44 inline-flex h-10 items-center gap-2 rounded-full border border-grey-300 bg-grey-100 px-4 text-sm font-medium text-grey-700 transition hover:border-accent/60 hover:text-accent"
+        className={CHANNEL_ROW}
       >
-        <MailIcon />
-        <span className="grid">
-          <span className={`col-start-1 row-start-1 ${copied ? 'invisible' : ''}`}>{EMAIL}</span>
-          <span aria-hidden="true" className={`col-start-1 row-start-1 flex items-center gap-1.5 text-accent-deep ${copied ? '' : 'invisible'}`}>
-            <CheckIcon />
-            Copied to clipboard
-          </span>
-        </span>
+        <ChannelBody
+          icon={<MailIcon />}
+          name="Email"
+          value={EMAIL}
+          action={
+            <span className="grid">
+              <span className={`col-start-1 row-start-1 text-right ${copied ? 'invisible' : ''}`}>Copy</span>
+              <span aria-hidden="true" className={`col-start-1 row-start-1 flex items-center gap-1.5 text-accent-deep ${copied ? '' : 'invisible'}`}>
+                <CheckIcon />
+                Copied
+              </span>
+            </span>
+          }
+        />
       </button>
       <span role="status" aria-live="polite" className="sr-only">{copied ? 'Email address copied' : ''}</span>
     </>
@@ -316,19 +325,48 @@ function CheckIcon() {
 }
 
 // compact pill links for the direct contact channels: icon + address / id
-function IconLink({ href, label, external, event, children }: { href: string; label: string; external?: boolean; event: string; children: ReactNode }) {
+// One row of the contact card: the service's mark in a quiet tile, its name
+// over the handle, and what pressing it does on the right.
+const CHANNEL_ROW =
+  'tap-44 group flex w-full items-center gap-3.5 border-b border-grey-200 py-3.5 text-left focus-visible:outline-offset-4'
+
+function ChannelBody({ icon, name, value, action }: { icon: ReactNode; name: string; value: string; action: ReactNode }) {
+  return (
+    <>
+      <span className="flex h-9 w-9 flex-none items-center justify-center rounded-lg border border-grey-200 bg-white text-grey-600 transition-colors group-hover:border-accent/40 group-hover:text-accent-deep">
+        {icon}
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block text-sm font-medium text-grey-900 transition-colors group-hover:text-accent-deep">{name}</span>
+        <span className="block truncate text-[13px] text-grey-500">{value}</span>
+      </span>
+      <span className="flex flex-none items-center text-xs font-medium text-grey-500 transition-colors group-hover:text-grey-800">
+        {action}
+      </span>
+    </>
+  )
+}
+
+function ChannelLink({ href, name, value, event, icon }: { href: string; name: string; value: string; event: string; icon: ReactNode }) {
   return (
     <a
       href={href}
-      target={external ? '_blank' : undefined}
-      rel={external ? 'noreferrer' : undefined}
-      aria-label={label}
-      title={label}
+      target="_blank"
+      rel="noreferrer"
+      aria-label={`${name} profile ${value}, opens in a new tab`}
       data-track={event}
-      className="tap-44 inline-flex h-10 items-center gap-2 rounded-full border border-grey-300 bg-grey-100 px-4 text-sm font-medium text-grey-700 transition hover:border-accent/60 hover:text-accent"
+      className={CHANNEL_ROW}
     >
-      {children}
+      <ChannelBody icon={icon} name={name} value={value} action={<OpenIcon />} />
     </a>
+  )
+}
+
+function OpenIcon() {
+  return (
+    <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M7 17 17 7M8 7h9v9" />
+    </svg>
   )
 }
 

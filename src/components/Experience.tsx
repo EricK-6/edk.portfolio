@@ -91,7 +91,7 @@ export default function Experience() {
                         style={{ textAlign: 'inherit' }}
                       >
                         {heading}
-                        <span className="mt-2 block font-mono text-[10px] uppercase tracking-[0.14em] text-grey-400">
+                        <span className="mt-1.5 block text-xs text-grey-500 transition-colors group-hover:text-grey-700">
                           {open ? `${PRESS} again to close` : `${PRESS} for details`}
                         </span>
                       </button>

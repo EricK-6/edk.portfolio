@@ -1,6 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { createPortal } from 'react-dom'
 import Section from './Section'
+import RankFigure from './RankFigure'
+import StackDirectory, { Floors } from './StackDirectory'
 import { useOnScreen } from '../useOnScreen'
 import { emphasise } from './emphasise'
 import { byRecent, PROJECTS, type BuildLogEntry, type Project, type ProjectDocument, type ProjectLink } from '../content'
@@ -38,6 +40,7 @@ function useDimmed(project: Project) {
   return filter !== null && !uses(project, filter.techs)
 }
 const DIM = 'transition-opacity duration-300'
+const IGNORE = () => {}
 
 // The three columns the university shelf is read in. The degree covers all
 // three, and which is which is the one thing six cards in a row cannot say.
@@ -48,9 +51,9 @@ const DISCIPLINES = [
 ] as const
 
 // The same idea for the self-initiated shelf: what kind of system each one is.
-// These do not fall into columns the way the degree does, so a label sits over
-// the run of cards it names instead: neighbours of the same kind share one.
-// The two learning projects read as one kind, so they share one too.
+// These do not fall into columns the way the degree does, so each project
+// names its kind in the line over its title. The two learning projects read
+// as one kind, so they share a name.
 const KINDS: Record<string, string> = {
   fullstack: 'Full-stack',
   ml: 'AI & ML',
@@ -59,29 +62,13 @@ const KINDS: Record<string, string> = {
   backend: 'Backend',
 }
 
-// The self-initiated shelf in reading order, three to a row like the degree's:
-// PULSE, Fivean and bLLaMe on top, KEB, V&S and SLOTLY under them. A project
-// not listed here still shows, after these, newest first.
+// The self-initiated shelf in reading order, two to a row: PULSE and Fivean,
+// bLLaMe and KEB, V&S and SLOTLY. A project not listed here still shows,
+// after these, newest first.
 const SELF_ORDER = ['sentiment-pulse', 'fivean', 'bllame', 'keb-web-design', 'vibe-and-stack', 'slotly']
 const selfRank = (p: Project) => {
   const i = SELF_ORDER.indexOf(p.slug)
   return i === -1 ? SELF_ORDER.length : i
-}
-
-// The hairline is a pseudo-element parked in the middle of the 20px column
-// gap, so the partition costs the columns no width and all three stay exactly
-// as wide as each other. Only from lg, where the three really are side by
-// side; narrower than that they wrap, and the rule under each label does the
-// separating on its own.
-const HAIRLINE =
-  'lg:before:absolute lg:before:-left-[10px] lg:before:top-1 lg:before:h-[calc(100%-0.5rem)] lg:before:w-px lg:before:bg-grey-200 lg:before:content-[""]'
-
-function KindLabel({ children, className = 'mb-4' }: { children: ReactNode; className?: string }) {
-  return (
-    <div className={`border-b border-grey-200 pb-2 text-center font-mono text-[10px] uppercase tracking-[0.18em] text-grey-400 ${className}`}>
-      {children}
-    </div>
-  )
 }
 
 // The degree shelf, drawn smaller than the rest on purpose: the size a
@@ -100,9 +87,9 @@ function UniList({ columns, items }: { columns: readonly { id: string; label: st
         if (!group.length) return null
         return (
           <div key={id}>
-            <div className="flex items-baseline gap-3 border-b border-grey-200 pb-2 font-mono text-[10px] uppercase tracking-[0.18em] text-grey-400">
-              {label}
-              <span className="ml-auto tabular-nums">{String(group.length).padStart(2, '0')}</span>
+            <div className="flex items-baseline gap-2 border-b border-grey-200 pb-2.5">
+              <span className="text-sm font-medium text-grey-900">{label}</span>
+              <span className="text-[13px] tabular-nums text-grey-400">{group.length}</span>
             </div>
             <div className="divide-y divide-grey-200">
               {group.map((p) => <UniRow key={p.slug} project={p} />)}
@@ -132,17 +119,18 @@ function frontTech(all: string[], picked: string[] | undefined) {
 // plays while the row is hovered or open, and never for anyone whose system
 // asks for reduced motion.
 function UniRow({ project }: { project: Project }) {
-  const { slug, title, tag, period, year, role, outcome, highlights, tech, icon, links, documents } = project
+  const { slug, title, tag, period, year, role, outcome, highlights, tech, floors, links, documents } = project
   const { open, setOpen, frontRef, backRef, toggleRef, boxRef } = useFlip()
   const [hover, setHover] = useState(false)
   const [still] = useClipPaused()
   const dimmed = useDimmed(project)
-  useProjectRequests(slug, setOpen, setOpen)
   // A row has room for its whole stack, so every tag shows: nothing hides
   // behind a "+2", and a picked tech is always in sight without help.
   const all = tech ?? []
   const has = Boolean(highlights?.length)
-  // a stamp, like a card's: the month a period ended in
+  // a row with nothing on its back does not turn over for the terminal either
+  useProjectRequests(slug, has ? setOpen : IGNORE, has ? setOpen : undefined)
+  // the month a period ended in, the stamp a card carries on its clip
   const date = period?.split(/\s+to\s+/).pop() ?? year
 
   return (
@@ -162,22 +150,16 @@ function UniRow({ project }: { project: Project }) {
             <ProjectMedia project={project} rounded="rounded-xl" paused={still || !hover || open} turned={open} bare />
 
             <div className="min-w-0">
-              {/* pr: the title line keeps clear of the date stamp in the
-                  row's corner wherever it runs to the right edge (below lg
-                  the stack and actions sit under the text, not beside it).
-                  A long title wraps there rather than losing its end. */}
-              <h4 className="flex items-start gap-2 pr-20 text-base font-semibold tracking-tight text-grey-900 sm:text-lg lg:items-center lg:pr-0">
-                <span className="mt-[0.3em] lg:mt-0"><ProjectIcon type={icon} /></span>
-                <span className="lg:truncate">{title}</span>
-              </h4>
-              {tag && <div className="mt-0.5 text-xs text-grey-500 sm:text-[13px]">{tag}</div>}
-              {role && <div className="mt-2 text-sm text-grey-700 sm:text-[15px]">{role}</div>}
+              <div className="text-xs text-grey-500 sm:text-[13px]">{[tag, date].filter(Boolean).join(' · ')}</div>
+              <h4 className="mt-1 text-base font-semibold tracking-tight text-grey-900 sm:text-lg">{title}</h4>
+              {role && <div className="mt-0.5 text-sm text-grey-700 sm:text-[15px]">{role}</div>}
               {outcome && (
                 <div className="mt-2 flex items-start gap-1.5 text-[13px] font-medium leading-snug text-grey-900 sm:text-sm">
                   <OutcomeArrow />
                   <span>{outcome}</span>
                 </div>
               )}
+              <Floors floors={floors} className="mt-2.5" />
             </div>
 
             {/* stack and actions: under the text on a phone and a tablet,
@@ -209,11 +191,8 @@ function UniRow({ project }: { project: Project }) {
               onKeyDown={(e) => { if (e.key === 'Escape') setOpen(false) }}
               className={`absolute inset-0 flex cursor-pointer flex-col gap-3 overflow-y-auto overscroll-contain [transform:rotateX(180deg)] focus:outline-none sm:grid sm:grid-cols-[13rem_minmax(0,1fr)] sm:content-start sm:gap-x-6 lg:grid-cols-[15rem_minmax(0,1fr)_12rem] lg:content-center lg:items-center lg:gap-x-8 ${FACE}`}
             >
-              <div className="min-w-0 pr-20 sm:pr-0">
-                <h4 className="flex items-center gap-2 text-base font-semibold tracking-tight text-grey-900 sm:text-lg">
-                  <ProjectIcon type={icon} />
-                  <span>{title}</span>
-                </h4>
+              <div className="min-w-0">
+                <h4 className="text-base font-semibold tracking-tight text-grey-900 sm:text-lg">{title}</h4>
                 {tag && <div className="mt-0.5 text-xs text-grey-500 sm:text-[13px]">{tag}</div>}
               </div>
               <Highlights items={highlights!} className="max-w-3xl text-[13px] sm:text-sm" />
@@ -224,15 +203,6 @@ function UniRow({ project }: { project: Project }) {
           )}
         </div>
       </div>
-
-      {/* the date in the row's top-right corner, the same stamp a card
-          carries on its clip; the thumbnail itself stays clean, and the
-          stamp stays put while the row turns */}
-      {date && (
-        <span className="absolute right-0 top-6 rounded-full border border-grey-200 bg-white px-2.5 py-1 text-xs font-medium text-grey-800 sm:top-7">
-          {date}
-        </span>
-      )}
     </article>
   )
 }
@@ -245,85 +215,34 @@ function OutcomeArrow() {
   )
 }
 
-// Written out whole so Tailwind sees every class it has to generate.
-const SPAN = ['', 'lg:col-span-1', 'lg:col-span-2', 'lg:col-span-3']
-const COLS = ['', 'lg:grid-cols-1', 'lg:grid-cols-2', 'lg:grid-cols-3']
-
-// The same grid and the same card as the degree's, read row by row. From lg,
-// where three sit side by side, a run of neighbours of one kind shares a label
-// across its cards (a run never crosses into the next row). Narrower than
-// that the rows reflow, so the runs are flattened with `contents` and every
-// card carries its kind on its own.
-function Cells({ items }: { items: Project[] }) {
-  const runs: { label: string; start: number; items: Project[] }[] = []
-  items.forEach((p, i) => {
-    const label = p.discipline ? KINDS[p.discipline] ?? '' : ''
-    const last = runs[runs.length - 1]
-    if (last && last.label === label && i % 3 !== 0) last.items.push(p)
-    else runs.push({ label, start: i, items: [p] })
-  })
-  return (
-    <div className="grid gap-x-5 gap-y-9 sm:grid-cols-2 lg:grid-cols-3">
-      {runs.map(({ label, start, items: run }) => (
-        <div key={run[0].title} className={`contents lg:relative lg:flex lg:flex-col ${SPAN[run.length]} ${start % 3 > 0 ? HAIRLINE : ''}`}>
-          <div className="hidden lg:block">
-            <KindLabel>{label}</KindLabel>
-          </div>
-          <div className={`contents lg:grid lg:flex-1 lg:gap-x-5 ${COLS[run.length]}`}>
-            {run.map((p) => (
-              <div key={p.title} className="flex flex-col [&>article]:flex-1">
-                <div className="lg:hidden">
-                  <KindLabel>{label}</KindLabel>
-                </div>
-                <ProjectCard project={p} />
-              </div>
-            ))}
-          </div>
-        </div>
-      ))}
-    </div>
-  )
-}
-
-// The three shelves, each opened like a chapter: a large serif numeral in the
-// shelf's own colour, its title and one line on what puts a project there,
-// over a hairline with a short stroke of the same colour where it starts.
-//
-// They used to be told apart by an 11px grey label, the same size and weight
-// as the kind labels under them (Full-stack, Firmware), so the two levels read
-// as one and "which of these won something?" took a careful look. A tinted
-// panel round each shelf fixed that but boxed the page in; the numeral does
-// the same job with nothing drawn round the work. Amber is the award token the
-// rank chips already use, teal the site's accent for the work nobody set, and
-// grey the degree. Every class is written out whole so Tailwind generates it.
+// The three shelves, each opened like a chapter: its title in the display
+// face after a dot of the shelf's own colour, and one line on what puts a
+// project there. Amber is the award token the placings wear, teal the site's
+// accent for the work nobody set, and grey the degree. The large serif
+// numerals that used to open them (01, 02, 03) counted what the switcher
+// already counts. Every class is written out whole so Tailwind generates it.
 type ShelfId = Project['shelf']
 
-const SHELVES: { id: ShelfId; n: string; label: string; title: string; blurb: string; ink: string; dot: string }[] = [
+const SHELVES: { id: ShelfId; label: string; title: string; blurb: string; dot: string }[] = [
   {
     id: 'awarded',
-    n: '01',
     label: 'Awarded',
     title: 'Awarded in competition',
     blurb: 'Placed against other teams, judged by faculty and industry panels.',
-    ink: 'text-award',
     dot: 'bg-award-soft',
   },
   {
     id: 'self',
-    n: '02',
     label: 'Self-initiated',
     title: 'Self-initiated',
     blurb: 'Taken on outside any course, each with a build log of how it went.',
-    ink: 'text-accent',
     dot: 'bg-accent-light',
   },
   {
     id: 'uni',
-    n: '03',
     label: 'University',
     title: 'Engineered at university',
     blurb: 'Built for the degree, across software, firmware and hardware.',
-    ink: 'text-grey-400',
     dot: 'bg-grey-400',
   },
 ]
@@ -415,7 +334,7 @@ function ShelfSwitcher() {
             >
               <span aria-hidden="true" className={`h-1.5 w-1.5 flex-none rounded-full ${on ? s.dot : 'bg-grey-300'}`} />
               {s.label}
-              <span className={`font-mono text-[10px] tabular-nums ${matched && count > 0 ? 'text-accent' : 'text-grey-400'}`}>{count}</span>
+              <span className={`text-[11px] tabular-nums ${matched && count > 0 ? 'text-accent' : 'text-grey-400'}`}>{count}</span>
             </button>
           )
         })}
@@ -449,25 +368,17 @@ function Shelf({ id, count, children }: { id: ShelfId; count: number; children: 
   const s = SHELVES.find((x) => x.id === id)!
   return (
     <section id={shelfAnchor(id)} aria-labelledby={`${shelfAnchor(id)}-title`} className="scroll-mt-12">
-      <header className="mb-8 sm:mb-10">
-        <div className="flex items-end gap-4 sm:gap-6">
-          <span aria-hidden="true" className={`font-display text-[3.25rem] font-semibold leading-[0.78] tabular-nums tracking-tight sm:text-[4.5rem] ${s.ink}`}>
-            {s.n}
-          </span>
-          <div className="min-w-0 flex-1">
-            <h3 id={`${shelfAnchor(id)}-title`} className="text-xl font-semibold tracking-tight text-grey-900 sm:text-2xl">
-              {s.title}
-            </h3>
-            <p className="mt-1 text-sm text-grey-600">{s.blurb}</p>
-          </div>
-          <span className="hidden flex-none pb-0.5 font-mono text-[11px] uppercase tracking-[0.16em] text-grey-400 sm:block">
-            {count} {count === 1 ? 'project' : 'projects'}
-          </span>
+      <header className="mb-8 flex items-end justify-between gap-6 border-b border-grey-200 pb-5 sm:mb-10">
+        <div className="min-w-0">
+          <h3 id={`${shelfAnchor(id)}-title`} className="flex items-center gap-3 font-display text-[1.625rem] font-medium leading-tight tracking-tight text-grey-900 sm:text-[2rem]">
+            <span aria-hidden="true" className={`h-2.5 w-2.5 flex-none rounded-full ${s.dot}`} />
+            {s.title}
+          </h3>
+          <p className="mt-1.5 text-sm text-grey-600 sm:text-[15px]">{s.blurb}</p>
         </div>
-        {/* the hairline, and the short stroke of the shelf's colour it starts with */}
-        <div aria-hidden="true" className="relative mt-5 h-px bg-grey-200">
-          <span className={`absolute -top-px left-0 h-[3px] w-14 rounded-full ${s.dot}`} />
-        </div>
+        <span className="hidden flex-none pb-1 text-[13px] tabular-nums text-grey-500 sm:block">
+          {count} {count === 1 ? 'project' : 'projects'}
+        </span>
       </header>
       {children}
     </section>
@@ -499,12 +410,13 @@ export default function Projects() {
   // which is the most persuasive thing on the site. A recruiter skimming saw a
   // list of eight words.
   //
-  // A scrolling document has no such constraint, so the section is three
-  // shelves, and the shelf a project sits on is also how big it is drawn:
+  // A scrolling document has no such constraint, so the section is a
+  // directory of the stack and then three shelves, and the shelf a project
+  // sits on is also how big it is drawn:
   //
-  //   awarded  a full-width row each, big enough for the clip to read
-  //   self     a third-width card, three to a row, each under its kind
-  //   uni      a third-width card, in its discipline's column
+  //   awarded  a panel each on the hero's dark, big enough for the clip to read
+  //   self     half the width, two to a row, picture and words on the paper
+  //   uni      a compact row, under its discipline
   //
   // Depth did not go anywhere: the build log is still one click away on the
   // ones that have one.
@@ -524,6 +436,8 @@ export default function Projects() {
       // under it now say on their own.
       wide
     >
+      <StackDirectory />
+
       {/* The switcher is sticky inside this wrapper, so it lets go when the
           last shelf ends. */}
       <div className="relative">
@@ -532,7 +446,7 @@ export default function Projects() {
         <div className="space-y-20 sm:space-y-28">
           {awarded.length > 0 && (
             <Shelf id="awarded" count={awarded.length}>
-              <div className="space-y-10 sm:space-y-12">
+              <div className="space-y-6 sm:space-y-8">
                 {awarded.map((p, i) => (
                   <FeatureRow key={p.title} project={p} reverse={i % 2 === 1} />
                 ))}
@@ -540,12 +454,14 @@ export default function Projects() {
             </Shelf>
           )}
 
-          {/* The same cards as the degree work, so the two shelves read as one
-              body of work: nobody set these, which is the whole reason they sit
-              apart. The grid follows SELF_ORDER, not the dates. */}
+          {/* Nobody set these, which is the whole reason they sit apart. Two
+              to a row so the clips are big enough to read; the order follows
+              SELF_ORDER, not the dates. */}
           {self.length > 0 && (
             <Shelf id="self" count={self.length}>
-              <Cells items={self} />
+              <div className="grid gap-x-10 gap-y-14 md:grid-cols-2 lg:gap-x-12 lg:gap-y-16">
+                {self.map((p) => <ProjectCard key={p.slug} project={p} />)}
+              </div>
             </Shelf>
           )}
 
@@ -623,7 +539,7 @@ function ClipToggle({ title, paused, onToggle, className = '' }: { title: string
       onClick={onToggle}
       aria-label={`${paused ? 'Play' : 'Pause'} the ${title} clip`}
       title={paused ? 'Play clip' : 'Pause clip'}
-      className={`z-20 inline-flex h-7 w-7 items-center justify-center rounded-full bg-white/85 text-grey-800 shadow-sm backdrop-blur transition hover:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ${className}`}
+      className={`z-20 inline-flex h-7 w-7 items-center justify-center rounded-full bg-white/85 text-[#292524] shadow-sm backdrop-blur transition hover:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ${className}`}
     >
       <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
         {paused ? <path d="M7 4.5v15a1 1 0 0 0 1.5.86l12-7.5a1 1 0 0 0 0-1.72l-12-7.5A1 1 0 0 0 7 4.5z" /> : <path d="M6 4h4v16H6zM14 4h4v16h-4z" />}
@@ -713,7 +629,7 @@ function ProjectMedia({ project, rounded = 'rounded-xl', fill = false, paused = 
         // Nothing to show yet. The well says so rather than standing empty or
         // filling with a letter that means nothing: there is no screenshot of
         // a robot that is still on the bench.
-        <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-grey-400">
+        <span className="text-sm text-grey-400">
           {ongoing ? 'Coming soon' : title[0]}
         </span>
       )}
@@ -724,7 +640,9 @@ function ProjectMedia({ project, rounded = 'rounded-xl', fill = false, paused = 
           The rank used to sit in the other corner as a small chip; it is the
           large figure beside an awarded title now (RankFigure). */}
       {stamp && !bare && (
-        <span className="absolute right-3 top-3 rounded-full bg-white/85 px-2.5 py-1 text-xs font-medium text-grey-800 backdrop-blur">
+        // a fixed ink, not a page grey: on an awarded panel the greys are
+        // re-inked for the dark, and this sits on its own white
+        <span className="absolute right-3 top-3 rounded-full bg-white/85 px-2.5 py-1 text-xs font-medium text-[#292524] backdrop-blur">
           {stamp}
         </span>
       )}
@@ -751,32 +669,31 @@ function useProjectRequests(slug: string, setLog: (v: boolean) => void, setDetai
   }, [slug, setLog, setDetails])
 }
 
-// An awarded project, full width: the clip on one side and the case for it on
-// the other. The two alternate sides so the pair does not read as one block.
+// An awarded project, open on the page like the others: the clip on one side
+// and the case for it on the other, the two alternating sides so the pair
+// does not read as one block. Placings are the strongest proof on the site,
+// so the rank figure is the one change of scale in the section.
 function FeatureRow({ project, reverse }: { project: Project; reverse: boolean }) {
-  const { title, tag, role, awardedBy, hostedBy, org, highlights, tech, links, documents, log, rank } = project
+  const { title, tag, role, awardedBy, hostedBy, org, highlights, tech, floors, links, documents, log, rank } = project
   const [logOpen, setLogOpen] = useState(false)
   const [paused, setPaused] = useClipPaused()
   const dimmed = useDimmed(project)
   // "3rd Place · ECSE Design Competition 2025": the placing goes under the
   // large figure in words, the competition beside it
   const [placing, competition] = tag?.includes(' · ') ? tag.split(' · ') : [tag, undefined]
+  const placed = placing ? placing.charAt(0) + placing.slice(1).toLowerCase() : undefined
   useProjectRequests(project.slug, setLogOpen)
 
   return (
     // Both columns stretch to the same height and both finish on the same
-    // line. Neither centring nor top-aligning did that: the two clips are
-    // different shapes (a 1.28:1 robot video, a 2.05:1 dashboard), so one side
-    // always ran out before the other and the row read as lopsided. Now the
-    // well takes its height from the row, and the text column is a flex column
-    // whose tech and links are pushed to the bottom — so the picture and the
-    // case for it share a top edge and a bottom edge.
+    // line: the two clips are different shapes (a 1.28:1 robot video, a
+    // 2.05:1 dashboard), so the well takes its height from the row and the
+    // text column pushes its stack and links to the bottom.
     // the id is the project's anchor: erickk.cloud/#spottern (and /spottern,
     // via 404.html) lands here
-    <article id={project.slug} className={`grid scroll-mt-28 gap-6 md:grid-cols-[1.05fr_1fr] md:gap-10 ${DIM} ${dimmed ? 'opacity-30' : ''}`}>
+    <article id={project.slug} className={`grid scroll-mt-28 gap-7 md:grid-cols-[1.1fr_1fr] md:gap-10 lg:gap-12 ${DIM} ${dimmed ? 'opacity-30' : ''}`}>
       {/* items-center: a clip that keeps its own shape sits level with the
-          middle of the text beside it. One that fills the row is already the
-          full height, so centring costs it nothing. */}
+          middle of the text beside it */}
       <div className={`relative flex items-center ${reverse ? 'md:order-2' : ''}`}>
         <ProjectMedia project={project} rounded="rounded-2xl" fill paused={paused}>
           {project.video && (
@@ -785,24 +702,20 @@ function FeatureRow({ project, reverse }: { project: Project; reverse: boolean }
         </ProjectMedia>
       </div>
 
-      <div className={`flex flex-col ${reverse ? 'md:order-1' : ''}`}>
+      <div className={`flex flex-col md:py-2 ${reverse ? 'md:order-1' : ''}`}>
         {rank ? (
           <div className="flex items-end gap-4">
-            <RankFigure rank={rank} />
+            <RankFigure value={rank} />
             <div className="min-w-0 pb-0.5">
-              <div className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-award">{placing}</div>
+              <div className="text-[13px] font-semibold text-award">{placed}</div>
               {competition && <div className="mt-0.5 text-sm font-medium text-grey-800">{competition}</div>}
             </div>
           </div>
         ) : (
-          tag && (
-            <div className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-award">
-              {tag}
-            </div>
-          )
+          tag && <div className="text-[13px] font-semibold text-award">{tag}</div>
         )}
-        <h4 className={`${rank ? 'mt-5' : 'mt-2'} text-xl font-semibold tracking-tight text-grey-900 sm:text-2xl`}>{title}</h4>
-        <div className="mt-1.5 text-sm font-medium text-grey-700">{role}</div>
+        <h4 className={`${rank ? 'mt-6' : 'mt-2'} text-2xl font-semibold tracking-tight text-grey-900 sm:text-[1.75rem]`}>{title}</h4>
+        <div className="mt-1 text-[15px] text-grey-700">{role}</div>
 
         {(awardedBy || hostedBy || org) && (
           <Affiliation
@@ -812,10 +725,10 @@ function FeatureRow({ project, reverse }: { project: Project; reverse: boolean }
         )}
 
         {highlights && highlights.length > 0 && (
-          <ul className="mt-4 space-y-2 text-sm leading-relaxed text-grey-700">
+          <ul className="mt-5 space-y-2 text-sm leading-relaxed text-grey-700">
             {highlights.map((h) => (
-              <li key={h} className="flex gap-2">
-                <span aria-hidden="true" className="mt-[0.5em] inline-block h-1.5 w-1.5 flex-none rounded-full bg-accent" />
+              <li key={h} className="flex gap-2.5">
+                <span aria-hidden="true" className="mt-[0.55em] inline-block h-1.5 w-1.5 flex-none rounded-full bg-accent" />
                 <span>{emphasise(h)}</span>
               </li>
             ))}
@@ -824,20 +737,15 @@ function FeatureRow({ project, reverse }: { project: Project; reverse: boolean }
 
         {/* mt-auto: the stack below the prose sits on the bottom edge of the
             row, level with the foot of the picture beside it */}
-        {tech && tech.length > 0 && (
-          <div className="mt-auto flex flex-wrap gap-1.5 pt-5">
-            {tech.map((t) => <TechTag key={t} tech={t} />)}
-          </div>
-        )}
-
-        <ProjectLinks
-          slug={project.slug}
-          links={links}
-          documents={documents}
-          log={log}
-          onOpenLog={() => setLogOpen(true)}
-          className={tech && tech.length > 0 ? 'mt-5' : 'mt-auto pt-5'}
-        />
+        <div className="mt-auto pt-6">
+          <Floors floors={floors} />
+          {tech && tech.length > 0 && (
+            <div className="mt-3 flex flex-wrap gap-1.5">
+              {tech.map((t) => <TechTag key={t} tech={t} />)}
+            </div>
+          )}
+          <ProjectLinks slug={project.slug} links={links} documents={documents} log={log} onOpenLog={() => setLogOpen(true)} className="mt-5" />
+        </div>
       </div>
 
       {logOpen && <BuildLogModal project={project} onClose={() => setLogOpen(false)} />}
@@ -907,7 +815,7 @@ function FlipButton({ back = false, slug, open, onClick, buttonRef, className = 
       {...(back ? { 'aria-label': 'Turn back to the front' } : { 'aria-expanded': open, 'aria-controls': `${slug}-details` })}
       data-track={back ? undefined : `details-${slug}`}
       onClick={(e) => { e.stopPropagation(); onClick() }}
-      className={`tap-44 inline-flex min-h-8 items-center gap-1.5 rounded-lg px-2 font-mono text-[10px] uppercase tracking-[0.14em] text-grey-500 transition-colors hover:bg-grey-100 hover:text-grey-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ${className}`}
+      className={`tap-44 inline-flex min-h-8 items-center gap-1.5 rounded-lg px-2 text-[13px] font-medium text-grey-600 transition-colors hover:bg-grey-100 hover:text-grey-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ${className}`}
     >
       <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
         <path d="M3 12a9 9 0 0 1 15.5-6.2L21 8M21 3v5h-5" />
@@ -918,15 +826,17 @@ function FlipButton({ back = false, slug, open, onClick, buttonRef, className = 
   )
 }
 
-// One of the self-initiated six, in the grid: what the work is and what it
-// achieved on the face, and the highlights and the whole stack on the back.
+// One of the self-initiated six. No card round it: the picture and the words
+// sit on the paper, two to a row, so the clips are big enough to read and the
+// shelf stops looking like a grid of boxes. What the work is and what it
+// achieved are on the front; the highlights and the whole stack on the back.
 //
-// The face turns on a press anywhere (the tag buttons on it excepted) or on
+// The front turns on a press anywhere (the tag buttons on it excepted) or on
 // its Details button, and the back turns back the same way, or on Escape.
-// The links sit in a footer outside the part that turns, so a demo or a repo
-// is one click away on either side.
+// The links sit under the part that turns, so a demo or a repo is one click
+// away on either side.
 function ProjectCard({ project }: { project: Project }) {
-  const { slug, title, tag, role, outcome, highlights, tech, icon, links, documents, log, video } = project
+  const { slug, title, tag, role, outcome, highlights, tech, floors, discipline, links, documents, log, video } = project
   const { open, setOpen, frontRef, backRef, toggleRef, boxRef } = useFlip()
   const [logOpen, setLogOpen] = useState(false)
   const [paused, setPaused] = useClipPaused()
@@ -939,41 +849,43 @@ function ProjectCard({ project }: { project: Project }) {
   const all = tech ?? []
   // four tags on the face; the back carries the lot
   const shown = frontTech(all, filter?.techs)
+  const kind = discipline ? KINDS[discipline] : undefined
 
   return (
-    <article id={slug} className={`card relative flex h-full scroll-mt-28 flex-col overflow-hidden !p-0 ${DIM} ${dimmed ? 'opacity-30' : ''}`}>
-      <div className="relative flex flex-1 flex-col [perspective:1400px]">
+    <article id={slug} className={`relative flex h-full scroll-mt-28 flex-col ${DIM} ${dimmed ? 'opacity-30' : ''}`}>
+      <div className="relative flex flex-1 flex-col [perspective:1800px]">
         <div ref={boxRef} className={`flex flex-1 flex-col ${FLIPPER} ${open ? '[transform:rotateY(180deg)]' : ''}`}>
           <div
             ref={frontRef}
             onClick={has ? () => setOpen(true) : undefined}
-            className={`flex flex-1 flex-col bg-white ${FACE} ${has ? 'cursor-pointer' : ''}`}
+            className={`group/card flex flex-1 flex-col ${FACE} ${has ? 'cursor-pointer' : ''}`}
           >
             {/* a clip nobody can see does not need to play */}
-            <ProjectMedia project={project} rounded="rounded-none" paused={paused || open} turned={open} />
+            <ProjectMedia project={project} rounded="rounded-2xl" paused={paused || open} turned={open} />
 
-            <div className="flex flex-1 flex-col p-5">
-              <h4 className="flex items-center gap-2 text-[15px] font-semibold text-grey-900">
-                <ProjectIcon type={icon} />
+            <div className="flex flex-1 flex-col pt-5">
+              <div className="text-[13px] text-grey-500">{[kind, tag].filter(Boolean).join(' · ')}</div>
+              <h4 className="mt-1 text-xl font-semibold tracking-tight text-grey-900 transition-colors group-hover/card:text-accent-deep sm:text-[1.375rem]">
                 {title}
               </h4>
-              <div className="mt-0.5 text-xs text-grey-500">{tag}</div>
-              {role && <div className="mt-2 text-sm text-grey-700">{role}</div>}
+              {role && <div className="mt-0.5 text-[15px] text-grey-700">{role}</div>}
 
               {/* The one result a skim should not miss, on the face rather
                   than the back: almost nobody turns over twelve cards. */}
               {outcome && (
-                <div className="mt-3 flex items-start gap-1.5 text-[13px] font-medium leading-snug text-grey-900">
+                <div className="mt-3 flex items-start gap-1.5 text-sm font-medium leading-snug text-grey-900">
                   <OutcomeArrow />
                   <span>{outcome}</span>
                 </div>
               )}
 
+              <Floors floors={floors} className="mt-3" />
+
               {all.length > 0 && (
                 <div className="mt-4 flex flex-wrap gap-1.5">
                   {shown.map((t) => <TechTag key={t} tech={t} />)}
                   {all.length > shown.length && (
-                    <span className="self-center font-mono text-[11px] text-grey-400">+{all.length - shown.length}</span>
+                    <span className="self-center text-xs text-grey-400">+{all.length - shown.length}</span>
                   )}
                 </div>
               )}
@@ -991,13 +903,10 @@ function ProjectCard({ project }: { project: Project }) {
               tabIndex={-1}
               onClick={() => setOpen(false)}
               onKeyDown={(e) => { if (e.key === 'Escape') setOpen(false) }}
-              className={`absolute inset-0 flex cursor-pointer flex-col gap-3 overflow-y-auto overscroll-contain bg-white p-5 [transform:rotateY(180deg)] focus:outline-none ${FACE}`}
+              className={`absolute inset-0 flex cursor-pointer flex-col gap-3 overflow-y-auto overscroll-contain rounded-2xl bg-white p-6 ring-1 ring-grey-200 [transform:rotateY(180deg)] focus:outline-none ${FACE}`}
             >
-              <h4 className="flex items-center gap-2 text-[15px] font-semibold text-grey-900">
-                <ProjectIcon type={icon} />
-                {title}
-              </h4>
-              <Highlights items={highlights!} />
+              <h4 className="text-lg font-semibold tracking-tight text-grey-900">{title}</h4>
+              <Highlights items={highlights!} className="text-sm" />
               {all.length > 0 && (
                 <div className="flex flex-wrap gap-1.5">
                   {all.map((t) => <TechTag key={t} tech={t} />)}
@@ -1015,9 +924,9 @@ function ProjectCard({ project }: { project: Project }) {
         <ClipToggle title={title} paused={paused} onToggle={() => setPaused((p) => !p)} className="absolute left-3 top-3" />
       )}
 
-      {/* the footer both sides share: the build log, the demo, the repo and any report */}
+      {/* the links both sides share: the build log, the demo, the repo and any report */}
       {(log || links?.length > 0 || (documents?.length ?? 0) > 0) && (
-        <div className="border-t border-grey-200 px-5 py-4">
+        <div className="mt-5 border-t border-grey-200 pt-4">
           <ProjectLinks slug={slug} links={links} documents={documents} log={log} onOpenLog={() => setLogOpen(true)} />
         </div>
       )}
@@ -1112,148 +1021,6 @@ function ProjectLinks({ slug, links, documents, log, onOpenLog, className = '' }
   )
 }
 
-// The placing, set as large as the shelf numerals and in the award amber,
-// so "3rd" and "Top 8" are the first thing an awarded row says. Figures are
-// set large and words small ("3" with a raised "rd", a small "Top" before
-// "8"), which keeps the mark compact whatever the placing reads. Decorative:
-// the placing is also spelled out in words beside it.
-function RankFigure({ rank }: { rank: string }) {
-  return (
-    <span aria-hidden="true" className="flex flex-none items-start font-display font-semibold leading-[0.8] tracking-tight text-award">
-      {rank.split(/(\d+)/).filter(Boolean).map((part, i) =>
-        /^\d+$/.test(part) ? (
-          <span key={i} className="text-[3.5rem] tabular-nums sm:text-[4.25rem]">{part}</span>
-        ) : (
-          <span key={i} className="mt-[0.15em] px-0.5 text-lg sm:text-xl">{part.trim()}</span>
-        )
-      )}
-    </span>
-  )
-}
-
-// The small glyph before each grid card's title (the two awarded projects
-// carry a large rank figure instead). A hue per project so the grid stays scannable at
-// a glance. These sit one stop darker than the originals and at 80% opacity:
-// full-strength 500s were a rainbow competing with the award chips, and a
-// single flat grey went too far the other way and vanished.
-const ICON_STYLES: Record<string, string> = {
-  bot: 'text-violet-600/80',
-  car: 'text-rose-600/80',
-  cloud: 'text-sky-600/80',
-  globe: 'text-indigo-600/80',
-  zap: 'text-yellow-600/80',
-  cpu: 'text-lime-700/80',
-  chart: 'text-orange-600/80',
-  phone: 'text-emerald-600/80',
-  database: 'text-teal-600/80',
-  hand: 'text-fuchsia-600/80',
-  branch: 'text-pink-600/80',
-  layers: 'text-blue-600/80',
-}
-
-const ICON_PATHS: Record<string, ReactNode> = {
-  // a head, two eyes and an antenna: the two bots, rather than borrowing the
-  // chip and the lightning bolt that already mean something else here
-  bot: (
-    <>
-      <rect x="4" y="8" width="16" height="12" rx="3" />
-      <path d="M12 3v5" />
-      <circle cx="12" cy="3" r="1" />
-      <path d="M9 13h.01M15 13h.01" />
-    </>
-  ),
-  car: (
-    <>
-      <path d="M5 12l1.6-4A2 2 0 0 1 8.5 6.7h7a2 2 0 0 1 1.9 1.3L19 12" />
-      <rect x="3" y="12" width="18" height="4.5" rx="1.5" />
-      <circle cx="7.5" cy="17.5" r="1.8" />
-      <circle cx="16.5" cy="17.5" r="1.8" />
-    </>
-  ),
-  cloud: <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z" />,
-  globe: (
-    <>
-      <circle cx="12" cy="12" r="10" />
-      <path d="M2 12h20" />
-      <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
-    </>
-  ),
-  database: (
-    <>
-      <ellipse cx="12" cy="5" rx="8" ry="3" />
-      <path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5" />
-      <path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3" />
-    </>
-  ),
-  zap: <path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z" />,
-  cpu: (
-    <>
-      <rect x="4" y="4" width="16" height="16" rx="2" />
-      <rect x="9" y="9" width="6" height="6" />
-      <path d="M9 2v2M15 2v2M9 20v2M15 20v2M2 9h2M2 15h2M20 9h2M20 15h2" />
-    </>
-  ),
-  chart: (
-    <>
-      <path d="M3 3v18h18" />
-      <path d="M8 17v-3M13 17V8M18 17V5" />
-    </>
-  ),
-  phone: (
-    <>
-      <rect x="7" y="2" width="10" height="20" rx="2" />
-      <path d="M12 18h.01" />
-    </>
-  ),
-  // an open hand, four fingers and a thumb: the one project you sign to
-  hand: (
-    <>
-      <path d="M18 11V6a2 2 0 0 0-4 0" />
-      <path d="M14 10V4a2 2 0 0 0-4 0v2" />
-      <path d="M10 10.5V6a2 2 0 0 0-4 0v8" />
-      <path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-6-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15" />
-    </>
-  ),
-  // a git branch, a trunk and the commit it split from: the one project that
-  // reads a repository's history
-  branch: (
-    <>
-      <path d="M6 3v12" />
-      <circle cx="18" cy="6" r="3" />
-      <circle cx="6" cy="18" r="3" />
-      <path d="M18 9a9 9 0 0 1-9 9" />
-    </>
-  ),
-  // three stacked sheets: the one project about picking each layer of a stack
-  layers: (
-    <>
-      <path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z" />
-      <path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65" />
-      <path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65" />
-    </>
-  ),
-}
-
-function ProjectIcon({ type }: { type?: string }) {
-  if (!type) return null
-  return (
-    <svg
-      aria-hidden="true"
-      width="14"
-      height="14"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2.1"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className={`flex-none ${ICON_STYLES[type] ?? ''}`}
-    >
-      {ICON_PATHS[type]}
-    </svg>
-  )
-}
-
 const LOGOS: Record<string, string> = {
   AWS: './aws.jpg',
   BNZ: './bnz.jpg',
@@ -1272,9 +1039,7 @@ const fullName = (name: string) => name.replace(/\s*\([^)]*\)\s*/g, ' ').trim()
 function Affiliation({ label, names }: { label: string; names: string[] }) {
   return (
     <div className="mt-3">
-      <div className="font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-grey-400">
-        {label}
-      </div>
+      <div className="text-xs text-grey-500">{label}</div>
       <div className="mt-1.5 flex flex-wrap gap-2">
         {names.map((name) => {
           const key = shortForm(name)
@@ -1311,14 +1076,10 @@ function Affiliation({ label, names }: { label: string; names: string[] }) {
   )
 }
 
-// blinking green LED marking a deployed demo you can open right now
+// a green LED marking a deployed demo you can open right now; it holds still,
+// since a deployed page is up, not busy
 function LiveLed() {
-  return (
-    <span aria-hidden="true" className="relative flex h-2 w-2">
-      <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-      <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
-    </span>
-  )
+  return <span aria-hidden="true" className="inline-flex h-2 w-2 rounded-full bg-emerald-500" />
 }
 
 function PosterIcon() {

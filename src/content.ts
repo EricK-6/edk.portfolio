@@ -707,7 +707,7 @@ export const PROJECTS: Project[] = [
   {
     title: 'MealHub',
     slug: 'mealhub',
-    floors: [4],
+    floors: [4, 5],
     shelf: 'uni',
     discipline: 'software',
     blurb: 'Android meal planner · Java + Firebase',
@@ -730,7 +730,7 @@ export const PROJECTS: Project[] = [
   {
     title: 'Eyed JetBot',
     slug: 'embedded-vision-jetbot',
-    floors: [3],
+    floors: [3, 4],
     blurb: 'Traffic sign robot · SVM + OpenCV on a Raspberry Pi 5',
     icon: 'bot',
     tag: 'Python · Team Project',
@@ -755,7 +755,7 @@ export const PROJECTS: Project[] = [
   {
     title: 'BFS PhotonTracker',
     slug: 'autonomous-pathfinding-bot',
-    floors: [0, 2, 3],
+    floors: [3, 0, 2],
     blurb: 'Line following robot · 60 Hz light board + BFS on a PSoC 5',
     icon: 'car',
     tag: 'Embedded C · Team Project',

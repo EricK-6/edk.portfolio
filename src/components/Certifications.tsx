@@ -111,7 +111,7 @@ function Badge({ cert }: { cert: Cert }) {
           <span style={{ color: inkFor(cert) }}>{cert.issuer}</span>
           <span className="text-grey-400"> · {cert.date}</span>
         </div>
-        <div className="mt-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-grey-400">
+        <div className="mt-1.5 text-xs text-grey-500">
           {PRESS} for details
         </div>
       </div>
@@ -125,7 +125,7 @@ function Badge({ cert }: { cert: Cert }) {
         <p className="text-[12px] leading-relaxed text-grey-700">
           {cert.description}
         </p>
-        <div className="mt-2.5 flex items-center justify-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-grey-400 transition-colors group-hover:text-grey-700">
+        <div className="mt-2.5 flex items-center justify-center gap-1.5 text-xs text-grey-500 transition-colors group-hover:text-grey-700">
           {linked ? (
             <>
               <ExternalLinkIcon />

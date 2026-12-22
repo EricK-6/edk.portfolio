@@ -59,13 +59,13 @@
 
   /* --- section headings ------------------------------------------------ */
 
-  /* The label, not the headline. Small, uppercase, widely tracked, and in
-     muted grey rather than the accent: it tells you where you are and then
-     gets out of the way. It used to be teal at `text-sm`, which made every
-     section open with a coloured shout, and measured 4.36:1 on the
-     photograph — under AA. Grey on paper is 7.4:1 and says the same thing. */
+  /* The label, not the headline: small, muted grey, in sentence case at the
+     body's own spacing. It tells you where you are and gets out of the way.
+     It used to be teal (a coloured shout opening every section), then tiny
+     tracked uppercase mono, which is the stock eyebrow of every template and
+     read as a code comment over prose. Grey on paper is 6.2:1. */
   .section-kicker {
-    @apply mb-3 font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-grey-500;
+    @apply mb-2 text-[13px] font-medium text-grey-500;
   }
 
   .section-title {
@@ -75,6 +75,84 @@
 
   .section-subtitle {
     @apply mt-3 text-[15px] leading-relaxed text-grey-600 sm:text-base;
+  }
+
+  /* --- About: the introduction spread ----------------------------------- */
+
+  /* Heading, robot, story. One column on a phone, in reading order, with the
+     robot in a small window beside its caption. From md the robot takes a
+     column of its own and the heading and story share the other. */
+  .about-spread {
+    display: grid;
+    grid-template-areas: 'head' 'figure' 'body';
+    row-gap: 1.5rem;
+  }
+  .about-head { grid-area: head; }
+  .about-body { grid-area: body; }
+  .about-figure {
+    grid-area: figure;
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+  }
+  /* The robot's window is the hero's stage in miniature, the two darks the
+     ride starts in, so the one rendered thing on the paper reads as from it */
+  .robot-frame {
+    position: relative;
+    display: block;
+    flex: none;
+    width: 7.5rem;
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    border-radius: 0.875rem;
+    background: linear-gradient(180deg, #0a1414, #020a09);
+  }
+  .robot-frame[data-state='off'] { display: none; }
+  .robot-frame:focus-visible {
+    outline: 2px solid theme(colors.accent.DEFAULT);
+    outline-offset: 4px;
+  }
+  .robot-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    transition: opacity 600ms ease-out;
+  }
+  .robot-frame[data-state='ready'] .robot-canvas { opacity: 1; }
+  @media (prefers-reduced-motion: reduce) {
+    .robot-canvas { transition: none; }
+  }
+  .about-caption {
+    @apply flex flex-col gap-1 text-sm;
+  }
+  @media (min-width: 768px) {
+    .about-spread {
+      grid-template-columns: 14rem minmax(0, 1fr);
+      grid-template-rows: auto 1fr;
+      grid-template-areas: 'figure head' 'figure body';
+      column-gap: 3.5rem;
+      row-gap: 1.75rem;
+    }
+    .about-figure {
+      display: block;
+      align-self: start;
+    }
+    .robot-frame {
+      width: 100%;
+      border-radius: 1rem;
+    }
+    .about-caption { margin-top: 1rem; }
+  }
+  @media (min-width: 1024px) {
+    .about-spread { grid-template-columns: 15rem minmax(0, 1fr); column-gap: 4rem; }
+  }
+
+  /* A figure in the proof row is a link; its ring sits clear of the type */
+  .proof-link:focus-visible {
+    outline: 2px solid theme(colors.accent.DEFAULT);
+    outline-offset: 6px;
   }
 
   /* --- the motto ------------------------------------------------------- */
