@@ -14,7 +14,7 @@ export default function CommandPalette() {
   const [active, setActive] = useState(0)
   const [copied, setCopied] = useState(false)
   const inputRef = useRef<HTMLInputElement>(null)
-  const itemRefs = useRef<(HTMLButtonElement | null)[]>([])
+  const itemRefs = useRef<(HTMLLIElement | null)[]>([])
   const panelRef = useRef<HTMLDivElement>(null)
 
   const close = () => setOpen(false)
@@ -53,17 +53,9 @@ export default function CommandPalette() {
       if ((e.metaKey || e.ctrlKey) && (e.key === 'k' || e.key === 'K')) {
         e.preventDefault()
         setOpen((o) => !o)
-        return
       }
-      // bare "/" opens it too - but not while typing in a field
-      if (e.key === '/' && !e.metaKey && !e.ctrlKey && !e.altKey) {
-        const el = document.activeElement
-        const typing = el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || (el as HTMLElement).isContentEditable)
-        if (!typing) {
-          e.preventDefault()
-          setOpen(true)
-        }
-      }
+      // No bare "/" any more: a one-key shortcut with no way to turn it off
+      // fires on speech input and stray keys (WCAG 2.1.4).
     }
     const onOpenEvent = () => setOpen(true)
     window.addEventListener('keydown', onKey)
@@ -126,7 +118,7 @@ export default function CommandPalette() {
     { id: 'contact', label: 'Contact', hint: 'Let’s talk', keywords: 'contact email message reach', icon: <HashIcon />, run: () => go('contact') },
     { id: 'cv-swe', label: 'Download CV : Software', hint: 'PDF', keywords: 'cv resume pdf download software swe engineering', icon: <DownloadIcon />, run: () => downloadCV(RESUMES[0].href) },
     { id: 'cv-eee', label: 'Download CV : Hardware', hint: 'PDF', keywords: 'cv resume pdf download hardware electrical electronics eee', icon: <DownloadIcon />, run: () => downloadCV(RESUMES[1].href) },
-    { id: 'email', label: 'Copy email', hint: copied ? 'Copied!' : EMAIL, keywords: 'email contact mail copy', icon: <MailIcon />, run: copyEmail },
+    { id: 'email', label: 'Copy email', hint: copied ? 'Copied' : EMAIL, keywords: 'email contact mail copy', icon: <MailIcon />, run: copyEmail },
     { id: 'github', label: 'GitHub', hint: PROFILE.github.handle, keywords: 'github code repos source', icon: <GitHubIcon />, run: () => openLink(PROFILE.github.url) },
     { id: 'linkedin', label: 'LinkedIn', hint: PROFILE.linkedin.handle, keywords: 'linkedin profile network', icon: <LinkedInIcon />, run: () => openLink(PROFILE.linkedin.url) },
   ]
@@ -159,14 +151,14 @@ export default function CommandPalette() {
     <div
       className="fixed inset-0 z-50 flex items-start justify-center px-4 pt-[14vh] animate-fade-in"
       onMouseDown={close}
-      role="dialog"
-      aria-modal="true"
-      aria-label="Command menu"
     >
       <div className="absolute inset-0 bg-black/40 backdrop-blur-sm" aria-hidden="true" />
 
       <div
         ref={panelRef}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Command menu"
         onMouseDown={(e) => e.stopPropagation()}
         className="pop relative w-full max-w-xl overflow-hidden rounded-2xl border border-grey-300 bg-grey-100 shadow-xl"
       >
@@ -177,6 +169,12 @@ export default function CommandPalette() {
             value={query}
             onChange={(e) => { setQuery(e.target.value); setActive(0) }}
             onKeyDown={onInputKey}
+            role="combobox"
+            aria-expanded="true"
+            aria-controls="cmd-list"
+            aria-autocomplete="list"
+            aria-activedescendant={filtered[activeIdx] ? `cmd-${filtered[activeIdx].id}` : undefined}
+            aria-label="Search commands"
             placeholder="Jump to a section, download CV, copy email…"
             className="h-12 w-full bg-transparent text-sm text-grey-900 placeholder:text-grey-400 focus:outline-none"
           />
@@ -185,27 +183,32 @@ export default function CommandPalette() {
           </kbd>
         </div>
 
-        <ul className="max-h-[55vh] overflow-y-auto p-2">
-          {filtered.length === 0 && (
-            <li className="px-3 py-6 text-center text-sm text-grey-500">No matches.</li>
-          )}
+        <p className="sr-only" role="status">
+          {filtered.length === 0 ? 'No matches' : `${filtered.length} ${filtered.length === 1 ? 'result' : 'results'}`}
+          {copied ? '. Email copied' : ''}
+        </p>
+        {filtered.length === 0 && (
+          <p className="px-3 py-8 text-center text-sm text-grey-500">No matches</p>
+        )}
+        <ul id="cmd-list" role="listbox" aria-label="Commands" className="max-h-[55vh] overflow-y-auto p-2 empty:hidden">
           {filtered.map((c, i) => (
-            <li key={c.id}>
-              <button
-                ref={(el: HTMLButtonElement | null) => { itemRefs.current[i] = el }}
-                type="button"
-                onMouseEnter={() => setActive(i)}
-                onClick={() => { track(`palette-${c.id}`); c.run() }}
-                className={`flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left transition-colors ${
-                  i === activeIdx ? 'bg-grey-200' : ''
-                }`}
-              >
+            <li
+              key={c.id}
+              id={`cmd-${c.id}`}
+              role="option"
+              aria-selected={i === activeIdx}
+              ref={(el: HTMLLIElement | null) => { itemRefs.current[i] = el }}
+              onMouseEnter={() => setActive(i)}
+              onClick={() => { track(`palette-${c.id}`); c.run() }}
+              className={`flex w-full cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 text-left transition-colors ${
+                i === activeIdx ? 'bg-grey-200' : ''
+              }`}
+            >
                 <span className="flex h-7 w-7 flex-none items-center justify-center rounded-md border border-grey-200 text-grey-500">
                   {c.icon}
                 </span>
                 <span className="flex-1 text-sm font-medium text-grey-900">{c.label}</span>
                 <span className="font-mono text-xs text-grey-400 truncate max-w-[45%] text-right">{c.hint}</span>
-              </button>
             </li>
           ))}
         </ul>

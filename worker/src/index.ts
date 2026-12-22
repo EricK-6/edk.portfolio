@@ -50,6 +50,13 @@ ${FACTS}`
 const MAX_Q = 200
 const MAX_TURN = 600
 const MAX_TURNS = 4
+// the largest honest body: a question, four turns and the JSON around them
+const MAX_BODY = 8 * 1024
+
+const isTurn = (t: unknown): t is Turn =>
+  typeof t === 'object' && t !== null &&
+  ((t as Turn).role === 'user' || (t as Turn).role === 'assistant') &&
+  typeof (t as Turn).content === 'string'
 
 // Chat templates like Gemma's insist the turns alternate, user first, and the
 // question that follows is a user turn: so the history must start with a
@@ -91,7 +98,7 @@ function cors(origin: string | null, env: Env): Record<string, string> {
 }
 
 const json = (status: number, body: unknown, headers: Record<string, string>) =>
-  new Response(JSON.stringify(body), { status, headers: { ...headers, 'Content-Type': 'application/json' } })
+  new Response(JSON.stringify(body), { status, headers: { ...headers, 'Content-Type': 'application/json', 'X-Content-Type-Options': 'nosniff' } })
 
 // Workers AI streams server-sent events. Older models send {"response": "…"},
 // newer ones the OpenAI shape {"choices":[{"delta":{"content":"…"}}]}. Either
@@ -106,7 +113,7 @@ function toText(sse: ReadableStream<Uint8Array>): ReadableStream<Uint8Array> {
   const tidy = (s: string) => s.replace(/\s*—\s*/g, ', ').replace(/\s+–\s+/g, ', ').replace(/–/g, '-')
   const emit = (piece: string, controller: TransformStreamDefaultController<Uint8Array>) => {
     const s = held + piece
-    const tail = /[\s—–]*$/.exec(s)![0]
+    const tail = /[\s—–]*$/.exec(s)?.[0] ?? ''
     held = tail
     const body = s.slice(0, s.length - tail.length)
     if (body) controller.enqueue(encoder.encode(tidy(body)))
@@ -150,15 +157,20 @@ export default {
     const limited = env.LIMITER ? !(await env.LIMITER.limit({ key: ip })).success : !backstop(ip)
     if (limited) return json(429, { error: 'slow-down' }, headers)
 
+    // size is checked before parsing, so a huge body costs nothing
+    if (Number(request.headers.get('Content-Length') ?? 0) > MAX_BODY) return json(413, { error: 'too-large' }, headers)
+    const raw = await request.text()
+    if (raw.length > MAX_BODY) return json(413, { error: 'too-large' }, headers)
     let body: { question?: unknown; history?: unknown }
-    try { body = await request.json() } catch { return json(400, { error: 'bad-json' }, headers) }
+    try { body = JSON.parse(raw) as typeof body } catch { return json(400, { error: 'bad-json' }, headers) }
+    if (typeof body !== 'object' || body === null) return json(400, { error: 'bad-json' }, headers)
 
     const question = typeof body.question === 'string' ? body.question.trim().slice(0, MAX_Q) : ''
     if (!question) return json(400, { error: 'empty' }, headers)
 
     const history: Turn[] = Array.isArray(body.history)
-      ? body.history
-          .filter((t): t is Turn => !!t && (t.role === 'user' || t.role === 'assistant') && typeof t.content === 'string')
+      ? (body.history as unknown[])
+          .filter(isTurn)
           .slice(-MAX_TURNS)
           .map((t) => ({ role: t.role, content: t.content.slice(0, MAX_TURN) }))
       : []

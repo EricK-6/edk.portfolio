@@ -728,6 +728,7 @@ export async function startRide(canvas: HTMLCanvasElement, opts: RideOptions): P
     dispose: () => {
       window.clearTimeout(idle)
       for (const thing of disposables) thing.dispose()
+      renderer.forceContextLoss()
       renderer.dispose()
     },
   }

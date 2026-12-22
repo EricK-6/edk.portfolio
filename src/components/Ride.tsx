@@ -508,5 +508,6 @@ function goToFloor(level: number, section: HTMLElement, stage: HTMLElement) {
   const range = section.offsetHeight - stage.offsetHeight
   if (range <= 0 || !(level >= 0 && level < FLOORS)) return
   const top = section.getBoundingClientRect().top + window.scrollY + (floorBeat(level) / T_END) * range
-  window.scrollTo({ top, behavior: 'smooth' })
+  const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  window.scrollTo({ top, behavior: still ? 'auto' : 'smooth' })
 }

@@ -22,16 +22,15 @@ export default function Reveal<T extends ElementType = 'div'>({
 }: RevealProps<T>) {
   const Tag = (as ?? 'div') as ElementType
   const ref = useRef<HTMLElement>(null)
-  const [visible, setVisible] = useState(false)
+  const [visible, setVisible] = useState(
+    () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+  )
 
   useEffect(() => {
     const node = ref.current
     if (!node) return
 
-    if (typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      setVisible(true)
-      return
-    }
+    if (visible) return
 
     const observer = new IntersectionObserver(
       ([entry]) => {
@@ -40,11 +39,12 @@ export default function Reveal<T extends ElementType = 'div'>({
           observer.unobserve(node)
         }
       },
-      { threshold, rootMargin: '0px 0px -40px 0px' }
+      // never ask for more of the block than the screen can show at once
+      { threshold: Math.min(threshold, (window.innerHeight * 0.9) / Math.max(1, node.offsetHeight)), rootMargin: '0px 0px -40px 0px' }
     )
     observer.observe(node)
     return () => observer.disconnect()
-  }, [threshold])
+  }, [threshold, visible])
 
   return (
     <Tag

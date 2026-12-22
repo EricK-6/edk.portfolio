@@ -44,8 +44,14 @@ export function warmMatcher(list: Example[]) {
   return ready
 }
 
-const within = <T,>(p: Promise<T>, ms: number) =>
-  Promise.race([p, new Promise<never>((_, reject) => setTimeout(() => reject(new Error('timeout')), ms))])
+async function within<T>(p: Promise<T>, ms: number): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined
+  try {
+    return await Promise.race([p, new Promise<never>((_, reject) => { timer = setTimeout(() => reject(new Error('timeout')), ms) })])
+  } finally {
+    clearTimeout(timer)
+  }
+}
 
 // The `ask` of the example nearest the question, or null: when nothing is
 // close, when the model is not loaded within `waitMs`, or on any failure.
@@ -54,9 +60,10 @@ export async function nearest(text: string, list: Example[], waitMs: number): Pr
     await within(warmMatcher(list) ?? Promise.reject(new Error('unavailable')), waitMs)
     const id = nextId++
     const hit = await within(new Promise<{ index: number; score: number } | null>((resolve) => {
+      if (!worker) return resolve(null)
       waiting.set(id, resolve)
-      worker!.postMessage({ type: 'match', id, text })
-    }), 3000)
+      worker.postMessage({ type: 'match', id, text })
+    }), 3000).finally(() => waiting.delete(id))
     if (!hit || hit.score < THRESHOLD) return null
     return examples[hit.index]?.ask ?? null
   } catch {

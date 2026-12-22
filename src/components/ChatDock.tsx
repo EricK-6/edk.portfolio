@@ -167,7 +167,7 @@ export default function ChatDock() {
     // a phone keeps its keyboard down until the visitor taps the field
     if (!coarsePointer()) inputRef.current?.focus({ preventScroll: true })
     const onKey = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape') return
+      if (e.key !== 'Escape' || e.defaultPrevented) return
       setOpen(false)
       launcherRef.current?.focus({ preventScroll: true })
     }
@@ -372,6 +372,7 @@ export default function ChatDock() {
             className="chat-log relative flex-1 space-y-6 overflow-y-auto overscroll-contain px-5 py-5"
             role="log"
             aria-live="polite"
+            aria-busy={messages.some((m) => m.ai && !m.ai.done)}
             aria-label="Conversation"
           >
             {welcome ? (
@@ -453,7 +454,7 @@ function Composer({ inputRef, onAsk, onType, disabled }: {
 
   return (
     <form onSubmit={submit} className="flex-none px-3 pb-2.5 pt-1">
-      <div className="chat-field flex items-center gap-1 rounded-xl border border-grey-200 bg-white py-1 pl-3.5 pr-1">
+      <div className="chat-field flex items-center gap-1 rounded-xl border border-grey-control bg-white py-1 pl-3.5 pr-1">
         <input
           ref={inputRef}
           value={value}
@@ -502,6 +503,7 @@ const VisitorMessage = memo(function VisitorMessage({ text }: { text: string }) 
   return (
     <div className="flex justify-end">
       <p className="chat-mine chat-rise max-w-[85%] whitespace-pre-wrap break-words rounded-2xl px-3.5 py-2 text-sm text-grey-900">
+        <span className="sr-only">You: </span>
         {text}
       </p>
     </div>
@@ -576,6 +578,7 @@ const BotMessage = memo(function BotMessage({ reply, matched, latest, onChip, on
     <div className="flex flex-col items-start gap-3">
       {matched && <Label>Closest match on the site</Label>}
       <div className="chat-answer space-y-2.5 text-sm leading-relaxed text-grey-800">
+        <span className="sr-only">Assistant: </span>
         <Blocks blocks={reply.blocks} stagger />
       </div>
       {links > 0 && <Links links={reply.links!} from={n} onLink={onLink} />}
@@ -592,7 +595,8 @@ const STATUS: Record<Exclude<Status, null>, string> = {
 
 function TypingDots({ status }: { status: Status }) {
   return (
-    <div className="chat-rise flex h-5 items-center gap-2.5" aria-label={status ? STATUS[status] : 'Typing'}>
+    <div className="chat-rise flex h-5 items-center gap-2.5" role="status">
+      <span className="sr-only">{status ? STATUS[status] : 'Typing'}</span>
       <span className="flex gap-1">
         {[0, 1, 2].map((d) => (
           <span key={d} className="chat-dot h-1.5 w-1.5 rounded-full bg-grey-400" style={{ animationDelay: `${d * 140}ms` }} />

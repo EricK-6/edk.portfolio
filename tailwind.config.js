@@ -22,6 +22,10 @@ const grey = {
   // not less, so they carry over unchanged and still pass at 10-14px.
   400: '#6f6862', // micro-labels ("Awarded by", group headings)
   500: '#635c57', // secondary text (dates, org lines, form labels)
+  // The edge of a control a visitor has to find (fields, drum steps). 3.3:1
+  // on white: the 3:1 WCAG asks of a control's boundary, and no darker, so a
+  // form still reads as quiet hairlines rather than boxes.
+  control: '#948d86',
 }
 
 /** @type {import('tailwindcss').Config} */

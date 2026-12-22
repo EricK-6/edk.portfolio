@@ -12,7 +12,7 @@
     <link rel="icon" type="image/png" href="./favicon.png" />
     <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
 
-    <title>Eric Kim</title>
+    <title>Eric Kim · Computer Systems Engineering, University of Auckland</title>
     <meta
       name="description"
       content="Dohyun (Eric) Kim - Computer Systems Engineering student at the University of Auckland. AI, robotics, and cloud computing."
@@ -22,7 +22,9 @@
 
     <!-- Open Graph (LinkedIn, Twitter, Slack previews) -->
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="Eric Kim" />
+    <meta property="og:title" content="Eric Kim · Computer Systems Engineering, University of Auckland" />
+    <meta property="og:site_name" content="Eric Kim" />
+    <meta property="og:locale" content="en_NZ" />
     <meta
       property="og:description"
       content="Computer Systems Engineering student at the University of Auckland. AI, robotics, and cloud computing."
@@ -30,6 +32,7 @@
     <meta property="og:image" content="https://erickk.cloud/og-image.jpg?v=12" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Eric Kim, Computer Systems Engineering student at the University of Auckland" />
     <meta property="og:url" content="https://erickk.cloud/" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:image" content="https://erickk.cloud/og-image.jpg?v=12" />
@@ -39,6 +42,7 @@
       {
         "@context": "https://schema.org",
         "@type": "Person",
+        "@id": "https://erickk.cloud/#person",
         "name": "Dohyun Kim",
         "alternateName": "Eric Kim",
         "url": "https://erickk.cloud/",
@@ -63,9 +67,12 @@
          off again once the stage is on screen. Every other page opens on
          paper and is left alone. -->
     <script>
+      document.documentElement.classList.add('js')
       if (!location.hash || location.hash === '#top' || location.hash === '#/') document.documentElement.classList.add('boot-dark')
     </script>
-    <style>html.boot-dark body { background-color: #020a09 !important; }</style>
+    <style>html.boot-dark body { background-color: #020a09 !important; }
+      /* the no-script fallback in #root never shows to a browser running JS */
+      html.js #no-script { visibility: hidden; }</style>
 
     <!-- Fonts are self-hosted (Fontsource, imported in src/main.tsx) so the
          page needs no third-party origins and first paint isn't blocked on
@@ -82,7 +89,21 @@
       onfocus="this.style.left='0'"
       onblur="this.style.left='-9999px'"
     >Skip to content</a>
-    <div id="root"></div>
+    <!-- What a crawler or link preview that runs no script sees. React's
+         createRoot replaces it on mount, so visitors never do. Keep it in
+         step with the intro and the CVs if they change. -->
+    <div id="root">
+      <main id="no-script" style="max-width:40rem;margin:6rem auto;padding:0 1.5rem;font:16px/1.6 system-ui,sans-serif;color:#1c1917">
+        <h1>Dohyun (Eric) Kim</h1>
+        <p>Computer Systems Engineering student at the University of Auckland, working across AI, robotics, embedded systems and cloud computing.</p>
+        <p>
+          <a href="https://github.com/EricK-6">GitHub</a> ·
+          <a href="https://www.linkedin.com/in/erick06/">LinkedIn</a> ·
+          <a href="./CV_SWE.pdf">CV (software)</a> ·
+          <a href="./CV_EEE.pdf">CV (hardware)</a>
+        </p>
+      </main>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
 
     <!-- GoatCounter (privacy-friendly analytics); it skips localhost by

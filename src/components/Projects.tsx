@@ -1390,6 +1390,11 @@ const FOCUSABLE =
 function Modal({ label, heading, onClose, wide = false, children }: { label: string; heading: string; onClose: () => void; wide?: boolean; children: ReactNode }) {
   const closeRef = useRef<HTMLButtonElement>(null)
   const panelRef = useRef<HTMLDivElement>(null)
+  // callers pass a fresh arrow each render; reading it through a ref keeps
+  // the effect below to one run per opening, so a parent re-render cannot
+  // bounce focus out of the dialog and back
+  const onCloseRef = useRef(onClose)
+  onCloseRef.current = onClose
 
   useEffect(() => {
     // freeze the page behind the modal
@@ -1399,7 +1404,7 @@ function Modal({ label, heading, onClose, wide = false, children }: { label: str
     closeRef.current?.focus()
 
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') { e.stopPropagation(); onClose(); return }
+      if (e.key === 'Escape') { e.stopPropagation(); onCloseRef.current(); return }
       if (e.key !== 'Tab') return
       // Tab has to stay inside. The dialog is portalled to the end of
       // <body>, so the first Tab used to walk straight past it into the page
@@ -1424,7 +1429,7 @@ function Modal({ label, heading, onClose, wide = false, children }: { label: str
       // than dropping it wherever the last Tab happened to leave it
       if (opener instanceof HTMLElement && document.contains(opener)) opener.focus()
     }
-  }, [onClose])
+  }, [])
 
   return createPortal(
     <div

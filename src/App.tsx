@@ -50,7 +50,7 @@ export default function App() {
           section already opens with 7rem of its own padding, so without this a
           page that starts with a section put its heading 3rem under the bar,
           where every other heading on the site has 7rem above it. */}
-      <main id="main" key={page.id} className={page.id === 'home' ? '' : 'pt-16'}>
+      <main id="main" key={page.id} tabIndex={-1} className={`outline-none ${page.id === 'home' ? '' : 'pt-16'}`}>
         {page.sections.map((id, i) => {
           const Component = SECTIONS[id]
           return (

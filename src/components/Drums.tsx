@@ -182,7 +182,10 @@ export default function Drums() {
     }
   }, [playing, kit])
 
-  useEffect(() => () => { void audio.current?.ctx.close() }, [])
+  useEffect(() => () => {
+    void audio.current?.ctx.close()
+    audio.current = null // a remount must build a fresh context, not reuse a closed one
+  }, [])
 
   const toggle = (v: number, i: number) => {
     setGrid((g) => g.map((row, r) => (r === v ? row.map((on, c) => (c === i ? !on : on)) : row)))
@@ -229,13 +232,13 @@ export default function Drums() {
         <div className="overflow-x-auto overscroll-x-contain">
           <div
             ref={gridRef}
-            role="grid"
-            aria-label="Drum pattern: four voices by sixteen steps"
+            role="group"
+            aria-label="Drum pattern: four voices by sixteen steps. Arrow keys move between steps"
             onKeyDown={onKey}
             className="grid gap-y-3 p-5 sm:gap-y-2"
           >
             {VOICES.map((voice, v) => (
-              <div key={voice.id} role="row" className="grid grid-cols-[3.25rem_1fr] items-center gap-3 sm:grid-cols-[5.5rem_1fr]">
+              <div key={voice.id} role="group" aria-label={voice.name} className="grid grid-cols-[3.25rem_1fr] items-center gap-3 sm:grid-cols-[5.5rem_1fr]">
                 <button
                   type="button"
                   onClick={() => audition(v)}
@@ -249,7 +252,6 @@ export default function Drums() {
                     <button
                       key={i}
                       type="button"
-                      role="gridcell"
                       data-cell={`${v}-${i}`}
                       tabIndex={cursor[0] === v && cursor[1] === i ? 0 : -1}
                       aria-pressed={on}
@@ -259,7 +261,7 @@ export default function Drums() {
                       className={`h-9 rounded-md border transition-[background-color,border-color,box-shadow,transform] duration-100 ${beatGap(i)} ${
                         on
                           ? `border-accent bg-accent ${at === i ? 'scale-[1.06] shadow-[0_0_0_3px_rgba(15,118,110,0.22)]' : ''}`
-                          : `${i % 4 === 0 ? 'bg-grey-200/70' : 'bg-grey-100'} ${at === i ? 'border-accent/60' : 'border-grey-200 hover:border-grey-400'}`
+                          : `${i % 4 === 0 ? 'bg-grey-200/70' : 'bg-grey-100'} ${at === i ? 'border-accent/60' : 'border-grey-control hover:border-grey-500'}`
                       }`}
                     />
                   ))}

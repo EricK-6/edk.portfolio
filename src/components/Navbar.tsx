@@ -70,7 +70,7 @@ export default function Navbar({ page }: { page: Page }) {
           are twice the width of the name, so it sat ~40px left of centre.
           Every child names its column, so below xl, where the index is
           hidden, the controls still go to the right rather than the middle. */}
-      <nav className="relative mx-auto grid h-16 w-full max-w-6xl grid-cols-[1fr_auto_1fr] items-center gap-6 px-6 sm:px-8">
+      <nav aria-label="Main" className="relative mx-auto grid h-16 w-full max-w-6xl grid-cols-[1fr_auto_1fr] items-center gap-6 px-6 sm:px-8">
         <a
           href={hrefFor('home')}
           className="nav-ink tap-44 col-start-1 justify-self-start font-display text-lg font-semibold tracking-tight text-grey-900"
@@ -192,22 +192,30 @@ function ResumeMenu() {
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { setOpen(false); wrap.current?.querySelector('button')?.focus() } }
     // a menu that scrolls away from its button is a menu you cannot close
     const onScroll = () => setOpen(false)
+    // Tabbing past the last link closes it, like a click outside does
+    const box = wrap.current
+    const onFocusOut = (e: FocusEvent) => { if (!box?.contains(e.relatedTarget as Node | null)) setOpen(false) }
+    box?.addEventListener('focusout', onFocusOut)
     document.addEventListener('mousedown', onDown)
     document.addEventListener('keydown', onKey)
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => {
+      box?.removeEventListener('focusout', onFocusOut)
       document.removeEventListener('mousedown', onDown)
       document.removeEventListener('keydown', onKey)
       window.removeEventListener('scroll', onScroll)
     }
   }, [open])
 
+  // A disclosure, not an ARIA menu: role="menu" promises arrow keys, Home and
+  // End, none of which a two-link list needs. Tab walks the links as it would
+  // anywhere else.
   return (
     <div ref={wrap} className="relative hidden sm:block">
       <button
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
-        aria-haspopup="true"
+        aria-controls="resume-links"
         className={`tap-44 inline-flex h-9 items-center gap-1.5 rounded-lg border px-3 text-xs font-medium transition ${
           open
             ? 'nav-open border-accent/40 bg-accent/10 text-accent-deep'
@@ -221,8 +229,8 @@ function ResumeMenu() {
       {open && (
         <div
           // `pop`: dark while the stage behind is (see index.css)
+          id="resume-links"
           className="pop absolute right-0 top-full z-50 mt-2 w-44 overflow-hidden rounded-xl border border-grey-200 bg-white p-1 shadow-lg shadow-black/5"
-          role="menu"
         >
           {RESUMES.map(({ id, label: kind, href }) => (
             <a
@@ -231,7 +239,6 @@ function ResumeMenu() {
               href={href}
               target="_blank"
               rel="noreferrer"
-              role="menuitem"
               onClick={() => setOpen(false)}
               aria-label={`${kind} résumé, PDF, opens in a new tab`}
               className="group flex items-center justify-between rounded-lg px-3 py-2 text-sm text-grey-800 transition hover:bg-grey-100 hover:text-accent-deep"
@@ -309,8 +316,8 @@ function ContentsIndex({ active }: { active: string }) {
           </span>
           <span
             aria-hidden="true"
-            className={`absolute -bottom-0.5 left-0 h-px bg-accent transition-all duration-300 ease-out ${
-              active === 'home' ? 'w-full opacity-100' : 'w-0 opacity-0 group-hover:w-full group-hover:opacity-40'
+            className={`absolute -bottom-0.5 left-0 h-px w-full origin-left bg-accent transition-[transform,opacity] duration-300 ease-out ${
+              active === 'home' ? 'scale-x-100 opacity-100' : 'scale-x-0 opacity-0 group-hover:scale-x-100 group-hover:opacity-40'
             }`}
           />
         </a>
@@ -335,8 +342,8 @@ function ContentsIndex({ active }: { active: string }) {
                   grows in from the left on hover */}
               <span
                 aria-hidden="true"
-                className={`absolute -bottom-0.5 left-0 h-px bg-accent transition-all duration-300 ease-out ${
-                  on ? 'w-full opacity-100' : 'w-0 opacity-0 group-hover:w-full group-hover:opacity-40'
+                className={`absolute -bottom-0.5 left-0 h-px w-full origin-left bg-accent transition-[transform,opacity] duration-300 ease-out ${
+                  on ? 'scale-x-100 opacity-100' : 'scale-x-0 opacity-0 group-hover:scale-x-100 group-hover:opacity-40'
                 }`}
               />
             </a>

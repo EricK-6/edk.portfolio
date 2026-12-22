@@ -225,7 +225,7 @@
   }
 
   .field {
-    @apply w-full rounded-lg border border-grey-300 bg-white px-3 py-2 text-sm text-grey-900
+    @apply w-full rounded-lg border border-grey-control bg-white px-3 py-2 text-sm text-grey-900
            placeholder:text-grey-400 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20;
   }
 
@@ -450,23 +450,28 @@
   -webkit-appearance: none;
   appearance: none;
   width: 6rem;
-  height: 3px;
+  /* a 24px target (WCAG 2.5.8) with the bar still drawn 3px through its middle */
+  height: 24px;
   border-radius: 999px;
-  background: linear-gradient(to right, theme(colors.accent.DEFAULT) var(--fill, 50%), theme(colors.grey.200) var(--fill, 50%));
+  background: linear-gradient(to right, theme(colors.accent.DEFAULT) var(--fill, 50%), theme(colors.grey.300) var(--fill, 50%));
+  background-color: transparent;
+  background-size: 100% 3px;
+  background-position: center;
+  background-repeat: no-repeat;
   cursor: pointer;
 }
 .speed-range::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: 10px;
-  height: 10px;
+  width: 14px;
+  height: 14px;
   border-radius: 999px;
   background: theme(colors.accent.DEFAULT);
   border: 0;
 }
 .speed-range::-moz-range-thumb {
-  width: 10px;
-  height: 10px;
+  width: 14px;
+  height: 14px;
   border-radius: 999px;
   background: theme(colors.accent.DEFAULT);
   border: 0;
@@ -861,7 +866,7 @@
   letter-spacing: 0.16em;
   text-transform: uppercase;
   white-space: nowrap;
-  color: rgba(233, 241, 238, 0.42);
+  color: rgba(233, 241, 238, 0.68);
   transition: color 200ms ease-out;
 }
 .ride-gauge-stop:hover { color: rgba(233, 241, 238, 0.9); }
@@ -1314,7 +1319,17 @@ html[data-sky='dark'] .pop .chat-link { border-color: rgba(233, 241, 238, 0.16);
 html[data-sky='dark'] .pop .chat-link:hover { border-color: #5eead4; background-color: rgba(94, 234, 212, 0.08); }
 html[data-sky='dark'] .chat-streaming > :last-child::after,
 html[data-sky='dark'] .chat-streaming > ul:last-child > li:last-child > span:last-child::after { background: #f6faf8; }
-html[data-sky='dark'] .chat-field:focus-within { border-color: rgba(233, 241, 238, 0.35); box-shadow: none; }
+/* the field's edge is a control boundary: 3:1 on the dark panel too */
+html[data-sky='dark'] .pop .chat-field { border-color: rgba(233, 241, 238, 0.4); }
+html[data-sky='dark'] .pop .chat-field:focus-within { border-color: rgba(233, 241, 238, 0.6); box-shadow: none; }
+
+/* A short window (a landscape phone, or 400% zoom) left the panel's fixed
+   height smaller than its header and composer, and the conversation no room
+   at all. There it runs from the top of the screen down to the launcher. */
+@media (max-height: 520px) {
+  .chat-panel.chat-panel { top: 0.5rem; height: auto; }
+  .chat-log { min-height: 8rem; }
+}
 html[data-sky='dark'] .chat-send { background: rgba(233, 241, 238, 0.08); color: rgba(233, 241, 238, 0.4); }
 html[data-sky='dark'] .chat-send[data-live='true'] { background: #f6faf8; color: #0a1414; }
 

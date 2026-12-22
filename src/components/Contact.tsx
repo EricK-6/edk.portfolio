@@ -69,7 +69,6 @@ export default function Contact() {
         <p className="flex justify-center">
           <span className="inline-flex items-center gap-2 rounded-full border border-emerald-200/60 bg-emerald-50/50 px-3.5 py-1.5 text-sm text-grey-700">
             <span aria-hidden="true" className="relative flex h-2 w-2 flex-none">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500 opacity-40" />
               <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-600" />
             </span>
             <span>

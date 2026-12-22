@@ -60,7 +60,8 @@ export function usePage(): Page {
   const page = pageOfAnchor(anchor, EXTRA)
 
   useEffect(() => {
-    document.title = page.id === 'home' ? PROFILE.name : `${page.label} · ${PROFILE.name}`
+    // home keeps the title index.html ships, which says who and what for search results
+    document.title = page.id === 'home' ? `${PROFILE.name} · Computer Systems Engineering, University of Auckland` : `${page.label} · ${PROFILE.name}`
 
     const target = anchor && anchor !== 'top' ? anchor : null
     const land = () => {

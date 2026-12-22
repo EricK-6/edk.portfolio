@@ -55,7 +55,10 @@ export default function TerminalDock() {
   const cwdRef = useRef<string[]>([])
   // history survives a reload: a per-visitor convenience, nothing more
   const [history, setHistory] = useState<string[]>(() => {
-    try { return JSON.parse(localStorage.getItem(HISTORY_KEY) ?? '[]') } catch { return [] }
+    try {
+      const v: unknown = JSON.parse(localStorage.getItem(HISTORY_KEY) ?? '[]')
+      return Array.isArray(v) && v.every((x) => typeof x === 'string') ? v : []
+    } catch { return [] }
   })
   const [hIdx, setHIdx] = useState(-1)
   const lastKey = useRef('')
