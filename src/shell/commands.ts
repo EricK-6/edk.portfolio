@@ -207,7 +207,8 @@ const COMMANDS: Command[] = [
         out.push(L(dim('→ '), project.title, dim(project.log ? ': opening its build log' : ': opening its details')))
         ctx.goTo(project.slug)
         ctx.later(() => ctx.openProject(project.slug, what2), 500)
-        if (ctx.small && !project.log) ctx.later(ctx.close, 450)
+        // the log opens on the page now, under the drawer on a phone
+        if (ctx.small) ctx.later(ctx.close, 450)
         return
       }
       if (node?.type === 'link') { out.push(L(dim('→ '), node.href)); ctx.openUrl(node.href); return }

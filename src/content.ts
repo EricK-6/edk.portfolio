@@ -474,6 +474,7 @@ export const PROJECTS: Project[] = [
     tech: ['LangGraph', 'LangChain', 'Ollama', 'MCP', 'n8n', 'ChromaDB', 'FastAPI', 'Python', 'SQLite'],
     image: './bllame.webp', // also the video's poster: the finished, cited answer
     video: './bllame.mp4', // a real run in Terminal, asking when the site moved to TypeScript
+    focus: 'left center', // the narrow frame crops the sides; terminal lines start on the left
     links: [
       { label: 'Git repo', href: 'https://github.com/EricK-6/bllame' },
     ],

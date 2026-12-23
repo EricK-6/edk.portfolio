@@ -494,6 +494,13 @@
 }
 .lift-in { animation: lift-in 800ms cubic-bezier(0.22, 0.68, 0.32, 1) both; }
 
+/* a panel a press opens in place: a project's details, its build log */
+@keyframes unfold {
+  from { opacity: 0; transform: translate3d(0, -6px, 0); }
+  to   { opacity: 1; transform: none; }
+}
+.unfold { animation: unfold 350ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+
 /* the scroll cue's wheel: up, and gone, and again */
 @keyframes explore-wheel {
   0%   { transform: translateY(17px); opacity: 0; }
