@@ -144,11 +144,14 @@ function UniRow({ project }: { project: Project }) {
           <div
             ref={frontRef}
             onClick={has ? () => setOpen(true) : undefined}
-            className={`grid grid-cols-[7.5rem_minmax(0,1fr)] items-start gap-x-4 gap-y-3 sm:grid-cols-[13rem_minmax(0,1fr)] sm:gap-x-6 lg:grid-cols-[15rem_minmax(0,1fr)_15rem_12rem] lg:items-center lg:gap-x-8 ${FACE} ${has ? 'cursor-pointer' : ''}`}
+            className={`grid grid-cols-[min(7.5rem,40%)_minmax(0,1fr)] items-start gap-x-4 gap-y-3 sm:grid-cols-[13rem_minmax(0,1fr)] sm:gap-x-6 lg:grid-cols-[15rem_minmax(0,1fr)_15rem_12rem] lg:items-center lg:gap-x-8 ${FACE} ${has ? 'cursor-pointer' : ''}`}
           >
             <ProjectMedia project={project} rounded="rounded-xl" paused={still || !hover || open} turned={open} bare />
 
-            <div className="min-w-0">
+            {/* the thumbnail never takes more than 40% of a narrow row, and a
+                long word breaks rather than running off it: at 320px with the
+                text enlarged, "Implementation" used to overflow the page */}
+            <div className="min-w-0 break-words">
               <div className="text-xs text-grey-500 sm:text-[13px]">{[tag, date].filter(Boolean).join(' · ')}</div>
               <h4 className="mt-1 text-base font-semibold tracking-tight text-grey-900 sm:text-lg">{title}</h4>
               {role && <div className="mt-0.5 text-sm text-grey-700 sm:text-[15px]">{role}</div>}
@@ -315,7 +318,7 @@ function ShelfSwitcher() {
     // round it and under it: there the bar is a band of paper flush under the
     // navbar instead, edge to edge, and what scrolls beneath it is hidden.
     <nav aria-label="Project shelves" className="screen-only pointer-events-none sticky top-16 z-30 -mx-6 mb-10 flex flex-col items-center gap-2 border-b border-grey-200/70 bg-page/95 px-6 py-2 backdrop-blur-md sm:top-[4.75rem] sm:mx-0 sm:mb-12 sm:border-0 sm:bg-transparent sm:p-0 sm:backdrop-blur-none">
-      <div className="pointer-events-auto flex w-full max-w-md items-center gap-1 rounded-full border border-grey-200 bg-page/85 p-1 shadow-[0_6px_20px_-12px_rgb(28_25_23/0.25)] backdrop-blur-xl sm:w-auto sm:max-w-none">
+      <div className="pointer-events-auto flex w-full max-w-md flex-wrap items-center justify-center gap-1 rounded-full border border-grey-200 bg-page/85 p-1 shadow-[0_6px_20px_-12px_rgb(28_25_23/0.25)] backdrop-blur-xl sm:w-auto sm:max-w-none">
         {shown.map((s) => {
           const on = s.id === active
           const count = matched ? matched.filter((p) => p.shelf === s.id).length : SHELVED[s.id].length
@@ -363,21 +366,21 @@ function ShelfSwitcher() {
 
 // One shelf: its chapter heading, then the work. scroll-mt clears the
 // switcher (the navbar is already cleared by scroll-padding-top on <html>).
-function Shelf({ id, count, children }: { id: ShelfId; count: number; children: ReactNode }) {
+// The heading sits a step under the page's title ("Things I've built"); it
+// used to be the larger of the two. No count beside it: the switcher above
+// already shows one per shelf.
+function Shelf({ id, children }: { id: ShelfId; children: ReactNode }) {
   const s = SHELVES.find((x) => x.id === id)!
   return (
     <section id={shelfAnchor(id)} aria-labelledby={`${shelfAnchor(id)}-title`} className="scroll-mt-12">
-      <header className="mb-8 flex items-end justify-between gap-6 border-b border-grey-200 pb-5 sm:mb-10">
+      <header className="mb-8 border-b border-grey-200 pb-5 sm:mb-10">
         <div className="min-w-0">
-          <h3 id={`${shelfAnchor(id)}-title`} className="flex items-center gap-3 font-display text-[1.625rem] font-medium leading-tight tracking-tight text-grey-900 sm:text-[2rem]">
+          <h3 id={`${shelfAnchor(id)}-title`} className="flex items-center gap-3 font-display text-[1.375rem] font-medium leading-tight tracking-tight text-grey-900 [overflow-wrap:anywhere] sm:text-[1.5rem]">
             <span aria-hidden="true" className={`h-2.5 w-2.5 flex-none rounded-full ${s.dot}`} />
             {s.title}
           </h3>
           <p className="mt-1.5 text-sm text-grey-600 sm:text-[15px]">{s.blurb}</p>
         </div>
-        <span className="hidden flex-none pb-1 text-[13px] tabular-nums text-grey-500 sm:block">
-          {count} {count === 1 ? 'project' : 'projects'}
-        </span>
       </header>
       {children}
     </section>
@@ -427,7 +430,6 @@ export default function Projects() {
   return (
     <Section
       id="projects"
-      kicker="Projects"
       title="Things I've built"
       // No subtitle: it counted the shelves in a sentence ("Two awarded, six
       // I took on myself..."), which the switcher and the chapter headings
@@ -441,7 +443,7 @@ export default function Projects() {
 
         <div className="space-y-20 sm:space-y-28">
           {awarded.length > 0 && (
-            <Shelf id="awarded" count={awarded.length}>
+            <Shelf id="awarded">
               <div className="space-y-6 sm:space-y-8">
                 {awarded.map((p, i) => (
                   <FeatureRow key={p.title} project={p} reverse={i % 2 === 1} />
@@ -454,7 +456,7 @@ export default function Projects() {
               to a row so the clips are big enough to read; the order follows
               SELF_ORDER, not the dates. */}
           {self.length > 0 && (
-            <Shelf id="self" count={self.length}>
+            <Shelf id="self">
               <div className="grid gap-x-10 gap-y-14 md:grid-cols-2 lg:gap-x-12 lg:gap-y-16">
                 {self.map((p) => <ProjectCard key={p.slug} project={p} />)}
               </div>
@@ -464,7 +466,7 @@ export default function Projects() {
           {/* One column a discipline, so the degree's range reads at a glance
               rather than as six cards in a row. */}
           {uni.length > 0 && (
-            <Shelf id="uni" count={uni.length}>
+            <Shelf id="uni">
               <UniList columns={DISCIPLINES} items={uni} />
             </Shelf>
           )}
@@ -474,7 +476,7 @@ export default function Projects() {
       {/* A postscript, centred, the way a letter ends: the one line about this
           site, where the work ends. It used to sit in the footer where nobody
           reads. */}
-      <p className="mt-12 text-center font-mono text-[11px] tracking-wide text-grey-400">
+      <p className="mt-12 text-center text-xs text-grey-500">
         P.S. This site is built with{' '}
         <a
           href="https://www.typescriptlang.org/"
@@ -702,7 +704,7 @@ function FeatureRow({ project, reverse }: { project: Project; reverse: boolean }
         {rank ? (
           <div className="flex items-end gap-4">
             <RankFigure value={rank} />
-            <div className="min-w-0 pb-0.5">
+            <div className="min-w-0 pb-0.5 [overflow-wrap:anywhere]">
               <div className="text-[13px] font-semibold text-award">{placed}</div>
               {competition && <div className="mt-0.5 text-sm font-medium text-grey-800">{competition}</div>}
             </div>
@@ -952,7 +954,7 @@ function Highlights({ items, className = 'text-[13px]' }: { items: string[]; cla
 function ProjectLinks({ slug, links, documents, log, onOpenLog, className = '' }: { slug: string; links?: ProjectLink[]; documents?: ProjectDocument[]; log?: BuildLogEntry[]; onOpenLog: () => void; className?: string }) {
   const [viewing, setViewing] = useState<ProjectDocument | null>(null)
   if (!log && !links?.length && !documents?.length) return null
-  const docClass = 'tap-44 inline-flex min-h-8 items-center gap-1.5 whitespace-nowrap rounded-lg border border-grey-300 bg-white px-2.5 py-1.5 text-sm font-medium text-grey-800 transition hover:border-grey-400 hover:text-grey-900'
+  const docClass = 'tap-44 inline-flex min-h-8 items-center gap-1.5 rounded-lg border border-grey-300 bg-white px-2.5 py-1.5 text-sm font-medium text-grey-800 transition hover:border-grey-400 hover:text-grey-900'
   return (
     <div className={`flex flex-wrap items-center gap-1.5 ${className}`}>
       {log && (
@@ -1056,7 +1058,7 @@ function Affiliation({ label, names }: { label: string; names: string[] }) {
               ) : (
                 // an organisation with no logo file gets its initials, in
                 // neutral grey: an accent-tinted badge read as a status pill
-                <span className="inline-flex h-6 min-w-[1.5rem] items-center justify-center rounded bg-grey-200 px-1.5 font-mono text-[10px] font-semibold tracking-wider text-grey-600">
+                <span className="inline-flex h-6 min-w-[1.5rem] items-center justify-center rounded bg-grey-200 px-1.5 text-[11px] font-semibold text-grey-600">
                   {key}
                 </span>
               )}
@@ -1124,7 +1126,7 @@ function Pipeline({ stages }: { stages: NonNullable<BuildLogEntry['flow']> }) {
       {stages.map((st, i) => (
         <li key={st.node} className="relative grid grid-cols-[1.6rem_1fr] text-sm sm:grid-cols-[1.6rem_13.5rem_1fr]">
           <span aria-hidden="true" className="absolute -left-[20.5px] top-[0.55em] h-2 w-2 rounded-full bg-accent ring-2 ring-white" />
-          <span className="pt-[0.2em] font-mono text-[10px] tabular-nums text-grey-400">{String(i + 1).padStart(2, '0')}</span>
+          <span className="pt-[0.1em] text-xs tabular-nums text-grey-400">{i + 1}</span>
           <span className="font-medium text-grey-900">{st.node}</span>
           <span className="col-start-2 text-grey-600 sm:col-start-3">{st.does}</span>
         </li>
@@ -1200,7 +1202,7 @@ function Modal({ label, heading, onClose, wide = false, children }: { label: str
         className={`relative max-h-full w-full ${wide ? 'max-w-3xl' : 'max-w-xl'} overflow-y-auto rounded-2xl border border-grey-300 bg-white shadow-2xl`}
       >
         <div className="flex items-center justify-between border-b border-grey-200 px-5 py-3.5">
-          <div className="font-mono text-xs font-medium uppercase tracking-[0.25em] text-grey-500">
+          <div className="text-sm font-medium text-grey-700">
             {heading}
           </div>
           <button
@@ -1220,6 +1222,13 @@ function Modal({ label, heading, onClose, wide = false, children }: { label: str
     </div>,
     document.body
   )
+}
+
+// '02 · BUILD' reads 'Build' here: the entries already sit in order, and the
+// uppercase code stays in content.ts because the chat and terminal use it.
+const logHeading = (code: string) => {
+  const word = code.split('·').pop()!.trim().toLowerCase()
+  return word.charAt(0).toUpperCase() + word.slice(1)
 }
 
 // The log opens on the project it was asked for, and Previous and Next walk
@@ -1257,8 +1266,8 @@ function BuildLogModal({ project: opened, onClose }: { project: Project; onClose
       <div ref={topRef} className="space-y-5 px-5 py-5">
         {project.log?.map((entry) => (
           <section key={entry.code}>
-            <h4 className="font-mono text-[11px] font-semibold uppercase tracking-[0.25em] text-accent">
-              {entry.code}
+            <h4 className="text-[13px] font-semibold text-accent">
+              {logHeading(entry.code)}
             </h4>
             {entry.flow && <Pipeline stages={entry.flow} />}
             {/* `**bold**` in a log marks the decision, the snag or the
@@ -1275,7 +1284,7 @@ function BuildLogModal({ project: opened, onClose }: { project: Project; onClose
 
       {project.links.length > 0 && (
         <div className="flex flex-wrap items-center gap-3 border-t border-grey-200 px-5 py-4">
-          <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-grey-400">Try it</span>
+          <span className="group-label">Try it</span>
           <ProjectLinks slug={project.slug} links={project.links} onOpenLog={() => {}} />
         </div>
       )}

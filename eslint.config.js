@@ -5,7 +5,7 @@ import reactHooks from 'eslint-plugin-react-hooks'
 import tseslint from 'typescript-eslint'
 
 export default [
-  { ignores: ['dist/', '**/.wrangler/'] },
+  { ignores: ['dist/', '**/.wrangler/', '.claude/'] },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   react.configs.flat.recommended,

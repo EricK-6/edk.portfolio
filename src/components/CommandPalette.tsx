@@ -213,7 +213,7 @@ export default function CommandPalette() {
           ))}
         </ul>
 
-        <div className="flex items-center justify-between gap-4 border-t border-grey-200 px-4 py-2 text-[11px] text-grey-500">
+        <div className="flex items-center justify-between gap-4 border-t border-grey-200 px-4 py-2 text-xs text-grey-500">
           <div className="flex items-center gap-3">
             <span className="flex items-center gap-1"><Kbd>↑</Kbd><Kbd>↓</Kbd> navigate</span>
             <span className="flex items-center gap-1"><Kbd>↵</Kbd> select</span>

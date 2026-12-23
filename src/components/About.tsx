@@ -59,7 +59,6 @@ export default function About() {
     <Section id="about">
       <div className="about-spread">
         <Reveal className="about-head">
-          <p className="section-kicker">About</p>
           <h2 className="section-title">Hey, I&apos;m Eric.</h2>
         </Reveal>
 

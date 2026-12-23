@@ -3,7 +3,6 @@ import Reveal from './Reveal'
 
 interface SectionProps {
   id: string
-  kicker?: string
   // ReactNode rather than string: About's motto animates itself word by word,
   // so it arrives as markup. Every other section still passes a plain string.
   title?: ReactNode
@@ -28,26 +27,25 @@ interface SectionProps {
 // anything any more, so the compressed variant is gone along with the branch
 // that chose it.
 //
-// The heading is set the way a printed contents page sets one: a small
-// kicker in muted grey doing the labelling, and the sentence underneath
-// carrying the weight. A section name is a signpost, not a
-// headline, and it should not shout louder than the work it introduces.
-export default function Section({ id, kicker, title, subtitle, subtitleOneLine = false, wide = false, narrow = false, narrowHeading = false, children, className = '' }: SectionProps) {
+// The heading is one sentence ("Where I've worked") that names the section
+// on its own. It had a small grey label over it ("Experience"), an eyebrow
+// that said the same thing twice; the navbar and the sentence already say
+// where you are.
+export default function Section({ id, title, subtitle, subtitleOneLine = false, wide = false, narrow = false, narrowHeading = false, children, className = '' }: SectionProps) {
   return (
     // No `scroll-mt` here: the header offset for every anchor on the site is
     // `scroll-padding-top` on <html> (index.css), in one place. Setting both
     // adds them together, and anchors landed 9rem down instead of 5.
-    <section id={id} className={`py-20 sm:py-28 ${className}`}>
+    <section id={id} className={`py-14 sm:py-20 ${className}`}>
       {/* One column for the heading and the content both. They used to be
           separate — a `container-page` heading over a `mx-auto max-w-3xl`
-          body — so the kicker started 44px to the left of the paragraph it
+          body — so the heading started 44px to the left of the paragraph it
           introduced. `narrow` sets a reading measure for prose; `wide` lets
           sprawling layouts past the default. */}
       <div className={`container-page ${wide ? 'max-w-6xl' : ''} ${narrow ? '!max-w-2xl' : ''}`}>
-        {(kicker || title) && (
+        {title && (
           <Reveal className={`mb-10 sm:mb-12 ${narrowHeading ? 'mx-auto max-w-[38rem]' : subtitleOneLine ? '' : 'max-w-3xl'}`}>
-            {kicker && <p className="section-kicker">{kicker}</p>}
-            {title && <h2 className="section-title">{title}</h2>}
+            <h2 className="section-title">{title}</h2>
             {subtitle && <p className={`section-subtitle ${subtitleOneLine ? 'lg:whitespace-nowrap' : ''}`}>{subtitle}</p>}
           </Reveal>
         )}

@@ -471,7 +471,7 @@ function Composer({ inputRef, onAsk, onType, disabled }: {
           <SendIcon />
         </button>
       </div>
-      <p className="mt-2 text-center text-[11px] text-grey-400">
+      <p className="mt-2 text-center text-xs text-grey-500">
         {llmEnabled ? 'Answers come from this site. AI replies can be imperfect.' : 'Answers come from this site.'}
       </p>
     </form>
@@ -486,7 +486,7 @@ function Welcome({ reply, onPick }: { reply: Reply; onPick: (q: string) => void 
     <div className="chat-rise pt-2">
       <p className="font-display text-[1.6rem] font-medium leading-tight tracking-tight text-grey-900">Kia ora.</p>
       {intro?.kind === 'p' && <p className="mt-2 text-sm leading-relaxed text-grey-600">{intro.text}</p>}
-      <p className="mb-1 mt-7 font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-grey-400">Try asking</p>
+      <p className="group-label mb-1 mt-7">Try asking</p>
       <div>
         {(reply.chips ?? []).map((c, i) => (
           <button key={c} type="button" onClick={() => onPick(c)} className="chat-starter chat-rise" style={at(i + 1)}>
@@ -609,7 +609,7 @@ function TypingDots({ status }: { status: Status }) {
 
 function Label({ children, ai = false }: { children: string; ai?: boolean }) {
   return (
-    <span className="chat-rise inline-flex items-center gap-1.5 text-[11px] font-medium text-grey-400">
+    <span className="chat-rise inline-flex items-center gap-1.5 text-xs font-medium text-grey-500">
       {ai && <SparkIcon />}
       {children}
     </span>

@@ -41,7 +41,7 @@ const NOW = 1
 
 // The label over each half of the section, the same one Certifications sets
 // over its tiers.
-const LABEL = 'font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-grey-500'
+const LABEL = 'group-label'
 
 // The competitions' timeline: a hairline with a dot per entry. Across on
 // desktop, with every entry sharing the row evenly so it fits the section
@@ -71,7 +71,7 @@ function Step({ period, image, org, title, detail, delay, gutter, children }: St
       {/* On a phone the logo sits beside the text at a size you can read,
           the way a club's does above. Across the desktop row each step is
           narrow, so it stays a small tile over the title. */}
-      <div className="mt-3 flex gap-4 md:block">
+      <div className="mt-3 flex flex-wrap gap-4 md:block">
         <img
           src={image}
           alt={org}
@@ -79,7 +79,7 @@ function Step({ period, image, org, title, detail, delay, gutter, children }: St
           decoding="async"
           className="block h-14 w-14 flex-none rounded-xl bg-grey-50 object-contain p-1.5 ring-1 ring-grey-200 md:h-10 md:w-10 md:rounded-lg md:p-1"
         />
-        <div className="min-w-0 flex-1">
+        <div className="min-w-[min(11rem,100%)] flex-1">
           <h4 className="font-semibold leading-snug md:mt-3">{title}</h4>
           {detail && <div className="text-xs font-medium text-accent">{detail}</div>}
           <div className="text-xs font-medium text-grey-600">{org}</div>
@@ -135,7 +135,6 @@ export default function Volunteering() {
   return (
     <Section
       id="volunteering"
-      kicker="Volunteering"
       title={CLUBS_IN_EXPERIENCE ? "Events I've helped run" : "Clubs and events I've helped run"}
       // With the clubs in Experience the section is only competitions, so the
       // dot's line becomes its subtitle, set the way Skills sets its own. The
@@ -176,7 +175,7 @@ export default function Volunteering() {
                     (16px) + its gap (12px) + half the 64px logo */}
                 <span className="absolute -left-[30.5px] top-[60px] h-3 w-3 -translate-y-1/2 rounded-full bg-accent ring-4 ring-page md:-left-1.5 md:-top-1.5 md:z-10 md:translate-y-0" />
                 <div className="text-xs text-grey-500 md:absolute md:-top-7 md:left-0">{c.period}</div>
-                <div className="mt-3 flex gap-4">
+                <div className="mt-3 flex flex-wrap gap-4">
                   <img
                     src={c.image}
                     alt={c.org}
@@ -184,7 +183,7 @@ export default function Volunteering() {
                     decoding="async"
                     className="h-16 w-16 flex-none rounded-xl object-cover ring-1 ring-grey-200 md:h-20 md:w-20"
                   />
-                  <div className="min-w-0 flex-1">
+                  <div className="min-w-[min(11rem,100%)] flex-1">
                     <h4 className="font-semibold leading-snug">{c.role}</h4>
                     {c.detail && <div className="text-xs font-medium text-accent">{c.detail}</div>}
                     <div className="text-xs font-medium text-grey-600">{c.org}</div>

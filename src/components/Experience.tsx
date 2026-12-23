@@ -22,7 +22,7 @@ export default function Experience() {
     })
 
   return (
-    <Section id="experience" kicker="Experience" title="Where I've worked" wide narrowHeading>
+    <Section id="experience" title="Where I've worked" wide narrowHeading>
       <ol className="relative flex flex-col gap-12 md:gap-14">
         {/* the line: through the middle of the 4rem logo column on a phone,
             through the middle of the page from md */}

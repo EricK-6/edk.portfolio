@@ -34,6 +34,8 @@
   body {
     @apply bg-page font-sans text-grey-900 antialiased;
     font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+    /* a word longer than its column breaks instead of widening the page (200% text on a 320px phone) */
+    overflow-wrap: break-word;
   }
 
   ::selection {
@@ -59,13 +61,13 @@
 
   /* --- section headings ------------------------------------------------ */
 
-  /* The label, not the headline: small, muted grey, in sentence case at the
-     body's own spacing. It tells you where you are and gets out of the way.
-     It used to be teal (a coloured shout opening every section), then tiny
-     tracked uppercase mono, which is the stock eyebrow of every template and
-     read as a code comment over prose. Grey on paper is 6.2:1. */
-  .section-kicker {
-    @apply mb-2 text-[13px] font-medium text-grey-500;
+  /* A group's name (a skill group, a certificate tier, "Try asking"): small,
+     muted grey, sentence case at the body's own spacing. Not tracked
+     uppercase mono, which reads as a code comment over prose, and never an
+     eyebrow over a heading: section titles carry themselves. Grey on paper
+     is 6.2:1. */
+  .group-label {
+    @apply text-[13px] font-medium text-grey-500;
   }
 
   .section-title {
@@ -84,6 +86,9 @@
      column of its own and the heading and story share the other. */
   .about-spread {
     display: grid;
+    /* minmax(0, 1fr), not the default auto: an auto track grows to its
+       widest unbreakable line, and with enlarged text that ran off a phone */
+    grid-template-columns: minmax(0, 1fr);
     grid-template-areas: 'head' 'figure' 'body';
     row-gap: 1.5rem;
   }
@@ -92,6 +97,8 @@
   .about-figure {
     grid-area: figure;
     display: flex;
+    /* the caption drops under the robot once enlarged text needs the width */
+    flex-wrap: wrap;
     align-items: center;
     gap: 1.25rem;
   }
@@ -125,7 +132,7 @@
     .robot-canvas { transition: none; }
   }
   .about-caption {
-    @apply flex flex-col gap-1 text-sm;
+    @apply flex min-w-0 flex-col gap-1 text-sm;
   }
   @media (min-width: 768px) {
     .about-spread {
@@ -309,7 +316,7 @@
   }
 
   .tag {
-    @apply inline-block rounded-md bg-grey-100 px-2 py-0.5 text-xs font-medium text-grey-700 ring-1 ring-inset ring-grey-200;
+    @apply inline-block max-w-full rounded-md bg-grey-100 px-2 py-0.5 text-xs font-medium [overflow-wrap:anywhere] text-grey-700 ring-1 ring-inset ring-grey-200;
   }
 
   .field {
@@ -1067,7 +1074,6 @@
   color: #e9f1ee;
   background: linear-gradient(to bottom, #020a09, #061816);
 }
-.stack-list .section-kicker { color: rgba(233, 241, 238, 0.55); }
 .stack-list .section-title { color: #f6faf8; }
 .stack-list .motto-cloud { color: #5eead4; }
 .stack-list .motto-chip { color: rgba(233, 241, 238, 0.55); }
@@ -1203,7 +1209,7 @@ html[data-sky='dark'] .cursor-particle {
 .chat-launcher {
   background: #1c1917;
   box-shadow: 0 10px 24px -12px rgba(28, 25, 23, 0.55), 0 1px 2px rgba(28, 25, 23, 0.18);
-  transition: transform 220ms cubic-bezier(0.2, 0.9, 0.3, 1.15), background-color 150ms;
+  transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1), background-color 150ms;
 }
 .chat-launcher:hover { background: #292524; transform: translateY(-1px); }
 .chat-launcher:active { transform: scale(0.95); transition-duration: 80ms; }
@@ -1215,7 +1221,7 @@ html[data-sky='dark'] .cursor-particle {
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: opacity 160ms ease-out, transform 260ms cubic-bezier(0.2, 0.9, 0.3, 1.1);
+  transition: opacity 160ms ease-out, transform 260ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 .chat-glyph-close { opacity: 0; transform: rotate(-45deg) scale(0.7); }
 .chat-launcher[data-open='true'] .chat-glyph-open { opacity: 0; transform: rotate(45deg) scale(0.7); }
@@ -1238,7 +1244,7 @@ html[data-sky='dark'] .cursor-particle {
   opacity: 0;
   pointer-events: none;
   transform: translate3d(6px, -50%, 0);
-  transition: opacity 180ms ease-out, transform 240ms cubic-bezier(0.2, 0.9, 0.3, 1.1);
+  transition: opacity 180ms ease-out, transform 240ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 .chat-hint[data-show='true'] { opacity: 1; transform: translate3d(0, -50%, 0); }
 @media (hover: hover) {
@@ -1266,7 +1272,7 @@ html[data-sky='dark'] .cursor-particle {
   transform: none;
   transition:
     opacity 180ms ease-out,
-    transform 320ms cubic-bezier(0.2, 0.9, 0.3, 1.04),
+    transform 320ms cubic-bezier(0.16, 1, 0.3, 1),
     visibility 0s;
 }
 
@@ -1314,7 +1320,7 @@ html[data-sky='dark'] .cursor-particle {
 .chat-starter:hover { color: theme(colors.accent.deep); }
 .chat-starter-arrow {
   color: theme(colors.grey.400);
-  transition: transform 200ms cubic-bezier(0.2, 0.9, 0.3, 1.2), color 120ms;
+  transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1), color 120ms;
 }
 .chat-starter:hover .chat-starter-arrow { color: theme(colors.accent.DEFAULT); transform: translateX(3px); }
 
@@ -1339,7 +1345,7 @@ html[data-sky='dark'] .cursor-particle {
   color: theme(colors.accent.deep);
 }
 .chat-link:hover { border-color: theme(colors.accent.DEFAULT); background-color: rgba(15, 118, 110, 0.05); }
-.chat-link-arrow { display: inline-block; transition: transform 200ms cubic-bezier(0.2, 0.9, 0.3, 1.2); }
+.chat-link-arrow { display: inline-block; transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1); }
 .chat-link:hover .chat-link-arrow { transform: translateX(2px); }
 .chat-chip {
   border: 1px solid transparent;

@@ -224,7 +224,6 @@ export default function Drums() {
   return (
     <Section
       id="offclock"
-      kicker="Off the clock"
       title="I also play the drums"
       subtitle="So this page keeps a kit. Every sound is made in your browser as it plays."
     >
@@ -294,8 +293,9 @@ export default function Drums() {
           </button>
           <Knob label="Tempo" value={bpm} unit="bpm" min={60} max={170} onChange={setBpm} />
           <Knob label="Swing" value={swing} unit="%" min={0} max={60} onChange={setSwing} />
-          {/* on a phone the three share the last row evenly */}
-          <div className="flex w-full items-center gap-2 sm:ml-auto sm:w-auto">
+          {/* on a phone the three share the last row evenly, and wrap when
+              enlarged text no longer fits them side by side */}
+          <div className="flex w-full flex-wrap items-center gap-2 sm:ml-auto sm:w-auto">
             <button type="button" onClick={() => setGrid(empty())} disabled={!hits} className="btn-secondary h-9 flex-1 justify-center disabled:opacity-50 sm:flex-none">Clear</button>
             <button type="button" onClick={() => { setGrid(groove()); setBpm(96); setSwing(18) }} className="btn-secondary h-9 flex-1 justify-center sm:flex-none">Reset</button>
             <button type="button" onClick={share} className="btn-secondary h-9 flex-1 justify-center whitespace-nowrap sm:flex-none" title="Copy a link that opens this page with this pattern">
@@ -304,7 +304,7 @@ export default function Drums() {
           </div>
         </div>
       </Reveal>
-      <p className="mt-4 text-center font-mono text-[11px] tracking-wide text-grey-400">
+      <p className="mt-4 text-center text-xs text-grey-500">
         {shared ? 'Someone sent you this beat. ' : ''}{PRESS} a step to add a hit.
       </p>
     </Section>
@@ -314,8 +314,9 @@ export default function Drums() {
 function Knob({ label, value, unit, min, max, onChange }: { label: string; value: number; unit: string; min: number; max: number; onChange: (value: number) => void }) {
   return (
     // On a phone a knob is a row of its own, the whole width, and the label
-    // takes a fixed width so the two sliders start and end in line.
-    <label className="flex w-full items-center gap-2.5 text-xs text-grey-600 sm:w-auto">
+    // takes a fixed width so the two sliders start and end in line. At very
+    // large text sizes the readout wraps under the slider instead of spilling out.
+    <label className="flex w-full flex-wrap items-center gap-2.5 text-xs text-grey-600 sm:w-auto">
       <span className="w-11 flex-none font-medium text-grey-700 sm:w-auto">{label}</span>
       <input
         type="range"

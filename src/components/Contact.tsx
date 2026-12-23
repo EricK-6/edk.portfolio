@@ -65,7 +65,6 @@ export default function Contact() {
     <Section id="contact" wide>
       <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.45fr)] lg:gap-16">
         <Reveal className="min-w-0 lg:pt-2">
-          <p className="section-kicker">Contact</p>
           <h2 className="section-title">Let&apos;s talk</h2>
           <p className="section-subtitle">
             A professional opportunity, a collaboration or just a conversation: I&apos;m always open to
@@ -230,7 +229,7 @@ function DeliveryTrace({ status }: { status: Status }) {
           <path d="M17.5 18.5H8.5a5.5 5.5 0 1 1 5.28-7h3.72a3.5 3.5 0 1 1 0 7Z" />
         </svg>
       </div>
-      <p className={`mt-2 text-center font-mono text-[11px] transition-colors ${done ? 'text-accent-deep' : failed ? 'text-red-700' : 'text-grey-500'}`}>
+      <p className={`mt-2 text-center text-xs transition-colors ${done ? 'text-accent-deep' : failed ? 'text-red-700' : 'text-grey-500'}`}>
         {TRACE_CAPTION[status]}
       </p>
     </div>

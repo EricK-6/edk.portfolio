@@ -43,3 +43,6 @@ assets-src/
 
 # Cloudflare wrangler local state (worker/)
 .wrangler/
+
+# design review screenshots
+.taste-skill/

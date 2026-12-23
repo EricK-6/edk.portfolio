@@ -93,7 +93,7 @@ export default function Navbar({ page }: { page: Page }) {
           </button>
           <button
             onClick={() => window.dispatchEvent(new CustomEvent('open-command-palette'))}
-            aria-label="Open command menu"
+            aria-label={`Open command menu, ${isMac ? '⌘' : 'Ctrl'} K`}
             className="nav-btn tap-44 hidden h-9 items-center gap-2 rounded-lg border border-grey-200 bg-white/70 px-2.5 text-xs text-grey-600 transition hover:border-grey-300 hover:text-grey-900 sm:inline-flex"
           >
             <SearchIcon />
@@ -158,7 +158,7 @@ export default function Navbar({ page }: { page: Page }) {
                 menu carries it. It is the highest-intent click on the site;
                 it does not get to be the one thing a phone cannot reach. */}
             <li className="mt-2 flex items-center gap-2 border-t border-grey-200 px-3 pt-3">
-              <span className="nav-dim font-mono text-[10px] uppercase tracking-[0.18em] text-grey-500">
+              <span className="nav-dim group-label">
                 Résumé
               </span>
               {RESUMES.map((r) => (

@@ -1,4 +1,4 @@
-import { Fragment, type ComponentType } from 'react'
+import { Fragment, Suspense, lazy, type ComponentType } from 'react'
 import Navbar from './components/Navbar'
 import Ride from './components/Ride'
 import About from './components/About'
@@ -12,12 +12,17 @@ import Volunteering from './components/Volunteering'
 import Contact from './components/Contact'
 import Footer from './components/Footer'
 import Divider from './components/Divider'
-import CommandPalette from './components/CommandPalette'
 import Cursor from './components/Cursor'
-import TerminalDock from './components/TerminalDock'
 import ChatDock from './components/ChatDock'
 import { PAGES, anchorOf, pageHref, type SectionId } from './sitemap'
 import { usePage } from './router'
+import { afterFirstPaint } from './afterFirstPaint'
+
+// Neither shows until it is asked for (Cmd+K, Ctrl+`, a menu item), and with
+// the shell they are ~45KB of the first script, so they load once the page
+// has painted, not in front of it. Each registers its own shortcut once loaded.
+const CommandPalette = lazy(() => afterFirstPaint().then(() => import('./components/CommandPalette')))
+const TerminalDock = lazy(() => afterFirstPaint().then(() => import('./components/TerminalDock')))
 
 // Four pages, each a scrolling document of its own sections (see sitemap.ts
 // for which holds what). The URL hash is a section's anchor, so '#skills'
@@ -41,15 +46,17 @@ export default function App() {
   return (
     <>
       <Cursor />
-      <CommandPalette />
-      <TerminalDock />
+      <Suspense fallback={null}>
+        <CommandPalette />
+        <TerminalDock />
+      </Suspense>
       <ChatDock />
       <Navbar page={page} />
 
       {/* The fixed header is 4rem tall and takes no room in the flow. Every
-          section already opens with 7rem of its own padding, so without this a
-          page that starts with a section put its heading 3rem under the bar,
-          where every other heading on the site has 7rem above it. */}
+          section already opens with 5rem of its own padding, so without this a
+          page that starts with a section put its heading 1rem under the bar,
+          where every other heading on the site has 5rem above it. */}
       <main id="main" key={page.id} tabIndex={-1} className={`outline-none ${page.id === 'home' ? '' : 'pt-16'}`}>
         {page.sections.map((id, i) => {
           const Component = SECTIONS[id]

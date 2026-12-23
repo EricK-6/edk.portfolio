@@ -35,7 +35,6 @@ export default function Skills() {
   return (
     <Section
       id="skills"
-      kicker="Skills"
       title="What I work with"
       subtitle="Pick one to see the projects it was used in."
       wide
@@ -50,11 +49,11 @@ export default function Skills() {
         {SKILL_GROUPS.map((g, i) => (
           <Reveal key={g.label} delay={i * 70} className={i === SKILL_GROUPS.length - 1 && SKILL_GROUPS.length % 2 === 1 ? 'sm:col-span-2 sm:mx-auto sm:w-[calc(50%-20px)]' : ''}>
             <div className="flex items-baseline gap-3 border-b border-grey-200 pb-2.5">
-              <h3 className="font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-grey-500">
+              <h3 className="group-label">
                 {g.label}
               </h3>
-              <span className="ml-auto font-mono text-[11px] tabular-nums text-grey-400">
-                {String(g.items.length).padStart(2, '0')}
+              <span className="ml-auto text-[13px] tabular-nums text-grey-400">
+                {g.items.length}
               </span>
             </div>
             <ul className="mt-3.5 flex flex-wrap gap-1.5">

@@ -4,7 +4,7 @@ import { DEGREE, SCHOOL } from '../content'
 
 export default function Education() {
   return (
-    <Section id="education" kicker="Education" title="Where I've studied">
+    <Section id="education" title="Where I've studied">
       {/* No cards here. A box is worth drawing when it is a target or has
           to clip something — the project cards are both — and these two
           entries are neither. Experience already sets the same kind of
@@ -14,7 +14,7 @@ export default function Education() {
           page uses. */}
       <div className="divide-y divide-grey-200">
       <Reveal className="pb-8">
-        <div className="flex gap-4">
+        <div className="flex flex-wrap gap-4">
           <img
             src={DEGREE.logo}
             alt="University of Auckland"
@@ -22,7 +22,7 @@ export default function Education() {
             decoding="async"
             className="h-16 w-16 flex-none rounded-xl object-contain sm:h-24 sm:w-auto"
           />
-          <div className="flex-1 min-w-0">
+          <div className="min-w-[min(11rem,100%)] flex-1">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               {/* one line with a middle dot from sm up; on a phone the
                   city goes under the name, as Experience sets an org */}
@@ -49,7 +49,7 @@ export default function Education() {
       </Reveal>
 
       <Reveal className="pt-8" delay={120}>
-        <div className="flex gap-4">
+        <div className="flex flex-wrap gap-4">
           <img
             src={SCHOOL.logo}
             alt="Pinehurst School"
@@ -57,7 +57,7 @@ export default function Education() {
             decoding="async"
             className="h-16 w-16 flex-none rounded-xl object-contain sm:h-24 sm:w-auto"
           />
-          <div className="flex-1 min-w-0">
+          <div className="min-w-[min(11rem,100%)] flex-1">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               {/* one line with a middle dot from sm up; on a phone the
                   city goes under the name, as Experience sets an org */}
@@ -82,7 +82,7 @@ export default function Education() {
             {/* the label and its chips on one line; on a narrow screen the
                 chips wrap under the label */}
             <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2">
-              <div className="font-mono text-[11px] font-medium tracking-[0.16em] text-grey-500">
+              <div className="group-label">
                 Diligence Awards
               </div>
               <div className="flex flex-wrap gap-1.5">
@@ -92,7 +92,7 @@ export default function Education() {
                     className="inline-flex items-center gap-1.5 rounded-md bg-grey-200 py-0.5 pl-1.5 pr-2 text-xs text-grey-700"
                   >
                     <RosetteIcon />
-                    <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-award">
+                    <span className="text-[11px] font-semibold text-award">
                       {syllabus}
                     </span>
                     <span className="font-medium">{subject}</span>

@@ -73,7 +73,7 @@ export default function Footer() {
               It&apos;s {clock.text} in Auckland.
             </p>
           )}
-          <p className="mt-1.5 font-mono text-[11px] tracking-wide text-white/75">
+          <p className="mt-1.5 text-xs text-white/75">
             {stamp && (
               <>
                 last updated{' '}
@@ -110,7 +110,7 @@ export default function Footer() {
             </li>
           ))}
           </ul>
-          <p className="font-mono text-[11px] tracking-wide text-white/75">photo: Queenstown, NZ</p>
+          <p className="text-xs text-white/75">photo: Queenstown, NZ</p>
         </div>
       </div>
     </footer>

@@ -4,6 +4,7 @@ import { hrefFor } from '../sitemap'
 import { BEAT_VH, FLOORS, T_END, altitude, captionAt, ease, floorBeat, introAt, mottoAt, ramp } from '../ride/timeline'
 import type { Ride as RideScene } from '../ride/scene'
 import Motto, { ChipMark, CloudMark } from './Motto'
+import { afterFirstPaint } from '../afterFirstPaint'
 
 // The top of the home page: a ride from silicon to serverless.
 //
@@ -311,7 +312,12 @@ export default function Ride() {
       made.addEventListener('webglcontextlost', () => { made.dataset.ready = 'false' })
       made.addEventListener('webglcontextrestored', () => { if (scene) made.dataset.ready = 'true' })
       const lite = window.matchMedia('(pointer: coarse)').matches || window.innerWidth < 880
-      import('../ride/scene')
+      // three.js (~160KB) waits until the words have painted in their own
+      // fonts: on a slow phone it otherwise splits the bandwidth with them and
+      // holds back first paint. The canvas fades in anyway, so nothing shows.
+      afterFirstPaint()
+        .then(() => document.fonts.ready)
+        .then(() => import('../ride/scene'))
         .then(({ startRide }) => startRide(made, { lite, still: mode === 'still' }))
         .then((ride) => {
           if (dead) { ride.dispose(); return }
@@ -486,7 +492,6 @@ export default function Ride() {
         <div id="stack" className="stack-list">
           <span id="motto" aria-hidden="true" />
           <div className="container-page max-w-6xl">
-            <p className="section-kicker">The stack</p>
             <h2 className="section-title"><Motto /></h2>
             <ol>
               {STACK.map((floor) => (

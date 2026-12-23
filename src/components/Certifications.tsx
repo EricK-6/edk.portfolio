@@ -152,7 +152,7 @@ function ExternalLinkIcon() {
 
 export default function Certifications() {
   return (
-    <Section id="certifications" kicker="Certifications" title="What I'm certified in">
+    <Section id="certifications" title="What I'm certified in">
       {/* One half of the column each, so the rules run the full width of the
           page's column like everything above and below this section. On a
           phone the groups stack. */}
@@ -162,11 +162,11 @@ export default function Certifications() {
           return (
             <div key={tier}>
               <div className="flex items-baseline gap-3 border-b border-grey-200 pb-2.5">
-                <h3 className="font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-grey-500">
+                <h3 className="group-label">
                   {tier}
                 </h3>
-                <span className="ml-auto font-mono text-[11px] tabular-nums text-grey-400">
-                  {String(items.length).padStart(2, '0')}
+                <span className="ml-auto text-[13px] tabular-nums text-grey-400">
+                  {items.length}
                 </span>
               </div>
               <div className="mt-6 flex flex-wrap justify-evenly gap-x-4 gap-y-9">
