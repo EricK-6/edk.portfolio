@@ -38,8 +38,8 @@ export type ResumeId = (typeof RESUMES)[number]['id']
 // so every phrase here must start with a consonant sound.
 export const HERO_PHRASES = [
   'solution that quietly helps people',
-  // the eight I lead with, in the order I would tell them: Winnie, Spottern,
-  // PULSE, Fivean, bLLaMe, KEB, SLOTLY, V&S. Then the degree work by discipline, as the cards are laid out:
+  // the nine I lead with, in the order I would tell them: Winnie, Spottern,
+  // PULSE, Fivean, bLLaMe, KEB, SLOTLY, V&S, Saltlight. Then the degree work by discipline, as the cards are laid out:
   // software, firmware, hardware, newest first within each.
   // Plain words on purpose: the card blurbs carry the jargon, these should not.
   'robot that looks you in the eye',
@@ -50,6 +50,7 @@ export const HERO_PHRASES = [
   'website a whole club runs on',
   'lab booking tool that refuses clashes',
   'map for choosing what an app is built with',
+  'game where you keep a lighthouse lit',
   'phone app that plans your meals',
   'forecasting app for the quarter ahead',
   'tiny car that sees the road',
@@ -573,6 +574,68 @@ export const PROJECTS: Project[] = [
         code: '04 · OUTCOME',
         body: [
           'Live on GitHub Pages on desktop, tablet and phone. **25 engine tests** cover the compatibility rules and all 10 starter templates. Three.js loads only once WebGL is confirmed, and if it cannot, the page **falls back to a flat logo grid**.',
+        ],
+      },
+    ],
+  },
+  {
+    title: 'Saltlight',
+    slug: 'saltlight',
+    floors: [4],
+    shelf: 'self',
+    discipline: 'frontend',
+    blurb: '3D lighthouse storm game · custom GLSL shaders · procedural audio · 60 fps on Retina',
+    icon: 'flame',
+    tag: 'WebGL · Personal Project',
+    year: '2026',
+    period: 'Dec 2026',
+    role: '3D Browser Game',
+    outcome: '60 fps at 2x pixel density, no asset files',
+    highlights: [
+      'Built a **3D browser game in Three.js** where you steer a lighthouse beam to guide ships past reefs and burn back creatures until dawn, with **custom GLSL shaders** for the ocean, storm sky, rain and beam.',
+      'Generated **every model, texture and sound in code**: the soundtrack and effects are synthesised live with the **Web Audio API**, so the whole game ships as **one 194 kB gzipped file**.',
+      'Profiled the render loop to **lift Retina frame rates from 37 to 60 fps**, kept the game rules as pure functions under **14 tests**, and deployed with **GitHub Actions to GitHub Pages**.',
+    ],
+    tech: ['JavaScript', 'Three.js', 'WebGL', 'GLSL', 'Web Audio API', 'Vite', 'GitHub Actions'],
+    image: './saltlight.webp', // the title screen with its text hidden: the lighthouse alone
+    // the tower stands right of centre, so a narrow crop keeps it whole
+    focus: '70% center',
+    links: [
+      { label: 'Live demo', href: 'https://erick-6.github.io/saltlight/' },
+      { label: 'Git repo', href: 'https://github.com/EricK-6/saltlight' },
+    ],
+    log: [
+      {
+        code: '01 · BRIEF',
+        body: [
+          'A game that runs from a link, with nothing to install. You keep a lighthouse through a storm: ships can only steer while they can see, so **the beam is both how you save them and how you fight**. Each dawn, the salt that saved ships pay buys upgrades for the tower, and every fifth night a boss rises.',
+        ],
+      },
+      {
+        code: '02 · ARCHITECTURE',
+        flow: [
+          { node: 'Game rules', does: 'pure functions for the beam, heat, waves, steering and upgrades, tested in Node' },
+          { node: 'Night director', does: 'spawns harder waves each night and swarms harder towards dawn' },
+          { node: 'Shaders', does: 'one wave function shared by the GPU ocean and the CPU, so ships ride the swell they are drawn on' },
+          { node: 'Post-processing', does: 'bloom, tone mapping and a colour grade over the whole scene' },
+          { node: 'Web Audio', does: 'wind, rain, thunder and music synthesised as the night plays' },
+        ],
+        body: [
+          'The rules know nothing about Three.js, so **the same code the game runs is the code the tests check**. The beam is a cone built from one matrix, and the ocean evaluates the same Gerstner waves in GLSL and in JavaScript, so **boats bob on exactly the water you see**.',
+        ],
+      },
+      {
+        code: '03 · SETBACK',
+        body: [
+          'The first night was **almost black**. The tone mapping crushes very dark colours to nothing, so I **lifted the whole palette out of that range** and added moonlight that turns into sunrise at dawn.',
+          'Then it ran at **37 fps on Retina screens**. Profiling pointed at multisampled anti aliasing on the high precision render targets, which costs four times the pixels at 2x density. I **turned it off on dense screens**, where it was barely visible, and the game **held 60 fps**.',
+          'It was also **too easy**. A scripted player with human reaction times cleared six nights without a scratch, so I retuned enemy health and spawn curves until **the same bot started losing ships by night five**.',
+        ],
+      },
+      {
+        code: '04 · OUTCOME',
+        body: [
+          'Live on GitHub Pages on desktop and phone, with touch controls. **14 tests** run on every push before GitHub Actions builds and deploys. The whole game, sound included, is **one file with no asset downloads**.',
         ],
       },
     ],

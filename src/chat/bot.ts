@@ -107,6 +107,7 @@ const PROJECT_ALIASES: Record<string, string[]> = {
   fivean: ['fivean', 'sign language', 'hand sign', 'hand signs'],
   bllame: ['bllame', 'blame', 'code history', 'git history'],
   'vibe-and-stack': ['v and s', 'vibe', 'vibe and stack', 'vibestack', 'tech stack playground'],
+  saltlight: ['saltlight', 'salt light', 'lighthouse', 'lighthouse game', '3d game'],
   'keb-web-design': ['keb web', 'keb website', 'keb web design', 'club website'],
   'smart-energy-monitor': ['energy monitor', 'smart energy', 'power meter', 'energy meter'],
   'flappy-universe': ['flappy', 'flappy bird', 'flappy universe'],
