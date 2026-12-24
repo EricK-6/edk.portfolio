@@ -583,21 +583,22 @@ export const PROJECTS: Project[] = [
     slug: 'saltlight',
     floors: [4],
     shelf: 'self',
-    discipline: 'frontend',
-    blurb: '3D lighthouse storm game · custom GLSL shaders · procedural audio · 60 fps on Retina',
+    discipline: 'software',
+    blurb: '3D lighthouse storm game · Unity 6 and C# · custom HLSL shaders · synthesised audio',
     icon: 'flame',
-    tag: 'WebGL · Personal Project',
+    tag: 'Unity · Personal Project',
     year: '2026',
     period: 'Dec 2026',
-    role: '3D Browser Game',
-    outcome: '60 fps at 2x pixel density, no asset files',
+    role: '3D Unity Game',
+    outcome: '60 fps in the browser, every model and sound made in code',
     highlights: [
-      'Built a **3D browser game in Three.js** where you steer a lighthouse beam to guide ships past reefs and burn back creatures until dawn, with **custom GLSL shaders** for the ocean, storm sky, rain and beam.',
-      'Generated **every model, texture and sound in code**: the soundtrack and effects are synthesised live with the **Web Audio API**, so the whole game ships as **one 194 kB gzipped file**.',
-      'Profiled the render loop to **lift Retina frame rates from 37 to 60 fps**, kept the game rules as pure functions under **14 tests**, and deployed with **GitHub Actions to GitHub Pages**.',
+      'Built a **3D survival game in Unity 6 and C#** where you steer a lighthouse beam to guide ships past reefs and burn back creatures until dawn, with **custom HLSL shaders** for the ocean, storm sky, rain and beam.',
+      'Generated **every model and sound in code**: the soundtrack and effects are synthesised by **Burst compiled jobs**, and the whole game reaches the browser as a **14 MB download**.',
+      'Kept the rules in an **engine free C# assembly**, with **42 tests** over the rules and sound and **4 automated playthroughs** of the real game, and built **web and Mac versions from one project**.',
     ],
-    tech: ['JavaScript', 'Three.js', 'WebGL', 'GLSL', 'Web Audio API', 'Vite', 'GitHub Actions'],
+    tech: ['C#', 'Unity', 'URP', 'HLSL', 'Burst', 'UI Toolkit', 'WebGL', 'GitHub Actions'],
     image: './saltlight.webp', // the title screen with its text hidden: the lighthouse alone
+    video: './saltlight.mp4', // night four, then the boss on night five
     // the tower stands right of centre, so a narrow crop keeps it whole
     focus: '70% center',
     links: [
@@ -614,28 +615,28 @@ export const PROJECTS: Project[] = [
       {
         code: '02 · ARCHITECTURE',
         flow: [
-          { node: 'Game rules', does: 'pure functions for the beam, heat, waves, steering and upgrades, tested in Node' },
+          { node: 'Game rules', does: 'a C# assembly with no engine reference: beam, heat, waves, steering and upgrades' },
           { node: 'Night director', does: 'spawns harder waves each night and swarms harder towards dawn' },
-          { node: 'Shaders', does: 'one wave function shared by the GPU ocean and the CPU, so ships ride the swell they are drawn on' },
-          { node: 'Post-processing', does: 'bloom, tone mapping and a colour grade over the whole scene' },
-          { node: 'Web Audio', does: 'wind, rain, thunder and music synthesised as the night plays' },
+          { node: 'Shaders', does: 'HLSL for the sea, sky, rain and beam, with ships riding the same waves the GPU draws' },
+          { node: 'Render pass', does: 'bloom, tone mapping and a colour grade, added to the URP render graph' },
+          { node: 'Synthesiser', does: 'Burst jobs that make the wind, rain, thunder, effects and music' },
         ],
         body: [
-          'The rules know nothing about Three.js, so **the same code the game runs is the code the tests check**. The beam is a cone built from one matrix, and the ocean evaluates the same Gerstner waves in GLSL and in JavaScript, so **boats bob on exactly the water you see**.',
+          'The rules know nothing about Unity, so **the same code the game runs is the code the tests check**, and the same seed always gives the same night. The ocean evaluates its Gerstner waves in HLSL and in C#, so **boats bob on exactly the water you see**.',
         ],
       },
       {
         code: '03 · SETBACK',
         body: [
-          'The first night was **almost black**. The tone mapping crushes very dark colours to nothing, so I **lifted the whole palette out of that range** and added moonlight that turns into sunrise at dawn.',
-          'Then it ran at **37 fps on Retina screens**. Profiling pointed at multisampled anti aliasing on the high precision render targets, which costs four times the pixels at 2x density. I **turned it off on dense screens**, where it was barely visible, and the game **held 60 fps**.',
+          'The music made the browser version **stutter**. Unity has no worker threads there, so synthesising a bar at once froze the picture for up to **68 ms**. I **split the work into steps, one per frame**, and the longest frame I then measured was **under 18 ms**.',
+          'On phones, **every tap threw an error** in the newest Chrome. I traced it to Unity\'s own touch handling rather than the game, and **worked around it in the page that loads the build**.',
           'It was also **too easy**. A scripted player with human reaction times cleared six nights without a scratch, so I retuned enemy health and spawn curves until **the same bot started losing ships by night five**.',
         ],
       },
       {
         code: '04 · OUTCOME',
         body: [
-          'Live on GitHub Pages on desktop and phone, with touch controls. **14 tests** run on every push before GitHub Actions builds and deploys. The whole game, sound included, is **one file with no asset downloads**.',
+          'Live on GitHub Pages with mouse, keyboard and touch controls, and it also builds as a Mac app. **42 tests and 4 automated playthroughs** cover the rules, the sound and the real game. The first night **held 60 fps** in Chrome on an M2 Mac.',
         ],
       },
     ],

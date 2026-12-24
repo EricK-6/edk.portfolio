@@ -107,7 +107,7 @@ const PROJECT_ALIASES: Record<string, string[]> = {
   fivean: ['fivean', 'sign language', 'hand sign', 'hand signs'],
   bllame: ['bllame', 'blame', 'code history', 'git history'],
   'vibe-and-stack': ['v and s', 'vibe', 'vibe and stack', 'vibestack', 'tech stack playground'],
-  saltlight: ['saltlight', 'salt light', 'lighthouse', 'lighthouse game', '3d game'],
+  saltlight: ['saltlight', 'salt light', 'lighthouse', 'lighthouse game', '3d game', 'unity game'],
   'keb-web-design': ['keb web', 'keb website', 'keb web design', 'club website'],
   'smart-energy-monitor': ['energy monitor', 'smart energy', 'power meter', 'energy meter'],
   'flappy-universe': ['flappy', 'flappy bird', 'flappy universe'],
@@ -160,7 +160,7 @@ const SKILLS = (() => {
 // what people type for a skill, to the key the page uses
 const SKILL_SYNONYMS: Record<string, string> = {
   reactjs: 'react', postgresql: 'postgres', psql: 'postgres', expressjs: 'express', node: 'nodejs',
-  js: 'javascript', ts: 'typescript', 'c++': 'c/c++', cpp: 'c/c++', c: 'c/c++',
+  csharp: 'c#', unity3d: 'unity', js: 'javascript', ts: 'typescript', 'c++': 'c/c++', cpp: 'c/c++', c: 'c/c++',
   html: 'html/css', css: 'html/css', tailwind: 'tailwindcss', sklearn: 'scikitlearn',
   threejs: 'threejs', spring: 'springboot', restapi: 'restapis', restful: 'restapis',
   amazonwebservices: 'aws', githubaction: 'githubactions',
@@ -483,7 +483,8 @@ function skill(name: string): Reply {
   const group = SKILL_GROUPS.find((g) => g.items.some((s) => SKILL_KEY(s) === SKILL_KEY(name)))
   const used = PROJECTS.filter((x) => usesSkill(x, name)).sort(byRecent)
   const said = new RegExp(`(^|[^a-z0-9])${name.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')}([^a-z0-9]|$)`, 'i')
-  const atWork = EXPERIENCE.filter((j) => j.bullets.some((b) => said.test(strip(b))))
+  // Unity Catalog is a Databricks product, not the Unity engine
+  const atWork = EXPERIENCE.filter((j) => j.bullets.some((b) => said.test(strip(b).replace('Unity Catalog', ''))))
   const blocks: Block[] = [
     p(group ? `Yes, ${name} is in his ${group.label} skills.` : `Yes, he has used ${name} in his projects.`),
   ]
