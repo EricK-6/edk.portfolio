@@ -216,7 +216,7 @@ export const PROJECTS: Project[] = [
       'Built a serverless fraud pipeline with **AWS (S3, Lambda, Textract, Bedrock, DynamoDB)**, using Claude Opus 4.8 on Bedrock **to extract and flag anomalies from bank statements** with cited transaction evidence.',
       'Led a team of three new collaborators, **proposing the solution to BNZ** from prior experience with serverless AWS pipelines and coordinating development through **Agile practices**, placing **top 8 among 20+ teams**.',
     ],
-    tech: ['Lambda', 'Textract', 'Bedrock', 'Claude Opus 4.8', 'DynamoDB', 'S3', 'Amazon SNS', 'AWS SAM', 'React'],
+    tech: ['Lambda', 'Textract', 'Bedrock', 'Claude Opus 4.8', 'DynamoDB', 'S3', 'React'],
     image: './spottern.webp', // also the video's poster
     video: './spottern.mp4',
     // 2940x1436. A dashboard is the one thing you cannot crop — a slice off
@@ -472,7 +472,7 @@ export const PROJECTS: Project[] = [
       'Combined **RAG over ChromaDB** with exact git search and a 4,600 link commit to PR to issue graph, lifting a 12 question benchmark from **5 to 12 correct** and citing the right source on **7 of 8 held out questions**.',
       'Served the agent as an **MCP server** for Claude Code and Cursor, kept its index fresh with **n8n workflows**, and built a **FastAPI** chat UI that streams each step onto a live evidence timeline.',
     ],
-    tech: ['LangGraph', 'LangChain', 'Ollama', 'MCP', 'n8n', 'ChromaDB', 'FastAPI', 'Python', 'SQLite'],
+    tech: ['LangGraph', 'LangChain', 'Ollama', 'Python', 'MCP', 'n8n', 'ChromaDB', 'FastAPI'],
     image: './bllame.webp', // also the video's poster: the finished, cited answer
     video: './bllame.mp4', // a real run in Terminal, asking when the site moved to TypeScript
     focus: 'left center', // the narrow frame crops the sides; terminal lines start on the left

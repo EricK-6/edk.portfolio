@@ -33,7 +33,7 @@ export function useTechFilter() {
 // A skill the CV names as one word where the cards name the parts. AWS is
 // every service a card lists; C/C++ is the C on the embedded cards.
 const ALIASES: Record<string, string[]> = {
-  AWS: ['Lambda', 'DynamoDB', 'S3', 'Bedrock', 'Kinesis', 'Textract', 'Comprehend', 'AWS SAM', 'AWS Amplify', 'Amazon SNS'],
+  AWS: ['Lambda', 'DynamoDB', 'S3', 'Bedrock', 'Kinesis', 'Textract', 'Comprehend', 'AWS SAM', 'AWS Amplify'],
   'C/C++': ['C', 'Embedded C'],
 }
 
