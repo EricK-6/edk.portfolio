@@ -96,8 +96,8 @@ export type Shelf = 'awarded' | 'self' | 'uni'
 
 // What kind of work a project is. On the degree shelf it is the column a card
 // sits in (software, firmware, hardware); on the self-initiated shelf it is
-// the label over the card, and ml and ai share one (see KINDS in Projects).
-export type Discipline = 'software' | 'firmware' | 'hardware' | 'backend' | 'fullstack' | 'frontend' | 'ml' | 'ai'
+// the label over the card (see KINDS in Projects).
+export type Discipline = 'software' | 'firmware' | 'hardware' | 'backend' | 'fullstack' | 'frontend' | 'ml' | 'ai' | 'game'
 
 export interface Project {
   title: string
@@ -583,7 +583,7 @@ export const PROJECTS: Project[] = [
     slug: 'saltlight',
     floors: [4],
     shelf: 'self',
-    discipline: 'software',
+    discipline: 'game',
     blurb: '3D lighthouse storm game · Unity 6 and C# · custom HLSL shaders · synthesised audio',
     icon: 'flame',
     tag: 'Unity · Personal Project',
@@ -596,11 +596,12 @@ export const PROJECTS: Project[] = [
       'Generated **every model and sound in code**: the soundtrack and effects are synthesised by **Burst compiled jobs**, and the whole game reaches the browser as a **14 MB download**.',
       'Kept the rules in an **engine free C# assembly**, with **42 tests** over the rules and sound and **4 automated playthroughs** of the real game, and built **web and Mac versions from one project**.',
     ],
-    tech: ['C#', 'Unity', 'URP', 'HLSL', 'Burst', 'UI Toolkit', 'WebGL', 'GitHub Actions'],
+    tech: ['C#', 'Unity', 'URP', 'HLSL', 'Burst', 'UI Toolkit', 'WebGL'],
     image: './saltlight.webp', // the title screen with its text hidden: the lighthouse alone
     video: './saltlight.mp4', // night four, then the boss on night five
-    // the tower stands right of centre, so a narrow crop keeps it whole
-    focus: '70% center',
+    // the tower stands right of centre in the still and left of it in the clip:
+    // this crop keeps it whole in both, and what the beam is hitting in frame
+    focus: '30% center',
     links: [
       { label: 'Live demo', href: 'https://erick-6.github.io/saltlight/' },
       { label: 'Git repo', href: 'https://github.com/EricK-6/saltlight' },
@@ -1036,7 +1037,7 @@ export const SKILL_GROUPS = [
     // The SWE CV's own first row, plus VHDL — that one is a language on the
     // EEE CV and has nowhere else to sit here. React lives under Frameworks
     // & Tools instead, which is where the SWE CV files it.
-    items: ['Python', 'C/C++', 'Java', 'JavaScript', 'TypeScript', 'Bash', 'HTML/CSS', 'SQL', 'R', 'VHDL', 'MIPS Assembly', 'MATLAB'],
+    items: ['Python', 'C/C++', 'C#', 'Java', 'JavaScript', 'TypeScript', 'Bash', 'HTML/CSS', 'SQL', 'R', 'VHDL', 'MIPS Assembly', 'MATLAB'],
   },
   {
     id: 'cloud-devops',
@@ -1050,7 +1051,7 @@ export const SKILL_GROUPS = [
   {
     id: 'frameworks-tools',
     label: 'Frameworks & Tools',
-    items: ['React', 'Three.js', 'Tailwind CSS', 'Node.js', 'Express', 'FastAPI', 'Postgres', 'JUnit', 'REST APIs', 'Spring Boot', 'PySpark', 'Git', 'Android Studio', 'Figma', 'Embedded Linux', 'ROS'],
+    items: ['React', 'Three.js', 'Tailwind CSS', 'Node.js', 'Express', 'FastAPI', 'Postgres', 'JUnit', 'REST APIs', 'Spring Boot', 'PySpark', 'Git', 'Unity', 'Android Studio', 'Figma', 'Embedded Linux', 'ROS'],
   },
   {
     id: 'hardware-eda',

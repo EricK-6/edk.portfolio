@@ -51,12 +51,12 @@ const DISCIPLINES = [
 
 // The same idea for the self-initiated shelf: what kind of system each one is.
 // These do not fall into columns the way the degree does, so each project
-// names its kind in the line over its title. The two learning projects read
-// as one kind, so they share a name.
+// names its kind in the line over its title.
 const KINDS: Record<string, string> = {
   fullstack: 'Full-stack',
-  ml: 'AI & ML',
-  ai: 'AI & ML',
+  ml: 'Machine learning',
+  ai: 'Agentic AI',
+  game: 'Game dev',
   frontend: 'Frontend',
   backend: 'Backend',
 }
@@ -73,7 +73,7 @@ const selfRank = (p: Project) => {
 // The degree shelf, drawn smaller than the rest on purpose: the size a
 // project is drawn at says how much weight it carries, so the awards get a
 // full row each, the work nobody set gets a card, and coursework gets a
-// compact row. These six were the same cards as the self-initiated six, and
+// compact row. These were once the same cards as the self-initiated shelf, and
 // once past the chapter heading the two read as one shelf.
 //
 // One run of rows a discipline, under a small label, so the degree's range
@@ -394,7 +394,7 @@ const SHELVED = {
 
 // The self-initiated shelf, two to a row. On a laptop the pair is uneven, one
 // card three fifths of the row and one two fifths, and the wide side swaps
-// every row: six equal cards read as a grid of boxes, this reads as a spread.
+// every row: equal cards read as a grid of boxes, this reads as a spread.
 // The pictures in a row stay one height, so the titles beside them line up:
 // 16:9 at three fifths is as tall as 32:27 at two fifths. Under lg the two
 // are equal again, and on a phone it is one column.
@@ -798,7 +798,7 @@ function DetailsButton({ slug, open, onClick, className = '' }: { slug: string; 
   )
 }
 
-// One of the self-initiated six. No card round it: the picture and the words
+// One self-initiated project. No card round it: the picture and the words
 // sit on the paper, two to a row (one wide, one narrow; see SelfRows), so the
 // clips are big enough to read and the shelf stops looking like a grid of
 // boxes. What the work is and what it achieved are on the face; a press on it
@@ -851,7 +851,7 @@ function ProjectCard({ project, shape, logOpen, setLogOpen }: { project: Project
             </div>
           )}
 
-          {/* Not on a phone, where six cards of tags made the shelf a
+          {/* Not on a phone, where every card's tags made the shelf a
               screen longer; the details still list the whole stack. */}
           {all.length > 0 && (
             <div className="mt-4 hidden flex-wrap gap-1.5 sm:flex">
