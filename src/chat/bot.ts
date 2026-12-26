@@ -118,7 +118,7 @@ const PROJECT_ALIASES: Record<string, string[]> = {
 }
 
 const JOB_ALIASES: Record<string, string[]> = {
-  mercury: ['mercury', 'mercury nz', 'data platform'],
+  mercury: ['mercury', 'mercury nz', 'data platform', 'data engineer'],
   cares: ['cares', 'cares lab', 'research trainee', 'robot soccer', 'turtlebot', 'research'],
   cilab: ['cilab', 'ci lab', 'creative imaginary', 'instructor', 'teaching', 'taught', 'teach'],
   twelve: ['twelve', 'twelve restaurant', 'restaurant', 'front of house', 'hospitality', 'waiter'],

@@ -90,7 +90,7 @@ export default function About() {
             teams for national competitions.
           </p>
           <p>
-            I&apos;m currently a <Bold>Data Platform Intern</Bold> at <Bold>Mercury NZ</Bold>, working
+            I&apos;m currently a <Bold>Data Engineer Intern</Bold> at <Bold>Mercury NZ</Bold>, working
             with <Bold>Databricks on AWS</Bold>. Outside of work, I drum with friends and train at the
             gym. Oh, and I love my vertical mouse.
           </p>

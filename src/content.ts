@@ -883,7 +883,7 @@ export const EXPERIENCE: {
   {
     id: 'mercury',
     floor: 5,
-    role: 'Data Platform Intern',
+    role: 'Data Engineer Intern',
     org: 'Mercury NZ',
     detail: 'Digital Services Department',
     period: 'Nov 2026 - Present',
@@ -1007,7 +1007,7 @@ export const STACK: Floor[] = [
     id: 'cloud',
     name: 'Cloud',
     title: 'Serverless, and defined as code.',
-    body: 'A fraud pipeline where Bedrock reads bank statements and cites its evidence, a live sentiment stream on Kinesis, and a data platform internship on Databricks.',
+    body: 'A fraud pipeline where Bedrock reads bank statements and cites its evidence, a live sentiment stream on Kinesis, and a data engineering internship on Databricks.',
     tools: ['AWS', 'Terraform', 'Databricks', 'Docker'],
     lead: 'spottern',
   },
@@ -1303,6 +1303,6 @@ export const HIGHLIGHTS = [
   '3rd place · ECSE Design Competition',
   `${CERTS.length} devops certifications · AWS and IaC`,
   `${PROJECTS.length} projects across AI, Robotics & Cloud`,
-  'Data Platform Intern @ Mercury NZ',
+  'Data Engineer Intern @ Mercury NZ',
   'Research Trainee @ UoA CARES',
 ]
