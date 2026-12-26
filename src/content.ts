@@ -162,7 +162,7 @@ export const PROJECTS: Project[] = [
       'Contributed to an AI powered interviewer robot, using **dual ATmega328P Nano** microcontrollers **to drive face tracking, arm movement, and real time voice interaction.**',
       "**Prototyped and refined the robot's enclosure**, using iterative 3D printing and multiple design revisions, to deliver a compact, durable, and functional physical build.",
     ],
-    tech: ['Embedded C', 'ATmega328P Nano', 'Servos', 'AI Camera', 'AutoCAD'],
+    tech: ['AutoCAD', 'Embedded C', 'ATmega328P Nano', 'Servos', 'HuskyLens'],
     image: './winnie.webp',
     video: './winnie.mp4',
     shelf: 'awarded',
@@ -180,7 +180,7 @@ export const PROJECTS: Project[] = [
       {
         code: '02 · BUILD',
         body: [
-          'Dual ATmega328P Nanos share the workload across servos for head and arm motion, an AI camera for face tracking, and audio peripherals for voice dialogue, all running simultaneously on hardware with **no operating system underneath**.',
+          'Dual ATmega328P Nanos share the workload across servos for head and arm motion, a HuskyLens AI camera for face tracking, and audio peripherals for voice dialogue, all running simultaneously on hardware with **no operating system underneath**.',
           'The enclosure was 3D modelled and printed across **multiple design revisions**, packing every board, servo, and speaker into a compact, durable, desk-friendly form factor.',
         ],
       },
@@ -213,10 +213,10 @@ export const PROJECTS: Project[] = [
       'Bank of New Zealand (BNZ)',
     ],
     highlights: [
-      'Built a serverless fraud pipeline with **AWS (S3, Lambda, Textract, Bedrock, DynamoDB)**, using Claude Opus 4.8 on Bedrock **to extract and flag anomalies from bank statements** with cited transaction evidence.',
+      'Built a serverless fraud pipeline with **AWS (Bedrock, Lambda, Textract, DynamoDB, S3)**, using Claude Opus 4.8 on Bedrock **to extract and flag anomalies from bank statements** with cited transaction evidence.',
       'Led a team of three new collaborators, **proposing the solution to BNZ** from prior experience with serverless AWS pipelines and coordinating development through **Agile practices**, placing **top 8 among 20+ teams**.',
     ],
-    tech: ['Lambda', 'Textract', 'Bedrock', 'Claude Opus 4.8', 'DynamoDB', 'S3', 'React'],
+    tech: ['Bedrock', 'Lambda', 'Textract', 'DynamoDB', 'S3', 'Claude Opus 4.8', 'React'],
     image: './spottern.webp', // also the video's poster
     video: './spottern.mp4',
     // 2940x1436. A dashboard is the one thing you cannot crop — a slice off
@@ -347,7 +347,7 @@ export const PROJECTS: Project[] = [
       'Replaced full table scans with a **bounded DynamoDB GSI query** to keep read latency low, and batched **Comprehend calls per Lambda invocation** to cut API overhead.',
       'Built a live React dashboard on AWS Amplify with a client-side simulation fallback and **GitHub Actions CI (21 frontend, 8 backend tests)**, applying **AWS certification fundamentals** hands-on.',
     ],
-    tech: ['Kinesis', 'Lambda', 'Comprehend', 'DynamoDB', 'AWS SAM', 'GitHub Actions', 'React', 'AWS Amplify'],
+    tech: ['Kinesis', 'Lambda', 'Comprehend', 'DynamoDB', 'AWS SAM', 'AWS Amplify', 'GitHub Actions', 'React'],
     image: './pulse.webp',
     video: './pulse.mp4',
     links: [
@@ -468,11 +468,11 @@ export const PROJECTS: Project[] = [
     role: 'Code History AI Agent',
     outcome: 'Benchmark lifted from 5 to 12 of 12 correct',
     highlights: [
-      'Built a local **AI agent with LangGraph, LangChain and Ollama** that explains why code changed, tracing it through **git history, pull requests and issues** and citing every claim to its source.',
+      'Built a local **AI agent with LangChain, LangGraph and Ollama** that explains why code changed, tracing it through **git history, pull requests and issues** and citing every claim to its source.',
       'Combined **RAG over ChromaDB** with exact git search and a 4,600 link commit to PR to issue graph, lifting a 12 question benchmark from **5 to 12 correct** and citing the right source on **7 of 8 held out questions**.',
       'Served the agent as an **MCP server** for Claude Code and Cursor, kept its index fresh with **n8n workflows**, and built a **FastAPI** chat UI that streams each step onto a live evidence timeline.',
     ],
-    tech: ['LangGraph', 'LangChain', 'Ollama', 'Python', 'MCP', 'n8n', 'ChromaDB', 'FastAPI'],
+    tech: ['LangChain', 'LangGraph', 'Ollama', 'ChromaDB', 'MCP', 'n8n', 'FastAPI'],
     image: './bllame.webp', // also the video's poster: the finished, cited answer
     video: './bllame.mp4', // a real run in Terminal, asking when the site moved to TypeScript
     focus: 'left center', // the narrow frame crops the sides; terminal lines start on the left
