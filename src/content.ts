@@ -788,7 +788,7 @@ export const PROJECTS: Project[] = [
       'Built the **DetailsActivity screen** with **Firebase Firestore** data binding and an image slider, displaying recipe steps, ingredients, and nutrition metrics for each food item.',
       'Implemented meal plan persistence through **SharedPreferences** backed food ID storage grouped by meal type, ensuring items added from the details screen appear under the correct meal plan header.',
     ],
-    tech: ['Java', 'Android Studio', 'XML', 'Figma', 'Firebase Firestore'],
+    tech: ['Java', 'Android', 'XML', 'Figma', 'Firebase Firestore'],
     image: './MealHub.webp',
     // Coursework repo, private university org: see Smart Energy Monitor.
     links: [],
@@ -1051,7 +1051,7 @@ export const SKILL_GROUPS = [
   {
     id: 'frameworks-tools',
     label: 'Frameworks & Tools',
-    items: ['React', 'Next.js', 'Three.js', 'Tailwind CSS', 'Node.js', 'Express', 'FastAPI', 'Postgres', 'JUnit', 'REST APIs', 'Spring Boot', 'Git', 'Unity', 'Android Studio', 'Figma', 'Embedded Linux', 'ROS'],
+    items: ['React', 'Next.js', 'Three.js', 'Tailwind CSS', 'Node.js', 'Express', 'FastAPI', 'Postgres', 'JUnit', 'REST APIs', 'Spring Boot', 'Git', 'Unity', 'Android', 'Figma', 'Embedded Linux', 'ROS'],
   },
   {
     id: 'hardware-eda',
