@@ -39,7 +39,7 @@ export default function Skills() {
       subtitle="Pick one to see the projects it was used in."
       wide
     >
-      {/* Two across, not three. The groups hold 13, 12, 17, 8 and 10 items:
+      {/* Two across, not three. The groups hold 13, 12, 17, 8 and 11 items:
           close enough in length to sit level two to a row, where a
           three-column split left one tall column towering over two short
           ones. An odd group out at the end keeps the same width as the rest and

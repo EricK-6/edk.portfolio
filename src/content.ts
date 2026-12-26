@@ -1051,7 +1051,7 @@ export const SKILL_GROUPS = [
   {
     id: 'frameworks-tools',
     label: 'Frameworks & Tools',
-    items: ['React', 'Three.js', 'Tailwind CSS', 'Node.js', 'Express', 'FastAPI', 'Postgres', 'JUnit', 'REST APIs', 'Spring Boot', 'PySpark', 'Git', 'Unity', 'Android Studio', 'Figma', 'Embedded Linux', 'ROS'],
+    items: ['React', 'Next.js', 'Three.js', 'Tailwind CSS', 'Node.js', 'Express', 'FastAPI', 'Postgres', 'JUnit', 'REST APIs', 'Spring Boot', 'Git', 'Unity', 'Android Studio', 'Figma', 'Embedded Linux', 'ROS'],
   },
   {
     id: 'hardware-eda',
@@ -1062,7 +1062,7 @@ export const SKILL_GROUPS = [
     id: 'ai-ml',
     label: 'AI & ML',
     // The SWE CV's own AI & ML row, as it is written there.
-    items: ['PyTorch', 'scikit-learn', 'OpenCV', 'MediaPipe', 'LangGraph', 'LangChain', 'Ollama', 'RAG', 'ChromaDB', 'MCP'],
+    items: ['PySpark', 'PyTorch', 'scikit-learn', 'OpenCV', 'MediaPipe', 'LangGraph', 'LangChain', 'Ollama', 'RAG', 'ChromaDB', 'MCP'],
   },
 ]
 
