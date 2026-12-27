@@ -108,6 +108,7 @@ const PROJECT_ALIASES: Record<string, string[]> = {
   bllame: ['bllame', 'blame', 'code history', 'git history'],
   'vibe-and-stack': ['v and s', 'vibe', 'vibe and stack', 'vibestack', 'tech stack playground'],
   saltlight: ['saltlight', 'salt light', 'lighthouse', 'lighthouse game', '3d game', 'unity game'],
+  'personal-portfolio': ['portfolio site', 'portfolio website'],
   'keb-web-design': ['keb web', 'keb website', 'keb web design', 'club website'],
   'smart-energy-monitor': ['energy monitor', 'smart energy', 'power meter', 'energy meter'],
   'flappy-universe': ['flappy', 'flappy bird', 'flappy universe'],
@@ -544,6 +545,8 @@ function logPart(q: string): LogPart {
 }
 
 function buildLog(x: Project, q: string): Reply {
+  // this site has no log on its card, but the chat can say how it was made
+  if (x.slug === 'personal-portfolio') return site()
   const log = x.log ?? []
   if (!log.length) {
     return {

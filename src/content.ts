@@ -642,6 +642,25 @@ export const PROJECTS: Project[] = [
       },
     ],
   },
+  // the card is only the way in: the site around it is the write-up, so it
+  // carries no highlights and no build log
+  {
+    title: 'Personal Portfolio',
+    slug: 'personal-portfolio',
+    floors: [4],
+    shelf: 'self',
+    discipline: 'frontend',
+    blurb: 'the site you are on · TypeScript and React · a Three.js ride from silicon to cloud',
+    icon: 'globe',
+    tag: 'TypeScript · Personal Project',
+    year: '2026',
+    period: 'Apr 2026',
+    role: 'Interactive 3D Website',
+    outcome: '100 on every desktop Lighthouse score, 3D ride included', // erickk.cloud, 28 Dec 2026
+    tech: ['TypeScript', 'React', 'Three.js', 'Transformers.js', 'Tailwind CSS'],
+    image: './portfoliosite.webp', // the top of the home page
+    links: [{ label: 'Git repo', href: PROFILE.repo }],
+  },
   {
     title: 'KEB Web Design',
     slug: 'keb-web-design',

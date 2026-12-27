@@ -204,7 +204,7 @@ const COMMANDS: Command[] = [
       const project = findProject(key) ?? (node?.type === 'dir' ? findProject(node.anchor) : null)
       if (project) {
         const what2 = project.log ? 'log' : 'details'
-        out.push(L(dim('→ '), project.title, dim(project.log ? ': opening its build log' : ': opening its details')))
+        out.push(L(dim('→ '), project.title, dim(project.log ? ': opening its build log' : project.highlights ? ': opening its details' : ': showing its card')))
         ctx.goTo(project.slug)
         ctx.later(() => ctx.openProject(project.slug, what2), 500)
         // the log opens on the page now, under the drawer on a phone

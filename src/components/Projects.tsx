@@ -62,9 +62,9 @@ const KINDS: Record<string, string> = {
 }
 
 // The self-initiated shelf in reading order, two to a row: PULSE and Fivean,
-// bLLaMe and KEB, V&S and SLOTLY. A project not listed here still shows,
-// after these, newest first.
-const SELF_ORDER = ['sentiment-pulse', 'fivean', 'bllame', 'keb-web-design', 'vibe-and-stack', 'slotly']
+// bLLaMe and KEB, V&S and SLOTLY, this site and Saltlight. A project not
+// listed here still shows, after these, newest first.
+const SELF_ORDER = ['sentiment-pulse', 'fivean', 'bllame', 'keb-web-design', 'vibe-and-stack', 'slotly', 'personal-portfolio', 'saltlight']
 const selfRank = (p: Project) => {
   const i = SELF_ORDER.indexOf(p.slug)
   return i === -1 ? SELF_ORDER.length : i
@@ -513,50 +513,6 @@ export default function Projects() {
           )}
         </div>
       </div>
-
-      {/* A postscript, centred, the way a letter ends: the one line about this
-          site, where the work ends. It used to sit in the footer where nobody
-          reads. */}
-      <p className="mt-12 text-center text-xs text-grey-500">
-        P.S. This site is built with{' '}
-        <a
-          href="https://www.typescriptlang.org/"
-          target="_blank"
-          rel="noreferrer"
-          className="underline decoration-grey-300 underline-offset-2 transition-colors hover:text-grey-700"
-        >
-          TypeScript
-        </a>
-        ,{' '}
-        <a
-          href="https://tailwindcss.com/"
-          target="_blank"
-          rel="noreferrer"
-          className="underline decoration-grey-300 underline-offset-2 transition-colors hover:text-grey-700"
-        >
-          Tailwind CSS
-        </a>
-        ,{' '}
-        <a
-          href="https://threejs.org/"
-          target="_blank"
-          rel="noreferrer"
-          className="underline decoration-grey-300 underline-offset-2 transition-colors hover:text-grey-700"
-        >
-          Three.js
-        </a>{' '}
-        and{' '}
-        {/* the chat's in-browser model; the four Ts are a happy accident */}
-        <a
-          href="https://huggingface.co/docs/transformers.js"
-          target="_blank"
-          rel="noreferrer"
-          className="underline decoration-grey-300 underline-offset-2 transition-colors hover:text-grey-700"
-        >
-          Transformers.js
-        </a>
-        .
-      </p>
     </Section>
   )
 }
@@ -816,8 +772,9 @@ function ProjectCard({ project, shape, logOpen, setLogOpen }: { project: Project
   const dimmed = useDimmed(project)
   const filter = useTechFilter()
   const all = tech ?? []
-  // four tags on the face; the details carry the lot
-  const shown = frontTech(all, filter?.techs)
+  // four tags on the face; the details carry the lot, so a card without
+  // details shows them all
+  const shown = has ? frontTech(all, filter?.techs) : all
   const kind = discipline ? KINDS[discipline] : undefined
   const caption = [kind, shelfTag(tag), dateOf(project)].filter(Boolean).join(' · ')
 
