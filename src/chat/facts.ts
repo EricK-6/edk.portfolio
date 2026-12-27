@@ -43,6 +43,7 @@ export function factSheet(): string {
     const meta = [x.period ?? x.year, x.tag, x.role, x.ongoing ? 'ongoing' : undefined].filter(Boolean).join(', ')
     line(`## ${x.title} (${meta})`)
     line(clean(x.blurb))
+    if (x.outcome) line(`Result: ${clean(x.outcome)}.`)
     if (x.awardedBy?.length) line(`Awarded by: ${join(x.awardedBy, ', ')}.`)
     if (x.highlights?.length) line(join(x.highlights, ' '))
     if (x.tech?.length) line(`Tech: ${join(x.tech, ', ')}.`)
