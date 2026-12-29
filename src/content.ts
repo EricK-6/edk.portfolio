@@ -142,9 +142,9 @@ export interface Project {
 }
 
 // Awards first: the two placements are the feature rows, the rest the grid.
-// `**bold**` in a highlight is the same emphasis About uses, mirroring what
-// the CV bolds, run for run. A project the CV leaves out follows the same
-// pattern: the stack and the outcome.
+// Every highlight reads "did X, using Y, to achieve Z", with a number wherever
+// one can be backed up. `**bold**` is the same emphasis About uses, on the
+// stack and the numbers.
 export const PROJECTS: Project[] = [
   {
     title: 'Winnie the Bot',
@@ -159,8 +159,8 @@ export const PROJECTS: Project[] = [
     awardedBy: ['Department of Electrical, Computer and Software Engineering (UoA)'],
     role: 'Interactive Companion Robot',
     highlights: [
-      'Contributed to an AI powered interviewer robot, using **dual ATmega328P Nano** microcontrollers **to drive face tracking, arm movement, and real time voice interaction.**',
-      "**Prototyped and refined the robot's enclosure**, using iterative 3D printing and multiple design revisions, to deliver a compact, durable, and functional physical build.",
+      'Built an AI interviewer robot in a **team of six**, using **two ATmega328P Nanos** for face tracking, arm movement and voice, to recognise faces with **95% accuracy** and take **3rd place**.',
+      '**Designed and 3D printed its enclosure**, using **AutoCAD** and vernier caliper measurements of every part, to fit both boards, the servos and the speaker into one compact, durable body.',
     ],
     tech: ['AutoCAD', 'Embedded C', 'ATmega328P Nano', 'Servos', 'HuskyLens'],
     image: './winnie.webp',
@@ -169,7 +169,7 @@ export const PROJECTS: Project[] = [
     rank: '3rd',
     links: [],
     documents: [{ label: 'Exhibition poster', images: ['./winniefront.jpeg', './winnieback.jpeg'] }],
-    // deeper case study shown in the build-log modal
+    // the deeper case study its Build log button opens in place
     log: [
       {
         code: '01 · BRIEF',
@@ -213,8 +213,8 @@ export const PROJECTS: Project[] = [
       'Bank of New Zealand (BNZ)',
     ],
     highlights: [
-      'Built a serverless fraud pipeline with **AWS (Bedrock, Lambda, Textract, DynamoDB, S3)**, using Claude Opus 4.8 on Bedrock **to extract and flag anomalies from bank statements** with cited transaction evidence.',
-      'Led a team of three new collaborators, **proposing the solution to BNZ** from prior experience with serverless AWS pipelines and coordinating development through **Agile practices**, placing **top 8 among 20+ teams**.',
+      'Built a serverless fraud pipeline of **5 Lambdas**, using **Textract, DynamoDB, S3 and Claude Opus 4.8 on Bedrock**, to check a whole bank statement in **one model call** and explain every flag in plain language.',
+      'Led a **team of three** who had never worked together, using **Agile practices** and one to one talks to split the work by strengths, to pitch the product to BNZ and place **top 8 of 20+ teams**.',
     ],
     tech: ['Bedrock', 'Lambda', 'Textract', 'DynamoDB', 'S3', 'Claude Opus 4.8', 'React'],
     image: './spottern.webp', // also the video's poster
@@ -253,7 +253,7 @@ export const PROJECTS: Project[] = [
           { node: 'SNS · SES', does: 'alerts BNZ fraud-ops and the customer' },
         ],
         body: [
-          '**The whole statement goes to the model at once**, because duplicates and out-of-pattern spending only show up in context. A forced tool call with a JSON schema holds the answer to a contract: a category, a flag, a 0 to 1 score and a plain-language reason for every transaction, clamped on merge so **a bad verdict can never corrupt a stored record**.',
+          '**The whole statement goes to the model at once**, because duplicates and out-of-pattern spending only show up in context. A forced tool call with a JSON schema holds the answer to a contract: a category, a flag and a 0 to 1 score for every transaction, plus a plain-language reason for each one it flags, clamped on merge so **a bad verdict can never corrupt a stored record**.',
         ],
       },
       {
@@ -284,9 +284,9 @@ export const PROJECTS: Project[] = [
     role: 'Lab Equipment Booking System',
     outcome: '0 failures in 20 concurrent booking runs',
     highlights: [
-      'Built a lab equipment booking REST API with **Express.js and PostgreSQL**, using an exclusion constraint (btree_gist, tstzrange) to make double booking impossible at the database level.',
-      'Wrote **24 integration tests** against a real Postgres, using a 20 request concurrency test to expose a deadlock and row level locking to fix it, cutting failures from 5 in 10 runs to 0 in 20.',
-      'Defined the API\'s **AWS infrastructure (VPC, RDS, EC2) in Terraform**, applying my Terraform Associate certification, and packaged it as a **non root Docker** image with GitHub Actions CI.',
+      'Built a lab equipment booking API in **Express.js and PostgreSQL**, using an exclusion constraint (btree_gist, tstzrange), to make double booking impossible: of **20 simultaneous requests, exactly 1 wins**.',
+      'Wrote **24 integration tests** against a real Postgres, using a 20 request race that exposed a deadlock and **row level locking** that fixed it, to cut failed runs from **5 in 10 to 0 in 20**.',
+      'Packaged the API and defined its **AWS infrastructure (VPC, RDS, EC2)**, using a **non root Docker image, Terraform and GitHub Actions**, to test, smoke test and validate all of it in **3 CI jobs** on every push.',
     ],
     tech: ['SQL', 'Postgres', 'Express', 'Docker', 'Terraform', 'REST APIs', 'GitHub Actions'],
     image: './slotly.webp',
@@ -341,11 +341,11 @@ export const PROJECTS: Project[] = [
     year: '2026',
     period: 'Jun 2026',
     role: 'Real-time Sentiment Dashboard',
-    outcome: 'Streaming pipeline with 29 tests in CI',
+    outcome: 'Streaming pipeline with 44 tests in CI',
     highlights: [
-      'Built a serverless **streaming sentiment pipeline** on **AWS (Kinesis, Lambda, Comprehend, DynamoDB)** using SAM, with idempotent writes, partial batch retries and a DLQ to prevent data loss.',
-      'Replaced full table scans with a **bounded DynamoDB GSI query** to keep read latency low, and batched **Comprehend calls per Lambda invocation** to cut API overhead.',
-      'Built a live React dashboard on AWS Amplify with a client-side simulation fallback and **GitHub Actions CI (21 frontend, 8 backend tests)**, applying **AWS certification fundamentals** hands-on.',
+      'Built a serverless streaming pipeline, using **AWS Kinesis, Lambda, Comprehend and DynamoDB** with idempotent writes, to score reviews live without counting a retry twice, and log any failure to a dead letter queue after **2 retries**.',
+      'Rewrote its reads and API calls, using a **bounded DynamoDB index query** and **batches of 10**, to cap each dashboard poll at **100 records** and turn **10 Comprehend calls into 1**.',
+      'Built its live dashboard, using **React on AWS Amplify** with a built-in simulation, to keep the demo up while the backend is off, with **44 tests (36 frontend, 8 backend)** in GitHub Actions.',
     ],
     tech: ['Kinesis', 'Lambda', 'Comprehend', 'DynamoDB', 'AWS SAM', 'AWS Amplify', 'GitHub Actions', 'React'],
     image: './pulse.webp',
@@ -379,13 +379,13 @@ export const PROJECTS: Project[] = [
         code: '03 · FAILURE MODES',
         body: [
           "Version one worked end to end and was **still wrong twice**. Kinesis delivers at least once, so a retry could write the same review twice, and every poll scanned the whole table. Using the producer's UUID as the key **made retries idempotent**, and a ByTimestamp index turned \"latest N\" into a bounded query.",
-          'Then the stream itself: one bad record used to fail its whole batch. Now **only the failed records are retried**, and whatever still fails after two retries lands in an **SQS dead letter queue** instead of disappearing.',
+          'Then the stream itself: one bad record used to send its whole batch back to the start. Now **a retry picks up at the record that failed**, and anything still failing after two retries is logged to an **SQS dead letter queue** instead of disappearing.',
         ],
       },
       {
         code: '04 · OUTCOME',
         body: [
-          'The Kinesis shard bills about $11 a month with no free tier, so the backend is **deployed on demand** and the hosted demo runs on a built-in simulation. **21 frontend and 8 backend tests** run on every push. At real volume I would shard the ByTimestamp index, which keeps every record in one partition.',
+          'The Kinesis shard bills about $11 a month with no free tier, so the backend is **deployed on demand** and the hosted demo runs on a built-in simulation. **36 frontend and 8 backend tests** run on every push. At real volume I would shard the ByTimestamp index, which keeps every record in one partition.',
         ],
       },
     ],
@@ -404,9 +404,9 @@ export const PROJECTS: Project[] = [
     role: 'Sign Language Communication Aid',
     outcome: '98.7% held out accuracy on ASL letters',
     highlights: [
-      'Built a browser based communication aid with **MediaPipe and PyTorch models exported to JavaScript**, turning ASL fingerspelling and air drawn sketches into captions and speech on device.',
-      'Trained an ASL alphabet network on **2,122 licensed webcam samples to 98.7% held out accuracy** and a sketch CNN on 312k drawings to 95.3%, checking each exported model against PyTorch.',
-      'Wrote an **in browser trainer (backprop with Adam)** so users can teach the app their own signs in seconds, and detected **NZSL vowels from two hand fingertip geometry** without a dataset.',
+      'Built a communication aid for people who cannot speak, using **MediaPipe\'s 21 hand points and PyTorch models exported to JavaScript**, to turn ASL fingerspelling and air drawn sketches into speech with **no frame leaving the device**.',
+      'Trained two **PyTorch** models, using **2,122 licensed webcam samples** of ASL letters and **312,000 sketches**, to reach **98.7% and 95.3% held out accuracy**, each matching its exported copy to within 0.0001.',
+      "Wrote an in browser trainer from scratch, using **backprop with Adam on about 65,000 parameters**, to learn a user's own signs in seconds, with the **5 NZSL vowels** read from fingertip geometry because no dataset exists.",
     ],
     tech: ['Python', 'PyTorch', 'MediaPipe', 'TensorFlow.js', 'JavaScript', 'OpenCV', 'GitHub Actions'],
     image: './fivean.webp', // also the video's poster
@@ -442,14 +442,14 @@ export const PROJECTS: Project[] = [
       {
         code: '03 · SETBACK',
         body: [
-          'The first ASL model trained well on two photo sets from Hugging Face. Before putting it on my portfolio I checked their licences, and **neither had one**, so I could not publish a model built on them. I **retrained from scratch** on ASLNow!, an MIT licensed set of 2,122 webcam letters. I added mirrored and 4:3 and 16:9 copies so it would work on any camera, and split validation by recording so near duplicate frames could not inflate the score.',
-          'Teach It Live began as a recurrent network in TensorFlow.js, which took too long to train in a browser tab. I replaced it with **a small network written by hand**, backprop and Adam included, and checked its gradients against numerical ones. It now trains in **under five seconds**.',
+          'The first ASL model trained well on two photo sets from Hugging Face. Before putting it on my portfolio I checked their licences, and **neither had one**, so I could not publish a model built on them. I **retrained from scratch** on ASLNow!, an MIT licensed set of 2,122 webcam letters. I added mirrored and 4:3 and 16:9 copies so it would work on any camera, and held out whole samples for validation, so no resized or mirrored copy of a training image could inflate the score.',
+          'Teach It Live began as a recurrent network in TensorFlow.js, which took too long to train in a browser tab. I replaced it with **a small network written by hand**, backprop and Adam included, and checked its gradients against numerical ones. It now trains in **about a second**.',
         ],
       },
       {
         code: '04 · OUTCOME',
         body: [
-          'Live on GitHub Pages, deployed by GitHub Actions on every push. There is **no server and no third party request**: the models, libraries and fonts ship with the page. A test suite checks each model in the browser against its PyTorch output, **to within 0.0001**.',
+          'Live on GitHub Pages, deployed by GitHub Actions on every push. There is **no server and no third party request**: the models, libraries and fonts ship with the page. Each exported model matches its PyTorch original **to within 0.0001**.',
         ],
       },
     ],
@@ -468,9 +468,9 @@ export const PROJECTS: Project[] = [
     role: 'Code History AI Agent',
     outcome: 'Benchmark lifted from 5 to 12 of 12 correct',
     highlights: [
-      'Built a local **AI agent with LangChain, LangGraph and Ollama** that explains why code changed, tracing it through **git history, pull requests and issues** and citing every claim to its source.',
-      'Combined **RAG over ChromaDB** with exact git search and a 4,600 link commit to PR to issue graph, lifting a 12 question benchmark from **5 to 12 correct** and citing the right source on **7 of 8 held out questions**.',
-      'Served the agent as an **MCP server** for Claude Code and Cursor, kept its index fresh with **n8n workflows**, and built a **FastAPI** chat UI that streams each step onto a live evidence timeline.',
+      'Built a local AI agent, using **LangChain, LangGraph and Ollama**, to trace why code changed through **3,400+ commits and 1,400+ PRs and issues** and cite its sources, on an **8 GB laptop at no API cost**.',
+      'Combined RAG over **ChromaDB** with exact git search, using a graph of **4,600 links** between commits, PRs and issues, to lift a 12 question benchmark from **5 to 12 correct** and cite the right source on **7 of 8 held out questions**.',
+      'Served the agent beyond the terminal, using an **MCP server with 4 tools**, a streaming **FastAPI** chat and **n8n** workflows, to answer inside Claude Code and Cursor from an index refreshed **every 15 minutes**.',
     ],
     tech: ['LangChain', 'LangGraph', 'Ollama', 'ChromaDB', 'MCP', 'n8n', 'FastAPI'],
     image: './bllame.webp', // also the video's poster: the finished, cited answer
@@ -484,7 +484,7 @@ export const PROJECTS: Project[] = [
         code: '01 · BRIEF',
         body: [
           'Code assistants explain what code does. **The harder question is why**: why an option was renamed, why a dependency disappeared. That answer is rarely in the code itself. It is spread across commit messages, pull request threads and issues.',
-          'bLLaMe, blame with an LLM inside, answers that question the way a developer would and **cites where each part of the answer came from**. It had to run on **my own 8 GB laptop, with no API key and no cost**. I tested it on pallets/click, a Python library with 3,439 commits, 740 pull requests and 724 issues.',
+          'bLLaMe, blame with an LLM inside, answers that question the way a developer would and **cites where each part of the answer came from**. It had to run on **my own 8 GB laptop, with no API key and no cost**. I tested it on pallets/click, a Python library, with 3,439 commits, 740 pull requests and 724 issues indexed.',
         ],
       },
       {
@@ -511,7 +511,7 @@ export const PROJECTS: Project[] = [
       {
         code: '04 · OUTCOME',
         body: [
-          'On 8 questions written before any tuning, it **found the right PR or issue for all 8 and cited it in 7**. It runs from a browser chat, the terminal, Claude Code over MCP, or an n8n webhook, and **26 unit tests** cover the citation and linking logic. A 4B model can still miss nuance in a long thread; a bigger one is a single setting away.',
+          'On 8 questions written before any tuning, it **found the right PR or issue for all 8 and cited it in 7**. It runs from a browser chat, the terminal, Claude Code over MCP, or an n8n webhook, and **34 unit tests** cover the citation and linking logic. A 4B model can still miss nuance in a long thread; a bigger one is a single setting away.',
         ],
       },
     ],
@@ -530,9 +530,9 @@ export const PROJECTS: Project[] = [
     role: 'Tech Stack Design Playground',
     outcome: '802 technologies, one compatibility engine',
     highlights: [
-      'Built a tech stack design playground that walks beginners through **802 technologies across 52 categories**, then turns their picks into an **architecture diagram, decision log and AI brief**.',
-      'Wrote a **compatibility engine** that refuses parts that cannot work together and says why, adds missing dependencies on its own, and passes **25 tests** covering all 10 starter templates.',
-      "Added a **Three.js 3D hero** that rebuilds the stack from each user's picks, falling back to a flat logo grid without WebGL, and packed **each whole blueprint into one share link**.",
+      'Built a tech stack playground, using plain **JavaScript** and **802 technology cards in 52 categories**, to help beginners choose all **9 layers** of a product themselves and leave with a diagram, decision log and AI brief.',
+      'Wrote a **compatibility engine**, using the needs, provides and clashes declared on every card, to recheck all **802 in about 30 ms** and say why parts clash, covered by **25 tests** including all 10 starter templates.',
+      "Added a 3D hero, using **Three.js and WebGL** with a flat logo grid as the fallback, to rebuild the stack from each user's picks, and packed the whole blueprint into **one share link**.",
     ],
     tech: ['JavaScript', 'Three.js', 'WebGL', 'HTML/CSS', 'Node.js'],
     image: './vibeandstack.webp', // the project's own social card
@@ -592,9 +592,9 @@ export const PROJECTS: Project[] = [
     role: '3D Unity Game',
     outcome: '60 fps in the browser, every model and sound made in code',
     highlights: [
-      'Built a **3D survival game in Unity 6 and C#** where you steer a lighthouse beam to guide ships past reefs and burn back creatures until dawn, with **custom HLSL shaders** for the ocean, storm sky, rain and beam.',
-      'Generated **every model and sound in code**: the soundtrack and effects are synthesised by **Burst compiled jobs**, and the whole game reaches the browser as a **14 MB download**.',
-      'Kept the rules in an **engine free C# assembly**, with **42 tests** over the rules and sound and **4 automated playthroughs** of the real game, and built **web and Mac versions from one project**.',
+      'Built a 3D lighthouse survival game, using **Unity 6, C# and custom HLSL shaders** for the ocean, sky, rain and beam, to hold **60 fps in the browser** with no frame over **18 ms** across **1,400 frames**.',
+      'Generated every model and sound in code, using **Burst compiled jobs** to synthesise the music and **15 effects**, to ship the whole game as an **11 MB download** with no model, texture or audio files.',
+      'Kept the rules in an **engine free C# assembly**, using **65 automated tests** (47 edit mode, 18 play mode), to check the same code the game runs and ship **web and Mac builds** from one project.',
     ],
     tech: ['C#', 'Unity', 'URP', 'HLSL', 'Burst', 'UI Toolkit', 'WebGL'],
     image: './saltlight.webp', // the title screen with its text hidden: the lighthouse alone
@@ -637,7 +637,7 @@ export const PROJECTS: Project[] = [
       {
         code: '04 · OUTCOME',
         body: [
-          'Live on GitHub Pages with mouse, keyboard and touch controls, and it also builds as a Mac app. **42 tests and 4 automated playthroughs** cover the rules, the sound and the real game. The first night **held 60 fps** in Chrome on an M2 Mac.',
+          'Live on GitHub Pages with mouse, keyboard and touch controls, and it also builds as a Mac app. **47 edit mode and 18 play mode tests** cover the rules, the sound and the real game. The first night **held 60 fps** in Chrome on an M2 Mac.',
         ],
       },
     ],
@@ -676,8 +676,8 @@ export const PROJECTS: Project[] = [
     outcome: "The club's first website, shipped from scratch",
     hostedBy: ['Korean Engineering Body (KEB)'],
     highlights: [
-      "Delivered the Korean Engineering Body's **first website** with **React 19, Vite, and React Bootstrap**, giving the club a centralised hub for events, registration links, and updates.",
-      'Collaborated with **senior software students** through the KEB Project Playground competition, shipping a **production ready platform** from scratch.',
+      "Delivered the Korean Engineering Body's **first website** in a **team of four**, using **React 19, Vite and React Bootstrap**, to give a **170+ member** club one hub for events, sign-ups and updates.",
+      'Built its **About page** alongside senior software students, using **one reusable React card** for all **4 committee teams**, to help ship the site from scratch in **about a week**.',
     ],
     tech: ['JavaScript', 'React', 'HTML/CSS', 'Node.js'],
     image: './KEBWebDesign.webp',
@@ -718,17 +718,17 @@ export const PROJECTS: Project[] = [
     floors: [0, 2],
     shelf: 'uni',
     discipline: 'hardware',
-    blurb: 'Dual-channel ATmega328P firmware · 2-layer Altium PCB · ±5% FS',
+    blurb: 'Dual-channel ATmega328P firmware · 2-layer Altium PCB · ±5% FS spec',
     icon: 'zap',
     tag: 'Embedded C · Team Project',
     year: '2025',
     period: 'Oct 2025',
     org: 'University of Auckland (UoA)',
     role: 'Embedded Energy Monitoring System',
-    outcome: 'Met a ±5% full scale accuracy spec',
+    outcome: 'Designed to a ±5% full scale accuracy spec',
     highlights: [
-      'Designed a dual channel energy monitoring system, using **signal conditioned ADC sampling on an ATmega328P**, to compute RMS voltage, peak current, and average power in real time.',
-      'Built and validated a double layer PCB, using **Altium Designer** and UART based output, **to meet a ±5% full scale accuracy spec** across a 2.5 to 7.5 VA load range.',
+      'Designed a dual channel energy monitor, using **40 conditioned ADC samples per channel on a 2 MHz ATmega328P**, to work out RMS voltage, peak current and average power **every second**.',
+      "Laid out and checked its **double layer PCB**, using **Altium Designer** and a **9600 baud UART** readout, to meet the brief's **±5% full scale accuracy** across **2.5 to 7.5 VA** loads.",
     ],
     tech: ['C', 'ATmega328P', 'LTSpice', 'Atmel AVR', 'Proteus', 'Altium Designer'],
     image: './energy_monitor.webp',
@@ -747,17 +747,17 @@ export const PROJECTS: Project[] = [
     floors: [1],
     shelf: 'uni',
     discipline: 'firmware',
-    blurb: 'VHDL game on a DE0-CV FPGA · custom VGA sync · LFSR pipe gaps',
+    blurb: 'VHDL game on a DE0-CV FPGA · 640 × 480 VGA · LFSR pipe gaps',
     icon: 'cpu',
     tag: 'VHDL · Team Project',
     year: '2026',
     period: 'Jun 2026',
     org: 'University of Auckland (UoA)',
     role: 'FPGA Game Implementation',
-    outcome: 'A real time VGA game, written in VHDL',
+    outcome: 'A 60 Hz VGA game in 12% of the FPGA logic',
     highlights: [
-      'Implemented a Flappy Bird style game in **VHDL**, using a custom VGA sync generator and PLL based clock division on a **DE0-CV FPGA**, to render real time sprite based gameplay.',
-      'Built a **hardware LFSR random number generator**, using **shift register feedback logic**, to procedurally place pipe gaps and drive collision detection and scoring.',
+      "Built a Flappy Bird style game in a **team of three**, using **VHDL on a DE0-CV FPGA** and a PLL driven 25 MHz pixel clock, to render sprites at **640 × 480 and 60 Hz** in **12% of the chip's logic**.",
+      "Wrote a **16 bit LFSR** random number generator, using **shift register feedback** seeded by the player's first click, to place pipe gaps, plants and gravity flips from **65,535 states**.",
     ],
     tech: ['VHDL', 'DE0-CV FPGA', 'Intel Quartus Prime', 'ModelSim'],
     image: './flappy_universe.webp',
@@ -781,8 +781,8 @@ export const PROJECTS: Project[] = [
     role: 'Business Analytics Dashboard',
     outcome: 'Report time cut from a day to under 30 s',
     highlights: [
-      'Built a PyQt6 desktop analytics app with **pandas and Matplotlib**, automating a manual Excel workflow across **3 business units** and **52,000+ records**, cutting report time from a full day to **under 30 seconds**.',
-      "Implemented three forecasting models across **36 months of data**, combining **scikit-learn** regression with a custom **NumPy** build of Holt's Exponential Smoothing, validated with MAE and RMSE.",
+      'Built a desktop analytics app, using **PyQt6, pandas and Matplotlib** on **52,000+ records** from **3 business units**, to replace a manual Excel workflow and cut reporting from a full day to **under 30 seconds**.',
+      "Added **3 forecasting models**, using **scikit-learn** regression and a **NumPy** build of Holt's Exponential Smoothing on **36 months of data**, to project revenue, cost and margin up to **9 months ahead**, scored by MAE and RMSE.",
     ],
     tech: ['Python', 'PyQt6', 'Pandas', 'Matplotlib', 'scikit-learn', 'NumPy'],
     image: './roastworks.webp',
@@ -802,10 +802,10 @@ export const PROJECTS: Project[] = [
     period: 'Jun 2026',
     org: 'University of Auckland (UoA)',
     role: 'Android Meal Planning App',
-    outcome: 'Recipe details and meal plans on Firestore',
+    outcome: 'Recipes, nutrition and reviews from Firestore',
     highlights: [
-      'Built the **DetailsActivity screen** with **Firebase Firestore** data binding and an image slider, displaying recipe steps, ingredients, and nutrition metrics for each food item.',
-      'Implemented meal plan persistence through **SharedPreferences** backed food ID storage grouped by meal type, ensuring items added from the details screen appear under the correct meal plan header.',
+      'Built the **recipe details screen** in **Java**, using **Firebase Firestore** and an image slider that advances every **3 seconds**, to show ingredients, steps and **4 nutrition metrics** for each meal in one place.',
+      'Added **user reviews** to that screen, using **Firestore** to store them and **SharedPreferences** to remember which ones a phone wrote, to let people post a review and delete their own.',
     ],
     tech: ['Java', 'Android', 'XML', 'Figma', 'Firebase Firestore'],
     image: './MealHub.webp',
@@ -827,8 +827,8 @@ export const PROJECTS: Project[] = [
     shelf: 'uni',
     discipline: 'firmware',
     highlights: [
-      'Trained an **SVM traffic sign classifier** on 625 self collected robot images, using scikit-learn, NumPy and GridSearchCV, reaching **99.6% cross validation accuracy** and 97.0% on unseen recordings.',
-      'Deployed it for real time autonomous control on a **Raspberry Pi 5** robot over SSH on Linux, using **OpenCV and 5 frame voting**, so every sign was handled correctly on full laps of both test tracks.',
+      'Trained a traffic sign classifier on **625 self collected images**, using a **scikit-learn SVM** tuned with GridSearchCV, to reach **99.6% cross validation accuracy** and **97.0% on unseen recordings**.',
+      'Deployed it on a **Raspberry Pi 5** robot over SSH, using **Python on Linux** and a vote over the **last 5 frames**, to handle all **5 signs** correctly on full laps of **both test tracks**.',
     ],
     tech: ['Python', 'OpenCV', 'scikit-learn', 'NumPy', 'Embedded Linux'],
     image: './jetbot.webp', // also the video's poster
@@ -852,8 +852,8 @@ export const PROJECTS: Project[] = [
     shelf: 'uni',
     discipline: 'hardware',
     highlights: [
-      'Designed and built a **six sensor light board** that detects a projected line by its 60 Hz flicker, using **LTSpice, PCB design and a PSoC 5** sampling at 4 kHz, with a 3.1 Hz high pass filter to block ambient light.',
-      'Programmed **BFS shortest path planning** and motor speed control in **embedded C**, using a **MATLAB** model to verify paths on 46 routes, so the robot could **navigate a projected maze.**',
+      'Designed the sensing circuit for a **six sensor light board**, using **LTSpice**, a 3.1 Hz high pass filter and a **PSoC 5** sampling at **4 kHz**, to pick a projected line out of room light by its **60 Hz flicker**.',
+      'Programmed pathfinding and motor control in **embedded C**, using **BFS**, which matched A* on all **46 test routes** in **MATLAB**, to drive the shortest path through a **285 cell** projected maze.',
     ],
     tech: ['C', 'LTSpice', 'PSoC', 'MATLAB', 'Altium Designer'],
     image: './photontracker.webp', // also the video's poster
@@ -885,9 +885,8 @@ export const byRecent = (a: Project, b: Project) => recency(b) - recency(a)
 
 // --- experience --------------------------------------------------------------
 
-// Bullets are kept to a similar length on purpose: at the section's width
-// each one then sets a single line, so the list reads as an even block
-// instead of one two-line entry sitting above two one-line entries.
+// Same form as the project highlights: did X, using Y, to achieve Z. A role's
+// bullets are kept to a similar length, so an open entry reads as an even block.
 export const EXPERIENCE: {
   id: string
   floor?: number
@@ -908,8 +907,8 @@ export const EXPERIENCE: {
     period: 'Nov 2026 - Present',
     image: './mercury.jpg',
     bullets: [
-      'Collaborating with the data platform squad **to engineer and harden** parts of the **Databricks platform on AWS**, including access and jobs, and contributing to a semantic layer for tools like Databricks Genie.',
-      'Applying **SQL, Python and PySpark** to model raw data into clean, reusable, well-governed tables using Unity Catalog and Workflows, alongside data and platform engineers **to support self-serve analytics**.',
+      'Working with the data platform squad, using **Databricks on AWS**, to engineer and harden parts of the platform, including access and jobs, and help build a semantic layer for tools like **Databricks Genie**.',
+      'Modelling raw data into clean, reusable, well-governed tables alongside data and platform engineers, using **SQL, Python, PySpark, Unity Catalog and Workflows**, to support **self-serve analytics**.',
     ],
   },
   {
@@ -921,8 +920,8 @@ export const EXPERIENCE: {
     period: 'Jul 2026 - Nov 2026',
     image: './UoA.jpg',
     bullets: [
-      'Analysed and maintained the **robot soccer system** at UoA’s CARES Lab, covering camera calibration, **vision processing and decision strategy design**, to support its planned migration to a modern framework.',
-      'Investigated **TurtleBot2** navigation algorithms and implemented LiDAR integration and control using **ROS and Python**, building hands-on experience in autonomous systems.',
+      'Analysed and maintained the **robot soccer system** at UoA’s CARES Lab, working through its camera calibration, **vision processing and decision strategy**, to support its planned migration to a modern framework.',
+      'Implemented LiDAR integration and control on a **TurtleBot2**, using **ROS and Python**, to investigate its **navigation algorithms** and build hands-on experience in autonomous systems.',
     ],
   },
   {
@@ -933,8 +932,8 @@ export const EXPERIENCE: {
     period: 'Apr 2026 - Nov 2026',
     image: './ciLab.jpg',
     bullets: [
-      'Instructed **50+ students** in robot **hardware assembly and software programming** to complete missions.',
-      'Supported student development and coached teams in preparation for **nationwide robotics competitions**.',
+      'Taught robotics to **50+ students**, using hands-on **hardware assembly and programming**, to get their robots completing missions.',
+      'Supported student development and coached teams, to prepare them for **nationwide robotics competitions**.',
     ],
   },
   {
@@ -945,7 +944,7 @@ export const EXPERIENCE: {
     image: './twelve.jpg',
     bullets: [
       'Delivered exceptional customer service to ensure a positive dining experience for all guests.',
-      'Collaborated with team to ensure smooth service and resolve complex customer issues efficiently.',
+      'Collaborated with the team to ensure smooth service and resolve complex customer issues efficiently.',
     ],
   },
 ]
@@ -981,7 +980,7 @@ export const STACK: Floor[] = [
     id: 'silicon',
     name: 'Silicon',
     title: 'Boards and analog front ends.',
-    body: 'A light board that finds a line by its 60 Hz flicker and an energy monitor PCB accurate to 5% of full scale: simulated in LTSpice, laid out in Altium.',
+    body: 'A light sensor that finds a line by its 60 Hz flicker, simulated in LTSpice, and an energy monitor PCB laid out in Altium to read within 5% of full scale.',
     tools: ['Altium Designer', 'LTSpice', 'Proteus'],
     lead: 'autonomous-pathfinding-bot',
   },
@@ -990,7 +989,7 @@ export const STACK: Floor[] = [
     id: 'logic',
     name: 'Logic',
     title: 'A game written in gates.',
-    body: 'VHDL on an FPGA, for a game: a custom VGA sync generator, PLL clock division, and a hardware LFSR that decides where the next pipe goes.',
+    body: 'VHDL on an FPGA, for a game: sprites drawn at 60 Hz over VGA, PLL clock division, and a hardware LFSR that decides where the next pipe goes.',
     tools: ['VHDL', 'DE0-CV FPGA', 'Intel Quartus Prime', 'ModelSim'],
     lead: 'flappy-universe',
   },
@@ -999,7 +998,7 @@ export const STACK: Floor[] = [
     id: 'firmware',
     name: 'Firmware',
     title: 'Bare-metal C, no OS underneath.',
-    body: "An ADC interrupt on an ATmega328P that works out RMS voltage, current and power in real time, motor control on a PSoC 5, and a robot's face, arms and voice.",
+    body: "An ATmega328P that samples a load and works out its RMS voltage, current and power every second, motor control on a PSoC 5, and a robot's face, arms and voice.",
     tools: ['Embedded C', 'ATmega328P', 'PSoC', 'Atmel AVR'],
     lead: 'smart-energy-monitor',
   },
@@ -1026,7 +1025,7 @@ export const STACK: Floor[] = [
     id: 'cloud',
     name: 'Cloud',
     title: 'Serverless, and defined as code.',
-    body: 'A fraud pipeline where Bedrock reads bank statements and cites its evidence, a live sentiment stream on Kinesis, and a data engineering internship on Databricks.',
+    body: 'A fraud pipeline where Bedrock reads bank statements and explains every flag, a live sentiment stream on Kinesis, and a data engineering internship on Databricks.',
     tools: ['AWS', 'Terraform', 'Databricks', 'Docker'],
     lead: 'spottern',
   },
@@ -1211,8 +1210,8 @@ export const CLUBS: {
     period: 'Oct 2026 - Present',
     image: './web3.jpg',
     bullets: [
-      'Leading the **technical team**, delivering **technical workshops**, industry and social events for a community of **500+ members**.',
-      'Building **industry connections** and collaborating within the events team to grow engagement in Web3.',
+      'Leading the **technical team**, using **technical workshops**, industry and social events, to serve a community of **500+ members**.',
+      'Building **industry connections**, working with the events team, to grow engagement in Web3.',
     ],
   },
   {
@@ -1224,8 +1223,8 @@ export const CLUBS: {
     period: 'Jul 2024 - Oct 2026',
     image: './KEB.webp',
     bullets: [
-      'Co-founded an engineering community of **170+ members**; contributed to a **17-member executive team**.',
-      'Delivered **tutorial sessions** for junior engineering students and supported academic event planning.',
+      'Co-founded an engineering community, working in a **17-member executive team**, to grow it to **170+ members**.',
+      'Delivered **tutorial sessions** and supported academic event planning, to help **junior engineering students**.',
     ],
   },
 ]

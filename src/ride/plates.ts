@@ -377,7 +377,7 @@ function logic(pen: Pen, pal: Palette, path: Pt[]) {
   pen.text('50 → 25 MHz', 3.72, -4.9, { size: 0.13, color: soft, align: 'right', track: 0.02 })
 
   // what the random number is for: where the next pipe's gap goes
-  block(pen, pal, -3.4, -1.0, 2.3, 0.8, 'GAP CENTRE', 'ROWS 80 .. 320')
+  block(pen, pal, -3.4, -1.0, 2.3, 0.8, 'GAP CENTRE', 'ROWS 80 .. 399')
   block(pen, pal, -1.3, 0.35, 1.5, 0.74, 'AABB TEST', 'BIRD vs PIPE')
   // the sync counters that turn a 25 MHz clock into a picture
   block(pen, pal, -4.0, 0.5, 2.0, 0.62, 'H COUNT', '0 .. 799')
@@ -458,7 +458,7 @@ function firmware(pen: Pen, pal: Palette, path: Pt[]) {
   const { line, soft, faint, hue, wire } = pal
   const gold = '#e8c16a'
 
-  // --- a source file: the interrupt that turns samples into an RMS reading
+  // --- a source file: the loop that turns samples into an RMS reading
   pen.rect(-5.2, -5.1, 5.7, 3.95, { fill: 'rgba(4, 16, 24, 0.72)', stroke: line, lw: 0.03, r: 0.12 })
   pen.line([[-5.2, -4.56], [0.5, -4.56]], faint, 0.022)
   for (let i = 0; i < 3; i++) pen.circle(-4.92 + i * 0.26, -4.83, 0.07, { stroke: soft, lw: 0.02 })
@@ -466,14 +466,14 @@ function firmware(pen: Pen, pal: Palette, path: Pt[]) {
   const size = 0.19
   const adv = pen.measure('0', { size })
   const code: [string, string][][] = [
-    [['ISR', hue], ['(ADC_vect) {', line]],
-    [['  int16_t', hue], [' s = ADC - ', line], ['512', gold], [';', line]],
-    [['  sum += (', line], ['int32_t', hue], [')s * s;', line]],
-    [['  if', hue], [' (++n == N) {', line]],
-    [['    vrms = isqrt(sum / N);', line]],
-    [['    sum = ', line], ['0', gold], ['; n = ', line], ['0', gold], [';', line]],
-    [['  }', line]],
+    [['for', hue], [' (', line], ['int', hue], [' i = ', line], ['0', gold], ['; i < ', line], ['40', gold], ['; i++) {', line]],
+    [['  v[i] = adc_read(', line], ['0', gold], [');', line]],
+    [['  c[i] = adc_read(', line], ['1', gold], [');', line]],
+    [['  sum += v[i] * v[i];', line]],
     [['}', line]],
+    [['vrms = sqrt(sum / ', line], ['40', gold], [');', line]],
+    [['uart_send(vrms);', line]],
+    [['_delay_ms(', line], ['1000', gold], [');', line]],
   ]
   code.forEach((tokens, row) => {
     const y = -4.1 + row * 0.355
@@ -487,7 +487,7 @@ function firmware(pen: Pen, pal: Palette, path: Pt[]) {
 
   // --- the registers it sets, a bit at a time
   pen.text('REGISTERS', -5.2, -0.66, { size: 0.15, color: soft, track: 0.05 })
-  ;[['ADMUX', 0b01000101], ['ADCSRA', 0b11101111], ['TCCR1A', 0b10000010], ['OCR1A', 0b01011101]].forEach(([name, value], row) => {
+  ;[['ADMUX', 0b01000000], ['ADCSRA', 0b11000010], ['TCCR1A', 0b10000010], ['OCR1A', 0b01011101]].forEach(([name, value], row) => {
     const y = -0.2 + row * 0.5
     pen.text(name as string, -5.2, y + 0.07, { size: 0.17, color: line })
     for (let b = 0; b < 8; b++) {

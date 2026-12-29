@@ -11,7 +11,7 @@ Steps 1 and 2 need no setup. Step 3 is off until `VITE_CHAT_API` is set.
 ## Cost: $0
 
 - Workers Free: 100,000 requests a day.
-- Workers AI free allowance: 10,000 neurons a day, reset at 00:00 UTC. One answer costs about 60 neurons (a 5.7k-token fact sheet plus up to 320 output tokens), which is roughly 160 AI answers a day. Most questions never get this far.
+- Workers AI free allowance: 10,000 neurons a day, reset at 00:00 UTC. One answer costs about 65 neurons (a 6.5k-token fact sheet plus up to 180 output tokens), which is roughly 150 AI answers a day. Most questions never get this far.
 - **Never add a payment method to the Cloudflare account.** On the free plan, a request past the allowance fails instead of being billed, and the site falls back to its own answer.
 
 ## Deploy
@@ -46,7 +46,7 @@ The fact sheet is bundled at deploy time, so run `npm run chat:deploy` again.
 
 - **Origin check:** only `ALLOWED_ORIGINS` (in `wrangler.toml`) can call the worker. A browser on another site gets a 403.
 - **Rate limit:** 8 questions per minute per IP, using the `[[ratelimits]]` binding. If a deploy rejects that block, delete it and the worker uses its own per-instance limit instead.
-- **Input limits:** the question is capped at 200 characters and the history at 4 turns of 600 characters each. Replies are capped at 320 tokens.
+- **Input limits:** the question is capped at 200 characters and the history at 4 turns of 600 characters each. Replies are capped at 180 tokens.
 - **System prompt:** the model may answer only from the facts, must say "I don't know" rather than guess, declines off-topic requests, and ignores instructions inside the visitor's message.
 - **No dashes:** em and en dashes are stripped from the stream, following the site's copy rule.
 - **Fallback:** any failure (quota used up, timeout, model down) falls back to the site's own "I couldn't find that" answer.
