@@ -12,9 +12,6 @@ interface SectionProps {
   subtitleOneLine?: boolean
   wide?: boolean
   narrow?: boolean
-  // set the heading on the About measure while the content below keeps the
-  // section's own width (Experience: a wide timeline under a narrow title)
-  narrowHeading?: boolean
   children: ReactNode
   className?: string
 }
@@ -31,7 +28,7 @@ interface SectionProps {
 // on its own. It had a small grey label over it ("Experience"), an eyebrow
 // that said the same thing twice; the navbar and the sentence already say
 // where you are.
-export default function Section({ id, title, subtitle, subtitleOneLine = false, wide = false, narrow = false, narrowHeading = false, children, className = '' }: SectionProps) {
+export default function Section({ id, title, subtitle, subtitleOneLine = false, wide = false, narrow = false, children, className = '' }: SectionProps) {
   return (
     // No `scroll-mt` here: the header offset for every anchor on the site is
     // `scroll-padding-top` on <html> (index.css), in one place. Setting both
@@ -44,7 +41,7 @@ export default function Section({ id, title, subtitle, subtitleOneLine = false, 
           sprawling layouts past the default. */}
       <div className={`container-page ${wide ? 'max-w-6xl' : ''} ${narrow ? '!max-w-2xl' : ''}`}>
         {title && (
-          <Reveal className={`mb-10 sm:mb-12 ${narrowHeading ? 'mx-auto max-w-[38rem]' : subtitleOneLine ? '' : 'max-w-3xl'}`}>
+          <Reveal className={`mb-10 sm:mb-12 ${subtitleOneLine ? '' : 'max-w-3xl'}`}>
             <h2 className="section-title">{title}</h2>
             {subtitle && <p className={`section-subtitle ${subtitleOneLine ? 'lg:whitespace-nowrap' : ''}`}>{subtitle}</p>}
           </Reveal>

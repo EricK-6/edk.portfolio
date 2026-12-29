@@ -38,6 +38,11 @@
     overflow-wrap: break-word;
   }
 
+  /* no paragraph ends on a word alone */
+  p {
+    text-wrap: pretty;
+  }
+
   ::selection {
     @apply bg-accent/15 text-accent-deep;
   }
@@ -70,9 +75,14 @@
     @apply text-[13px] font-medium text-grey-500;
   }
 
+  /* The display face, as on the name and the ride's floors: the paper half of
+     the site used to drop to Inter here, at the size of the project names it
+     introduces. */
   .section-title {
-    @apply text-2xl font-semibold tracking-tight text-grey-900 sm:text-[1.75rem];
-    letter-spacing: -0.02em;
+    @apply font-display text-[1.75rem] font-semibold text-grey-900 sm:text-4xl;
+    line-height: 1.1;
+    letter-spacing: -0.022em;
+    text-wrap: balance;
   }
 
   .section-subtitle {
@@ -844,8 +854,8 @@
   line-height: 1.5;
   color: rgba(233, 241, 238, 0.6);
 }
+/* a line each: on one line they ran out over the lit edge of the board */
 .ride-degree span { display: block; }
-.ride-degree .ride-dot { display: none; }
 
 /* a floor, in words */
 .floor-code {
@@ -1050,15 +1060,18 @@
     padding: 5rem max(2rem, calc((100vw - 72rem) / 2 + 2rem)) 4rem;
     text-align: left;
   }
+  /* a little above the middle, which keeps the last line off the board's
+     corner on a wide screen, where the board is at its largest */
+  .ride-copy-intro { padding-bottom: min(8rem, 15svh); }
   .ride-copy > * { width: min(28rem, 34vw); }
   /* beside the stack the shade down the left is ground enough */
   .ride-caption { padding-top: 0; }
   .ride-caption::before { content: none; }
   .ride-copy-intro > * { width: min(36rem, 46vw); }
   .ride-typing { justify-content: flex-start; font-size: 1.25rem; }
-  .ride-degree span { display: inline; }
-  .ride-degree .ride-dot { display: inline; }
-  .floor-body { display: block; font-size: 15px; }
+  /* the stack grows with the window and its left corner comes to meet these
+     lines, so a wider window gets shorter ones */
+  .floor-body { display: block; max-width: max(16rem, 32.5rem - 11.5vw); font-size: 15px; }
   .floor-work { flex-direction: column; gap: 0; margin-top: 1.1rem; }
   .floor-work a { font-size: 15px; }
   .ride-gauge {
@@ -1086,7 +1099,7 @@
 .stack-list .motto-chip { color: rgba(233, 241, 238, 0.55); }
 .stack-list ol {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(17rem, 100%), 1fr));
   gap: 3rem 2.5rem;
   margin-top: 3rem;
 }
@@ -1452,8 +1465,6 @@ html[data-sky='dark'] .chat-send[data-live='true'] { background: #f6faf8; color:
   align-items: flex-start;
   justify-content: center;
   gap: 0.15rem;
-  font-size: 15px;
-  font-weight: 500;
   color: theme(colors.grey.800);
   transition: color 150ms;
 }

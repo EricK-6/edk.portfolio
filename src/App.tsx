@@ -58,6 +58,8 @@ export default function App() {
           page that starts with a section put its heading 1rem under the bar,
           where every other heading on the site has 5rem above it. */}
       <main id="main" key={page.id} tabIndex={-1} className={`outline-none ${page.id === 'home' ? '' : 'pt-16'}`}>
+        {/* Home's is the name in the hero; the others open on a section's h2 */}
+        {page.id !== 'home' && <h1 className="sr-only">{page.label}</h1>}
         {page.sections.map((id, i) => {
           const Component = SECTIONS[id]
           return (
@@ -82,10 +84,13 @@ function NextPage({ id }: { id: string }) {
   const next = PAGES[PAGES.findIndex((p) => p.id === id) + 1]
   if (!next) return null
   return (
-    <div className="container-page flex pb-4 sm:justify-end">
+    // Projects runs wider than the other pages; this ends on its edge there
+    <div className={`container-page flex pb-4 sm:justify-end ${id === 'work' ? 'max-w-6xl' : ''}`}>
       <a href={pageHref(next)} className="next-page" data-track={`next-${next.id}`}>
-        <span className="section-kicker mb-0">Next</span>
-        <span>{next.label} <span aria-hidden="true">→</span></span>
+        <span className="group-label">Next</span>
+        {/* font-sans: Fraunces has no arrow, and hunting for one in the system's
+            fonts held up the first layout of every page */}
+        <span className="font-display text-xl font-semibold tracking-tight sm:text-2xl">{next.label} <span aria-hidden="true" className="font-sans">→</span></span>
       </a>
     </div>
   )

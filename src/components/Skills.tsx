@@ -39,24 +39,23 @@ export default function Skills() {
       subtitle="Pick one to see the projects it was used in."
       wide
     >
-      {/* Two across, not three. The groups hold 13, 12, 17, 8 and 11 items:
-          close enough in length to sit level two to a row, where a
-          three-column split left one tall column towering over two short
-          ones. An odd group out at the end keeps the same width as the rest and
-          is centred under the row above it (half of the grid less half the
-          40px gap), rather than hanging on one side. */}
-      <div className="grid gap-x-10 gap-y-9 sm:grid-cols-2">
+      {/* A row a group, the way the CVs set them: the names down one edge and
+          the lists down another, so there is one place to look for each. They
+          were two to a row, which left the fifth alone in the middle. On a
+          phone the name goes over its list. */}
+      <div className="divide-y divide-grey-200 border-t border-grey-200">
         {SKILL_GROUPS.map((g, i) => (
-          <Reveal key={g.label} delay={i * 70} className={i === SKILL_GROUPS.length - 1 && SKILL_GROUPS.length % 2 === 1 ? 'sm:col-span-2 sm:mx-auto sm:w-[calc(50%-20px)]' : ''}>
-            <div className="flex items-baseline gap-3 border-b border-grey-200 pb-2.5">
+          <Reveal key={g.label} delay={i * 70} className="grid gap-x-10 gap-y-3 py-5 md:grid-cols-[12rem_minmax(0,1fr)]">
+            {/* md:pt-1: level with the words in the first line of chips */}
+            <div className="flex items-baseline gap-2 md:pt-1">
               <h3 className="group-label">
                 {g.label}
               </h3>
-              <span className="ml-auto text-[13px] tabular-nums text-grey-400">
+              <span className="text-[13px] tabular-nums text-grey-400">
                 {g.items.length}
               </span>
             </div>
-            <ul className="mt-3.5 flex flex-wrap gap-1.5">
+            <ul className="flex flex-wrap gap-1.5">
               {g.items.map((item) => {
                 const chip = 'rounded-md bg-grey-100 px-2.5 py-1 text-sm ring-1 ring-inset ring-grey-200'
                 const n = projectsUsing(techsFor(item)).length

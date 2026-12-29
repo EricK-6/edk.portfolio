@@ -43,6 +43,10 @@ const NOW = 1
 // over its tiers.
 const LABEL = 'group-label'
 
+// A step's heading level: with the clubs in Experience there is no
+// "Competitions" h3 over the steps, so they are the h3s.
+const StepTitle = CLUBS_IN_EXPERIENCE ? 'h3' : 'h4'
+
 // The competitions' timeline: a hairline with a dot per entry. Across on
 // desktop, with every entry sharing the row evenly so it fits the section
 // without scrolling; down the side on phones.
@@ -80,7 +84,7 @@ function Step({ period, image, org, title, detail, delay, gutter, children }: St
           className="block h-14 w-14 flex-none rounded-xl bg-grey-50 object-contain p-1.5 ring-1 ring-grey-200 md:h-10 md:w-10 md:rounded-lg md:p-1"
         />
         <div className="min-w-[min(11rem,100%)] flex-1">
-          <h4 className="font-semibold leading-snug md:mt-3">{title}</h4>
+          <StepTitle className="font-semibold leading-snug md:mt-3">{title}</StepTitle>
           {detail && <div className="text-xs font-medium text-accent">{detail}</div>}
           <div className="text-xs font-medium text-grey-600">{org}</div>
           {children}

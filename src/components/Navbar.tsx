@@ -68,7 +68,7 @@ export default function Navbar({ page }: { page: Page }) {
           edges. It was a flex row with space between, which centred the
           index between the two ends rather than on the page; the controls
           are twice the width of the name, so it sat ~40px left of centre.
-          Every child names its column, so below xl, where the index is
+          Every child names its column, so below lg, where the index is
           hidden, the controls still go to the right rather than the middle. */}
       <nav aria-label="Main" className="relative mx-auto grid h-16 w-full max-w-6xl grid-cols-[1fr_auto_1fr] items-center gap-6 px-6 sm:px-8">
         <a
@@ -103,7 +103,7 @@ export default function Navbar({ page }: { page: Page }) {
             onClick={() => setOpen((o) => !o)}
             aria-label={open ? 'Close menu' : 'Open menu'}
             aria-expanded={open}
-            className="nav-btn tap-44 inline-flex h-9 w-9 items-center justify-center rounded-lg border border-grey-200 bg-white/70 text-grey-700 transition hover:border-grey-300 xl:hidden"
+            className="nav-btn tap-44 inline-flex h-9 w-9 items-center justify-center rounded-lg border border-grey-200 bg-white/70 text-grey-700 transition hover:border-grey-300 lg:hidden"
           >
             <MenuIcon open={open} />
           </button>
@@ -111,7 +111,7 @@ export default function Navbar({ page }: { page: Page }) {
       </nav>
 
       {open && (
-        <div className="nav-panel border-t border-grey-200 bg-page/95 backdrop-blur-xl xl:hidden">
+        <div className="nav-panel border-t border-grey-200 bg-page/95 backdrop-blur-xl lg:hidden">
           <ul className="mx-auto flex w-full max-w-6xl flex-col gap-0.5 px-6 py-3 sm:px-8">
             <li>
               <a
@@ -300,7 +300,7 @@ function ChevronIcon({ open }: { open: boolean }) {
 // Plain labels: the rule under the page you are on says where you are.
 function ContentsIndex({ active }: { active: string }) {
   return (
-    <ul className="col-start-2 hidden items-baseline gap-5 xl:flex">
+    <ul className="col-start-2 hidden items-baseline gap-5 lg:flex">
       {/* Home, which lands where the ride ends: on the motto, with the page
           proper just below. The name in the corner is the way to the very
           top, the board. It sits in the index rather than with the controls

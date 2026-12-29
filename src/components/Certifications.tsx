@@ -74,15 +74,12 @@ function Badge({ cert }: { cert: Cert }) {
   }
 
   return (
+    // no aria-label: its name is the words on the face that is showing, so
+    // saying what you see presses it (the other face is aria-hidden)
     <div
       role="button"
       tabIndex={0}
       aria-expanded={open}
-      aria-label={
-        open && linked
-          ? `${cert.name}: verify on Credly (opens in a new tab)`
-          : `${cert.name}: show details`
-      }
       onClick={press}
       onKeyDown={(e) => {
         if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); press() }
@@ -93,6 +90,7 @@ function Badge({ cert }: { cert: Cert }) {
     >
       {/* front face: what it is */}
       <div
+        aria-hidden={open}
         className={`col-start-1 row-start-1 transition-opacity duration-300 motion-reduce:transition-none ${
           open ? 'pointer-events-none opacity-0' : 'opacity-100'
         }`}
@@ -107,7 +105,7 @@ function Badge({ cert }: { cert: Cert }) {
         <h3 className="mt-3 text-[13px] font-semibold leading-snug text-grey-900">
           {cert.short}
         </h3>
-        <div className="mt-0.5 font-mono text-[10px] tabular-nums tracking-wide">
+        <div className="mt-0.5 text-xs tabular-nums">
           <span style={{ color: inkFor(cert) }}>{cert.issuer}</span>
           <span className="text-grey-400"> · {cert.date}</span>
         </div>
@@ -118,6 +116,7 @@ function Badge({ cert }: { cert: Cert }) {
 
       {/* back face: what it means, then where it leads */}
       <div
+        aria-hidden={!open}
         className={`col-start-1 row-start-1 flex flex-col justify-center transition-opacity duration-300 motion-reduce:transition-none ${
           open ? 'opacity-100' : 'pointer-events-none opacity-0'
         }`}
@@ -130,6 +129,7 @@ function Badge({ cert }: { cert: Cert }) {
             <>
               <ExternalLinkIcon />
               {PRESS} again to verify
+              <span className="sr-only">on Credly, opens in a new tab</span>
             </>
           ) : (
             `${PRESS} to close`

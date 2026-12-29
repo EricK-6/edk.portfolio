@@ -270,7 +270,7 @@ export default function Drums() {
             {/* the count, under the steps: where the beats fall */}
             <div aria-hidden="true" className="grid grid-cols-[3.25rem_1fr] gap-3 sm:grid-cols-[5.5rem_1fr]">
               <span />
-              <div className="grid grid-cols-8 gap-1 gap-y-0.5 font-mono text-[9px] text-grey-400 sm:grid-cols-[repeat(16,minmax(0,1fr))]">
+              <div className="grid grid-cols-8 gap-1 gap-y-0.5 font-mono text-[11px] text-grey-400 sm:grid-cols-[repeat(16,minmax(0,1fr))]">
                 {Array.from({ length: STEPS }, (_, i) => (
                   <span key={i} className={`text-center ${beatGap(i)} ${at === i ? 'font-semibold text-accent-deep' : ''}`}>
                     {i % 4 === 0 ? i / 4 + 1 : i % 2 === 0 ? '&' : '·'}
@@ -281,7 +281,7 @@ export default function Drums() {
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-3 border-t border-grey-200 px-5 py-4">
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-grey-200 px-5 py-4">
           <button
             type="button"
             onClick={() => { if (!playing) { wake(); track('drums-play') } setPlaying((p) => !p) }}
@@ -296,10 +296,15 @@ export default function Drums() {
           {/* on a phone the three share the last row evenly, and wrap when
               enlarged text no longer fits them side by side */}
           <div className="flex w-full flex-wrap items-center gap-2 sm:ml-auto sm:w-auto">
-            <button type="button" onClick={() => setGrid(empty())} disabled={!hits} className="btn-secondary h-9 flex-1 justify-center disabled:opacity-50 sm:flex-none">Clear</button>
-            <button type="button" onClick={() => { setGrid(groove()); setBpm(96); setSwing(18) }} className="btn-secondary h-9 flex-1 justify-center sm:flex-none">Reset</button>
-            <button type="button" onClick={share} className="btn-secondary h-9 flex-1 justify-center whitespace-nowrap sm:flex-none" title="Copy a link that opens this page with this pattern">
-              {copied ? 'Link copied' : 'Copy beat'}
+            <button type="button" onClick={() => setGrid(empty())} disabled={!hits} className="btn-secondary h-9 flex-1 justify-center disabled:opacity-50 sm:flex-none sm:px-3">Clear</button>
+            <button type="button" onClick={() => { setGrid(groove()); setBpm(96); setSwing(18) }} className="btn-secondary h-9 flex-1 justify-center sm:flex-none sm:px-3">Reset</button>
+            <button type="button" onClick={share} className="btn-secondary h-9 flex-1 justify-center whitespace-nowrap sm:flex-none sm:px-3" title="Copy a link that opens this page with this pattern">
+              {/* both in one cell, so the button never changes width (which
+                  would wrap the row) as the words swap */}
+              <span className="grid">
+                <span className={`col-start-1 row-start-1 ${copied ? 'invisible' : ''}`}>Copy beat</span>
+                <span className={`col-start-1 row-start-1 ${copied ? '' : 'invisible'}`}>Link copied</span>
+              </span>
             </button>
           </div>
         </div>
@@ -316,7 +321,7 @@ function Knob({ label, value, unit, min, max, onChange }: { label: string; value
     // On a phone a knob is a row of its own, the whole width, and the label
     // takes a fixed width so the two sliders start and end in line. At very
     // large text sizes the readout wraps under the slider instead of spilling out.
-    <label className="flex w-full flex-wrap items-center gap-2.5 text-xs text-grey-600 sm:w-auto">
+    <label className="flex w-full flex-wrap items-center gap-2.5 text-xs text-grey-600 sm:w-auto sm:gap-2">
       <span className="w-11 flex-none font-medium text-grey-700 sm:w-auto">{label}</span>
       <input
         type="range"
@@ -327,7 +332,9 @@ function Knob({ label, value, unit, min, max, onChange }: { label: string; value
         className="speed-range min-w-0 flex-1 sm:flex-none"
         style={{ '--fill': `${((value - min) / (max - min)) * 100}%` } as React.CSSProperties}
       />
-      <span className="w-14 flex-none font-mono tabular-nums text-grey-800">{value} {unit}</span>
+      {/* padded to the widest value, so from sm the readout takes only the
+          room it needs and still never moves what is beside it */}
+      <span className="w-14 flex-none whitespace-pre font-mono tabular-nums text-grey-800 sm:w-auto">{`${value} ${unit}`.padEnd(`${max} ${unit}`.length)}</span>
     </label>
   )
 }

@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import Section from './Section'
 import Reveal from './Reveal'
+import Chevron from './Chevron'
 import { EXPERIENCE_SHOWN } from '../content'
 import { emphasise } from './emphasise'
-import { PRESS } from '../press'
 
 // A centred line with each employer's logo threaded on it, as rounded
 // squares. The description alternates either side of the line, starting on the
@@ -11,9 +11,10 @@ import { PRESS } from '../press'
 // for two columns, so every description sits to the right with its date inside
 // it. Entries sit straight on the page with no box. Pressing one shows or
 // hides its two bullets, the same contract as the project cards: nothing
-// moves until you ask, and the next press puts it back.
+// moves until you ask, and the next press puts it back. The newest role starts
+// open, so a skim sees the current job, and what a press on the rest shows.
 export default function Experience() {
-  const [openIds, setOpenIds] = useState<ReadonlySet<string>>(new Set())
+  const [openIds, setOpenIds] = useState<ReadonlySet<string>>(() => new Set([EXPERIENCE_SHOWN[0].id]))
   const toggle = (id: string) =>
     setOpenIds((prev) => {
       const next = new Set(prev)
@@ -22,7 +23,7 @@ export default function Experience() {
     })
 
   return (
-    <Section id="experience" title="Where I've worked" wide narrowHeading>
+    <Section id="experience" title="Where I've worked">
       <ol className="relative flex flex-col gap-12 md:gap-14">
         {/* the line: through the middle of the 4rem logo column on a phone,
             through the middle of the page from md */}
@@ -91,8 +92,9 @@ export default function Experience() {
                         style={{ textAlign: 'inherit' }}
                       >
                         {heading}
-                        <span className="mt-1.5 block text-xs text-grey-500 transition-colors group-hover:text-grey-700">
-                          {open ? `${PRESS} again to close` : `${PRESS} for details`}
+                        <span className="mt-1.5 inline-flex items-center gap-1.5 text-[13px] font-medium text-grey-600 transition-colors group-hover:text-grey-900">
+                          Details
+                          <Chevron open={open} />
                         </span>
                       </button>
                     ) : (
@@ -104,7 +106,7 @@ export default function Experience() {
 
               {/* The bullets get a row of their own, so the logo and the date stay
                   level with the heading above them whether or not an entry is
-                  open. From md they run under the whole entry at About's
+                  open. From md they run under the whole entry at a reading
                   width (38rem), over the line, which the page-coloured
                   background hides behind them. */}
               {open && (
@@ -115,11 +117,12 @@ export default function Experience() {
                   {/* the team or department, which only matters once you are
                       reading the details, so it opens with them */}
                   {job.detail && (
-                    // set between two hairlines, like the rules between sections
+                    // set between two hairlines, like the rules between sections;
+                    // on a phone they were two dashes, so there it is a plain line
                     <p className="mb-3 flex items-center gap-3 text-sm font-medium text-accent">
-                      <span aria-hidden="true" className="h-px min-w-6 flex-1 bg-grey-300" />
-                      <span className="text-balance text-center">{job.detail}</span>
-                      <span aria-hidden="true" className="h-px min-w-6 flex-1 bg-grey-300" />
+                      <span aria-hidden="true" className="hidden h-px min-w-6 flex-1 bg-grey-300 sm:block" />
+                      <span className="min-w-0 text-balance sm:text-center">{job.detail}</span>
+                      <span aria-hidden="true" className="hidden h-px min-w-6 flex-1 bg-grey-300 sm:block" />
                     </p>
                   )}
                   <ul className="space-y-2">

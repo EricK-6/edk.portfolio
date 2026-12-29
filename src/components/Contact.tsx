@@ -35,7 +35,13 @@ export default function Contact() {
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
     const errs = validate()
-    if (Object.keys(errs).length) { setErrors(errs); return }
+    const [firstBad] = Object.keys(errs)
+    if (firstBad) {
+      setErrors(errs)
+      // to the first field that needs fixing
+      e.currentTarget.querySelector<HTMLElement>(`[name="${firstBad}"]`)?.focus()
+      return
+    }
     setErrors({})
     setStatus('sending')
     try {
@@ -104,8 +110,10 @@ export default function Contact() {
           )}
 
           {/* spam trap: hidden from people (and screen readers), Formspree
-              silently drops any submission where it's filled in */}
-          <div className="hidden" aria-hidden="true">
+              silently drops any submission where it's filled in. The attribute,
+              not the class: space-y skips a [hidden] child, so the first field
+              gets no stray gap above it */}
+          <div hidden>
             <input
               type="text"
               name="_gotcha"
@@ -237,9 +245,11 @@ function DeliveryTrace({ status }: { status: Status }) {
 }
 
 // `field` is the touch hook: on a coarse pointer index.css gives these 16px
-// type (or iOS zooms the page on focus) and a 44px minimum height.
+// type (or iOS zooms the page on focus) and a 44px minimum height. scroll-mt
+// is the label's room: focus scrolls to the field, and stopped at its edge
+// with the label under the navbar.
 const inputClass = (error?: string) =>
-  `field w-full rounded-lg border px-3 py-2 text-sm placeholder:text-grey-400 focus:outline-none focus:ring-2 transition
+  `field scroll-mt-10 w-full rounded-lg border px-3 py-2 text-sm placeholder:text-grey-400 focus:outline-none focus:ring-2 transition
    bg-grey-50 text-grey-900
    ${error
      ? 'border-red-400 focus:border-red-400 focus:ring-red-400/20'
@@ -253,7 +263,8 @@ function Field({ label, error, children }: { label: string; error?: string; chil
         {label}
       </span>
       {children}
-      {error && <p className="mt-1 text-xs text-red-500">{error}</p>}
+      {/* an alert, so it is read out even when focus was already here */}
+      {error && <p role="alert" className="mt-1.5 text-[13px] text-red-700">{error}</p>}
     </label>
   )
 }
@@ -292,7 +303,6 @@ function CopyEmail() {
         type="button"
         onClick={copy}
         data-track="copy-email"
-        aria-label={`Copy email address ${EMAIL}`}
         className={CHANNEL_ROW}
       >
         <ChannelBody
@@ -352,11 +362,10 @@ function ChannelLink({ href, name, value, event, icon }: { href: string; name: s
       href={href}
       target="_blank"
       rel="noreferrer"
-      aria-label={`${name} profile ${value}, opens in a new tab`}
       data-track={event}
       className={CHANNEL_ROW}
     >
-      <ChannelBody icon={icon} name={name} value={value} action={<OpenIcon />} />
+      <ChannelBody icon={icon} name={name} value={value} action={<><OpenIcon /><span className="sr-only">opens in a new tab</span></>} />
     </a>
   )
 }

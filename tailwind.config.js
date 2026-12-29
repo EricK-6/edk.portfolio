@@ -80,7 +80,7 @@ export default {
         },
       },
       animation: {
-        'fade-in': 'fadeIn 0.8s ease-out forwards',
+        'fade-in': 'fadeIn 0.15s ease-out forwards',
       },
       keyframes: {
         fadeIn: {

@@ -2,6 +2,7 @@ import { Fragment, useEffect, useRef, useState, type ReactNode, type RefObject }
 import { createPortal } from 'react-dom'
 import Section from './Section'
 import RankFigure from './RankFigure'
+import Chevron from './Chevron'
 import { useOnScreen } from '../useOnScreen'
 import { emphasise } from './emphasise'
 import { byRecent, PROJECTS, type BuildLogEntry, type Project, type ProjectDocument, type ProjectLink } from '../content'
@@ -146,7 +147,7 @@ function UniRow({ project }: { project: Project }) {
       id={slug}
       onMouseEnter={() => setHover(true)}
       onMouseLeave={() => setHover(false)}
-      className={`relative scroll-mt-28 py-6 sm:py-7 ${DIM} ${dimmed ? 'opacity-30' : ''}`}
+      className={`relative ${PROJECT_ANCHOR} py-6 sm:py-7 ${DIM} ${dimmed ? 'opacity-30' : ''}`}
     >
       <div
         onClick={has ? () => setOpen((o) => !o) : undefined}
@@ -184,7 +185,9 @@ function UniRow({ project }: { project: Project }) {
           {(links.length > 0 || (documents?.length ?? 0) > 0) && (
             <ProjectLinks slug={slug} links={links} documents={documents} />
           )}
-          {has && <DetailsButton slug={slug} open={open} onClick={() => setOpen((o) => !o)} />}
+          {/* pulled out by its own padding, so the word starts, or the
+              chevron ends, on the column's edge */}
+          {has && <DetailsButton slug={slug} open={open} onClick={() => setOpen((o) => !o)} className="first:-ml-2 lg:-mr-2 lg:first:ml-0" />}
         </div>
       </div>
 
@@ -231,7 +234,7 @@ const SHELVES: { id: ShelfId; label: string; title: string; blurb: string; dot: 
     id: 'self',
     label: 'Self-initiated',
     title: 'Self-initiated',
-    blurb: 'Taken on outside any course, each with a build log of how it went.',
+    blurb: 'Taken on outside any course, most with a build log of how it went.',
     dot: 'bg-accent-light',
   },
   {
@@ -247,9 +250,15 @@ const SHELVES: { id: ShelfId; label: string; title: string; blurb: string; dot: 
 // section or a project, so the switcher scrolls to these instead of linking.
 const shelfAnchor = (id: ShelfId) => `shelf-${id}`
 
+// Where a link to a project stops: clear of the switcher, and close enough
+// that nothing above the project shows between the two. Below md the switcher
+// is a row taller while a tech is picked.
+const PROJECT_ANCHOR = 'scroll-mt-24 md:scroll-mt-16'
+
 // How far down the viewport a shelf's top has to pass before the switcher
-// calls it the one being read: under the navbar and the switcher itself.
-const SPY_LINE = 160
+// calls it the one being read: under the navbar and the switcher itself, and
+// just past where a press on the switcher stops it (scroll-mt on Shelf).
+const SPY_LINE = 176
 
 // Which shelf the reader is in, for the switcher to light. The last shelf
 // whose top has gone under the line wins; above the first, the first.
@@ -287,9 +296,9 @@ function useActiveShelf(ids: ShelfId[]) {
 // last shelf ends and never rides over Skills.
 //
 // While a tech is picked (a tag, or a skill in Skills) the counts become the
-// projects that use it, and a dark chip under the pill says so and puts it
-// down: the one loud thing in the section, because it is the one state the
-// reader has to be able to leave. Escape puts it down too.
+// projects that use it, and a dark chip beside the pill (under it below md)
+// says so and puts it down: the one loud thing in the section, because it is
+// the one state the reader has to be able to leave. Escape puts it down too.
 function ShelfSwitcher() {
   const filter = useTechFilter()
   const matched = filter ? projectsUsing(filter.techs) : null
@@ -307,13 +316,12 @@ function ShelfSwitcher() {
   }, [filter])
 
   return (
-    // pointer-events: the bar is as wide as the page, but only the pill and
-    // the chip should catch a click; the cards under its empty sides should not.
-    // On a phone the pill is the full width, so cards scrolling past showed
-    // round it and under it: there the bar is a band of paper flush under the
-    // navbar instead, edge to edge, and what scrolls beneath it is hidden.
-    <nav aria-label="Project shelves" className="screen-only pointer-events-none sticky top-16 z-30 -mx-6 mb-10 flex flex-col items-center gap-2 border-b border-grey-200/70 bg-page/95 px-6 py-2 backdrop-blur-md sm:top-[4.75rem] sm:mx-0 sm:mb-12 sm:border-0 sm:bg-transparent sm:p-0 sm:backdrop-blur-none">
-      <div className="pointer-events-auto flex w-full max-w-md flex-wrap items-center justify-center gap-1 rounded-full border border-grey-200 bg-page/85 p-1 shadow-[0_6px_20px_-12px_rgb(28_25_23/0.25)] backdrop-blur-xl sm:w-auto sm:max-w-none">
+    // A band of paper flush under the navbar, so what scrolls beneath the pill
+    // is hidden, with a short fade at its foot rather than a rule: a rule would
+    // stop at the column's edge, under the navbar's, which does not. The pill
+    // used to float on its own from sm up, on top of whatever line was passing.
+    <nav aria-label="Project shelves" className="screen-only sticky top-16 z-30 -mx-6 mb-10 flex flex-col items-center gap-2 bg-page px-6 py-2 after:pointer-events-none after:absolute after:inset-x-0 after:top-full after:h-5 after:bg-gradient-to-b after:from-page sm:-mx-8 sm:mb-12 sm:px-8 md:flex-row">
+      <div className="flex w-full max-w-md flex-wrap items-center justify-center gap-1 rounded-full border border-grey-200 bg-page/85 p-1 shadow-[0_6px_20px_-12px_rgb(28_25_23/0.25)] sm:w-auto sm:max-w-none">
         {shown.map((s) => {
           const on = s.id === active
           const count = matched ? matched.filter((p) => p.shelf === s.id).length : SHELVED[s.id].length
@@ -336,7 +344,7 @@ function ShelfSwitcher() {
           )
         })}
       </div>
-      <div aria-live="polite" className="pointer-events-auto">
+      <div aria-live="polite">
         {filter && matched && (
           <button
             type="button"
@@ -367,10 +375,10 @@ function ShelfSwitcher() {
 function Shelf({ id, rule = true, children }: { id: ShelfId; rule?: boolean; children: ReactNode }) {
   const s = SHELVES.find((x) => x.id === id)!
   return (
-    <section id={shelfAnchor(id)} aria-labelledby={`${shelfAnchor(id)}-title`} className="scroll-mt-12">
+    <section id={shelfAnchor(id)} aria-labelledby={`${shelfAnchor(id)}-title`} className="scroll-mt-20">
       <header className={`mb-8 sm:mb-10 ${rule ? 'border-b border-grey-200 pb-5' : ''}`}>
         <div className="min-w-0">
-          <h3 id={`${shelfAnchor(id)}-title`} className="flex items-center gap-3 font-display text-[1.375rem] font-medium leading-tight tracking-tight text-grey-900 [overflow-wrap:anywhere] sm:text-[1.5rem]">
+          <h3 id={`${shelfAnchor(id)}-title`} className="flex items-center gap-3 font-display text-2xl font-medium leading-tight tracking-tight text-grey-900 [overflow-wrap:anywhere] sm:text-[1.75rem]">
             <span aria-hidden="true" className={`h-2.5 w-2.5 flex-none rounded-full ${s.dot}`} />
             {s.title}
           </h3>
@@ -485,7 +493,9 @@ export default function Projects() {
         <div className="space-y-20 sm:space-y-28">
           {awarded.length > 0 && (
             <Shelf id="awarded">
-              <div className="space-y-6 sm:space-y-8">
+              {/* further apart than a picture is from its own text, or the
+                  two rows read as one block */}
+              <div className="space-y-14 lg:space-y-20">
                 {awarded.map((p, i) => (
                   <FeatureRow key={p.title} project={p} reverse={i % 2 === 1} />
                 ))}
@@ -671,7 +681,7 @@ function FeatureRow({ project, reverse }: { project: Project; reverse: boolean }
     // text column pushes its stack and links to the bottom.
     // the id is the project's anchor: erickk.cloud/#spottern (and /spottern,
     // via 404.html) lands here
-    <article id={project.slug} className={`scroll-mt-28 ${DIM} ${dimmed ? 'opacity-30' : ''}`}>
+    <article id={project.slug} className={`${PROJECT_ANCHOR} ${DIM} ${dimmed ? 'opacity-30' : ''}`}>
       <div className="grid gap-7 md:grid-cols-[1.1fr_1fr] md:gap-10 lg:gap-12">
         {/* items-center: a clip that keeps its own shape sits level with the
             middle of the text beside it */}
@@ -683,7 +693,7 @@ function FeatureRow({ project, reverse }: { project: Project; reverse: boolean }
           </ProjectMedia>
         </div>
 
-        <div className={`flex flex-col md:py-2 ${reverse ? 'md:order-1' : ''}`}>
+        <div className={`flex flex-col ${reverse ? 'md:order-1' : ''}`}>
           {rank ? (
             <div className="flex items-end gap-4">
               <RankFigure value={rank} />
@@ -747,9 +757,7 @@ function DetailsButton({ slug, open, onClick, className = '' }: { slug: string; 
       className={`tap-44 inline-flex min-h-8 items-center gap-1.5 rounded-lg px-2 text-[13px] font-medium text-grey-600 transition-colors hover:bg-grey-100 hover:text-grey-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ${className}`}
     >
       Details
-      <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={`transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${open ? 'rotate-180' : ''}`}>
-        <path d="m6 9 6 6 6-6" />
-      </svg>
+      <Chevron open={open} />
     </button>
   )
 }
@@ -779,7 +787,7 @@ function ProjectCard({ project, shape, logOpen, setLogOpen }: { project: Project
   const caption = [kind, shelfTag(tag), dateOf(project)].filter(Boolean).join(' · ')
 
   return (
-    <article id={slug} className={`flex scroll-mt-28 flex-col md:row-span-3 md:grid md:grid-rows-subgrid ${DIM} ${dimmed ? 'opacity-30' : ''}`}>
+    <article id={slug} className={`flex ${PROJECT_ANCHOR} flex-col md:row-span-3 md:grid md:grid-rows-subgrid ${DIM} ${dimmed ? 'opacity-30' : ''}`}>
       <div
         onClick={has ? () => setOpen((o) => !o) : undefined}
         className={`group/card flex flex-col ${has ? 'cursor-pointer' : ''}`}
@@ -809,9 +817,10 @@ function ProjectCard({ project, shape, logOpen, setLogOpen }: { project: Project
           )}
 
           {/* Not on a phone, where every card's tags made the shelf a
-              screen longer; the details still list the whole stack. */}
+              screen longer; the details still list the whole stack. A card
+              with no details has nowhere else to say it, so it keeps them. */}
           {all.length > 0 && (
-            <div className="mt-4 hidden flex-wrap gap-1.5 sm:flex">
+            <div className={`mt-4 flex-wrap gap-1.5 ${has ? 'hidden sm:flex' : 'flex'}`}>
               {shown.map((t) => <TechTag key={t} tech={t} />)}
               {all.length > shown.length && (
                 <span className="self-center text-xs text-grey-400">+{all.length - shown.length}</span>
@@ -826,7 +835,8 @@ function ProjectCard({ project, shape, logOpen, setLogOpen }: { project: Project
       {(has || log || links?.length > 0 || (documents?.length ?? 0) > 0) && (
         <div className="mt-5 flex flex-wrap items-center gap-1.5">
           <ProjectLinks slug={slug} links={links} documents={documents} log={log} logOpen={logOpen} onToggleLog={() => setLogOpen(!logOpen)} />
-          {has && <DetailsButton slug={slug} open={open} onClick={() => setOpen((o) => !o)} className="ml-auto" />}
+          {/* -mr-2: its padding out, so the chevron ends on the picture's edge */}
+          {has && <DetailsButton slug={slug} open={open} onClick={() => setOpen((o) => !o)} className="-mr-2 ml-auto" />}
         </div>
       )}
 
@@ -1196,7 +1206,7 @@ function BuildLog({ project, onClose }: { project: Project; onClose: () => void 
 function LogPanel({ project, open, onClose, className = '' }: { project: Project; open: boolean; onClose: () => void; className?: string }) {
   if (!project.log) return null
   return (
-    <div id={`${project.slug}-log`} hidden={!open} className={`scroll-mt-28 ${className}`}>
+    <div id={`${project.slug}-log`} hidden={!open} className={`${PROJECT_ANCHOR} ${className}`}>
       {open && <BuildLog project={project} onClose={onClose} />}
     </div>
   )

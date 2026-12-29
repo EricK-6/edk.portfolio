@@ -411,7 +411,6 @@ export default function Ride() {
 
             <p className="ride-degree lift-in" style={{ animationDelay: '320ms' }}>
               <span>BE(Hons) Computer Systems Engineering</span>
-              <span aria-hidden="true" className="ride-dot"> · </span>
               <span>University of Auckland</span>
             </p>
           </div>
@@ -477,7 +476,7 @@ export default function Ride() {
 
         {!riding && (
           <div className="ride-cue">
-            <a href="#stack" aria-label="Continue to the stack" className="explore-cue tap-44">
+            <a href="#stack" aria-label="Explore the stack" className="explore-cue tap-44">
               <span className="explore-mouse" aria-hidden="true">
                 <span className="explore-wheel" />
               </span>
