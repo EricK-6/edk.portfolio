@@ -903,7 +903,7 @@ export const EXPERIENCE: {
     floor: 5,
     role: 'Data Engineer Intern',
     org: 'Mercury NZ',
-    detail: 'Digital Services Department',
+    detail: 'Data Platform Engineering Team',
     period: 'Nov 2026 - Present',
     image: './mercury.jpg',
     bullets: [
