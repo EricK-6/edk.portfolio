@@ -472,7 +472,7 @@ export const PROJECTS: Project[] = [
       'Combined RAG over **ChromaDB** with exact git search, using a graph of **4,600 links** between commits, PRs and issues, to lift a 12 question benchmark from **5 to 12 correct** and cite the right source on **7 of 8 held out questions**.',
       'Served the agent beyond the terminal, using an **MCP server with 4 tools**, a streaming **FastAPI** chat and **n8n** workflows, to answer inside Claude Code and Cursor from an index refreshed **every 15 minutes**.',
     ],
-    tech: ['LangChain', 'LangGraph', 'Ollama', 'ChromaDB', 'MCP', 'n8n', 'FastAPI'],
+    tech: ['LangChain', 'LangGraph', 'Ollama', 'RAG', 'ChromaDB', 'MCP', 'n8n', 'FastAPI'],
     image: './bllame.webp', // also the video's poster: the finished, cited answer
     video: './bllame.mp4', // a real run in Terminal, asking when the site moved to TypeScript
     focus: 'left center', // the narrow frame crops the sides; terminal lines start on the left
@@ -1015,7 +1015,7 @@ export const STACK: Floor[] = [
     level: 4,
     id: 'software',
     name: 'Software',
-    title: 'Software people actually use.',
+    title: 'Software you can try yourself.',
     body: 'An agent that explains why code changed, citing the commits behind it, and a browser app that turns hand signs into speech. Plus Android, desktop and web apps.',
     tools: ['Python', 'LangGraph', 'PyTorch', 'JavaScript', 'React'],
     lead: 'bllame',

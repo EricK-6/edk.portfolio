@@ -62,10 +62,12 @@ const KINDS: Record<string, string> = {
   backend: 'Backend',
 }
 
-// The self-initiated shelf in reading order, two to a row: PULSE and Fivean,
-// bLLaMe and KEB, V&S and SLOTLY, this site and Saltlight. A project not
-// listed here still shows, after these, newest first.
-const SELF_ORDER = ['sentiment-pulse', 'fivean', 'bllame', 'keb-web-design', 'vibe-and-stack', 'slotly', 'personal-portfolio', 'saltlight']
+// The self-initiated shelf in reading order, two to a row: PULSE and bLLaMe,
+// Fivean and SLOTLY, V&S and Saltlight, this site and KEB. The strongest
+// engineering is in the first two rows, and SLOTLY has a wide place because
+// its picture is terminal text. A project not listed here still shows, after
+// these, newest first.
+const SELF_ORDER = ['sentiment-pulse', 'bllame', 'fivean', 'slotly', 'vibe-and-stack', 'saltlight', 'personal-portfolio', 'keb-web-design']
 const selfRank = (p: Project) => {
   const i = SELF_ORDER.indexOf(p.slug)
   return i === -1 ? SELF_ORDER.length : i
