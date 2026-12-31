@@ -1047,13 +1047,19 @@ export const floorCode = (level: number) => `L${level}`
 
 // --- skills ------------------------------------------------------------------
 
-// Five groups, read straight off the two CVs' skills rows.
+// Five groups, read straight off the two CVs' skills rows: the SWE CV's four
+// in its order, then the EEE CV's hardware row.
 export const SKILL_GROUPS = [
   {
     id: 'languages',
     label: 'Languages & Tools',
     // The SWE CV's own first row, then what only the EEE CV's first row has.
     items: ['Python', 'SQL', 'C/C++', 'C#', 'Java', 'JavaScript', 'TypeScript', 'HTML/CSS', 'R', 'Git', 'Unity', 'Android', 'Figma', 'VHDL', 'MIPS Assembly', 'MATLAB', 'Embedded Linux', 'ROS'],
+  },
+  {
+    id: 'frameworks',
+    label: 'Frameworks',
+    items: ['React', 'Next.js', 'Three.js', 'Tailwind CSS', 'Node.js', 'Express', 'FastAPI', 'REST APIs', 'JUnit', 'Spring Boot'],
   },
   {
     id: 'cloud-devops',
@@ -1065,20 +1071,15 @@ export const SKILL_GROUPS = [
     items: ['AWS', 'Lambda', 'DynamoDB', 'S3', 'Bedrock', 'Kinesis', 'Textract', 'Comprehend', 'Docker', 'Terraform', 'GitHub Actions', 'Linux/Bash'],
   },
   {
-    id: 'frameworks',
-    label: 'Frameworks',
-    items: ['React', 'Next.js', 'Three.js', 'Tailwind CSS', 'Node.js', 'Express', 'FastAPI', 'REST APIs', 'JUnit', 'Spring Boot'],
+    id: 'data-ai',
+    label: 'Data & AI',
+    // The SWE CV's own Data & AI row, as it is written there.
+    items: ['Databricks', 'PySpark', 'PostgreSQL', 'PyTorch', 'scikit-learn', 'OpenCV', 'LangGraph', 'LangChain', 'Ollama', 'RAG', 'MCP'],
   },
   {
     id: 'hardware-eda',
     label: 'Hardware Tools',
     items: ['Altium Designer', 'LTSpice', 'Intel Quartus Prime', 'ModelSim', 'PSoC', 'Atmel AVR', 'Proteus', 'AutoCAD'],
-  },
-  {
-    id: 'data-ai',
-    label: 'Data & AI',
-    // The SWE CV's own Data & AI row, as it is written there.
-    items: ['Databricks', 'PySpark', 'PostgreSQL', 'PyTorch', 'scikit-learn', 'OpenCV', 'LangGraph', 'LangChain', 'Ollama', 'RAG', 'MCP'],
   },
 ]
 
