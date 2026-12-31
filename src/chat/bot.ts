@@ -160,7 +160,7 @@ const SKILLS = (() => {
 
 // what people type for a skill, to the key the page uses
 const SKILL_SYNONYMS: Record<string, string> = {
-  reactjs: 'react', postgresql: 'postgres', psql: 'postgres', expressjs: 'express', node: 'nodejs',
+  reactjs: 'react', postgres: 'postgresql', psql: 'postgresql', linux: 'linux/bash', bash: 'linux/bash', expressjs: 'express', node: 'nodejs',
   csharp: 'c#', unity3d: 'unity', js: 'javascript', ts: 'typescript', 'c++': 'c/c++', cpp: 'c/c++', c: 'c/c++',
   html: 'html/css', css: 'html/css', tailwind: 'tailwindcss', sklearn: 'scikitlearn',
   threejs: 'threejs', spring: 'springboot', restapi: 'restapis', restful: 'restapis',
@@ -196,7 +196,7 @@ const RELATED: Record<string, string[]> = {
   'c/c++': ['c', 'embeddedc'],
   embeddedc: ['c'],
   aws: ['lambda', 'textract', 'bedrock', 'dynamodb', 's3', 'amazonsns', 'awssam', 'kinesis', 'comprehend', 'awsamplify'],
-  sql: ['postgres'],
+  sql: ['postgresql'],
 }
 
 const usesSkill = (x: Project, skill: string) => {
@@ -608,7 +608,8 @@ interface Kind {
   pick: (x: Project) => boolean
 }
 
-const AI_TOOLS = new Set([...(SKILL_GROUPS.find((g) => g.id === 'ai-ml')?.items ?? []), 'Bedrock', 'Comprehend', 'TensorFlow.js'].map(SKILL_KEY))
+// the group is Data & AI, and a database alone doesn't make a project AI
+const AI_TOOLS = new Set([...(SKILL_GROUPS.find((g) => g.id === 'data-ai')?.items ?? []).filter((s) => s !== 'PostgreSQL'), 'Bedrock', 'Comprehend', 'TensorFlow.js'].map(SKILL_KEY))
 
 const KINDS: Kind[] = [
   {
@@ -627,7 +628,7 @@ const KINDS: Kind[] = [
   },
   {
     id: 'backend', label: 'backend', words: ['backend', 'back end', 'server', 'database', 'databases', 'api', 'apis'],
-    pick: (x) => x.discipline === 'backend' || x.discipline === 'fullstack' || (x.tech ?? []).some((t) => ['postgres', 'express', 'fastapi', 'springboot', 'dynamodb'].includes(SKILL_KEY(t))),
+    pick: (x) => x.discipline === 'backend' || x.discipline === 'fullstack' || (x.tech ?? []).some((t) => ['postgresql', 'express', 'fastapi', 'springboot', 'dynamodb'].includes(SKILL_KEY(t))),
   },
   { id: 'fullstack', label: 'full-stack', words: ['full stack', 'fullstack'], pick: (x) => x.discipline === 'fullstack' },
   { id: 'mobile', label: 'mobile', words: ['mobile', 'android', 'phone', 'ios'], pick: (x) => (x.tech ?? []).some((t) => /android/i.test(t)) },
@@ -845,7 +846,7 @@ export function respond(raw: string, last: Topic): { reply: Reply; topic: Topic 
   // --- skills
   if (stem(q, ['skill'])) {
     if (kindHit?.id === 'ai') {
-      const g = SKILL_GROUPS.find((x) => x.id === 'ai-ml')!
+      const g = SKILL_GROUPS.find((x) => x.id === 'data-ai')!
       return reply({ intent: 'skills-ai', blocks: [p(`${g.label}: ${g.items.join(', ')}.`)], links: [{ label: 'Skills', href: '#skills' }], chips: ['What AI projects has he done?'] }, last)
     }
     return reply(skills(), last)

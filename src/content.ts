@@ -288,7 +288,7 @@ export const PROJECTS: Project[] = [
       'Wrote **24 integration tests** against a real Postgres, using a 20 request race that exposed a deadlock and **row level locking** that fixed it, to cut failed runs from **5 in 10 to 0 in 20**.',
       'Packaged the API and defined its **AWS infrastructure (VPC, RDS, EC2)**, using a **non root Docker image, Terraform and GitHub Actions**, to test, smoke test and validate all of it in **3 CI jobs** on every push.',
     ],
-    tech: ['SQL', 'Postgres', 'Express', 'Docker', 'Terraform', 'REST APIs', 'GitHub Actions'],
+    tech: ['SQL', 'PostgreSQL', 'Express', 'Docker', 'Terraform', 'REST APIs', 'GitHub Actions'],
     image: './slotly.webp',
     letterbox: '#181820', // a terminal screenshot: shown whole on its own dark, not cropped to 16:10
     links: [
@@ -1051,11 +1051,9 @@ export const floorCode = (level: number) => `L${level}`
 export const SKILL_GROUPS = [
   {
     id: 'languages',
-    label: 'Programming Languages',
-    // The SWE CV's own first row, plus VHDL — that one is a language on the
-    // EEE CV and has nowhere else to sit here. React lives under Frameworks
-    // & Tools instead, which is where the SWE CV files it.
-    items: ['Python', 'C/C++', 'C#', 'Java', 'JavaScript', 'TypeScript', 'Bash', 'HTML/CSS', 'SQL', 'R', 'VHDL', 'MIPS Assembly', 'MATLAB'],
+    label: 'Languages & Tools',
+    // The SWE CV's own first row, then what only the EEE CV's first row has.
+    items: ['Python', 'SQL', 'C/C++', 'C#', 'Java', 'JavaScript', 'TypeScript', 'HTML/CSS', 'R', 'Git', 'Unity', 'Android', 'Figma', 'VHDL', 'MIPS Assembly', 'MATLAB', 'Embedded Linux', 'ROS'],
   },
   {
     id: 'cloud-devops',
@@ -1064,12 +1062,12 @@ export const SKILL_GROUPS = [
     // PDF has no room (Docker, Terraform and GitHub Actions sit here on the CV
     // too). The site names the services the CV's project bullets lean on, and
     // leaves out the plumbing (SNS, SAM, Amplify) so the row stays readable.
-    items: ['AWS', 'Lambda', 'DynamoDB', 'S3', 'Bedrock', 'Kinesis', 'Textract', 'Comprehend', 'Docker', 'Terraform', 'Databricks', 'GitHub Actions'],
+    items: ['AWS', 'Lambda', 'DynamoDB', 'S3', 'Bedrock', 'Kinesis', 'Textract', 'Comprehend', 'Docker', 'Terraform', 'GitHub Actions', 'Linux/Bash'],
   },
   {
-    id: 'frameworks-tools',
-    label: 'Frameworks & Tools',
-    items: ['React', 'Next.js', 'Three.js', 'Tailwind CSS', 'Node.js', 'Express', 'FastAPI', 'Postgres', 'JUnit', 'REST APIs', 'Spring Boot', 'Git', 'Unity', 'Android', 'Figma', 'Embedded Linux', 'ROS'],
+    id: 'frameworks',
+    label: 'Frameworks',
+    items: ['React', 'Next.js', 'Three.js', 'Tailwind CSS', 'Node.js', 'Express', 'FastAPI', 'REST APIs', 'JUnit', 'Spring Boot'],
   },
   {
     id: 'hardware-eda',
@@ -1077,10 +1075,10 @@ export const SKILL_GROUPS = [
     items: ['Altium Designer', 'LTSpice', 'Intel Quartus Prime', 'ModelSim', 'PSoC', 'Atmel AVR', 'Proteus', 'AutoCAD'],
   },
   {
-    id: 'ai-ml',
-    label: 'AI & ML',
-    // The SWE CV's own AI & ML row, as it is written there.
-    items: ['PySpark', 'PyTorch', 'scikit-learn', 'OpenCV', 'MediaPipe', 'LangGraph', 'LangChain', 'Ollama', 'RAG', 'ChromaDB', 'MCP'],
+    id: 'data-ai',
+    label: 'Data & AI',
+    // The SWE CV's own Data & AI row, as it is written there.
+    items: ['Databricks', 'PySpark', 'PostgreSQL', 'PyTorch', 'scikit-learn', 'OpenCV', 'LangGraph', 'LangChain', 'Ollama', 'RAG', 'MCP'],
   },
 ]
 
