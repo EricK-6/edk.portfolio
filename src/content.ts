@@ -1053,8 +1053,8 @@ export const SKILL_GROUPS = [
   {
     id: 'languages',
     label: 'Languages & Tools',
-    // The SWE CV's own first row, then what only the EEE CV's first row has.
-    items: ['Python', 'SQL', 'C/C++', 'C#', 'Java', 'JavaScript', 'TypeScript', 'HTML/CSS', 'R', 'Git', 'Unity', 'Android', 'Figma', 'VHDL', 'MIPS Assembly', 'MATLAB', 'Embedded Linux', 'ROS'],
+    // Both CVs' first rows, the languages first and then the tools.
+    items: ['Python', 'SQL', 'C/C++', 'C#', 'Java', 'JavaScript', 'TypeScript', 'HTML/CSS', 'R', 'VHDL', 'MIPS Assembly', 'MATLAB', 'Git', 'Unity', 'Android', 'Figma', 'Embedded Linux', 'ROS'],
   },
   {
     id: 'frameworks',
