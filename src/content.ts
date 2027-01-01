@@ -1059,7 +1059,7 @@ export const SKILL_GROUPS = [
   {
     id: 'frameworks',
     label: 'Frameworks',
-    items: ['React', 'Next.js', 'Three.js', 'Tailwind CSS', 'Node.js', 'Express', 'FastAPI', 'REST APIs', 'JUnit', 'Spring Boot', 'Hibernate'],
+    items: ['React', 'Next.js', 'Three.js', 'Tailwind CSS', 'Node.js', 'Express', 'FastAPI', 'JUnit', 'Spring Boot', 'Hibernate', 'ASP.NET'],
   },
   {
     id: 'cloud-devops',

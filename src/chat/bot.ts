@@ -161,7 +161,7 @@ const SKILLS = (() => {
 // what people type for a skill, to the key the page uses
 const SKILL_SYNONYMS: Record<string, string> = {
   reactjs: 'react', postgres: 'postgresql', psql: 'postgresql', linux: 'linux/bash', bash: 'linux/bash', expressjs: 'express', node: 'nodejs',
-  csharp: 'c#', unity3d: 'unity', js: 'javascript', ts: 'typescript', 'c++': 'c/c++', cpp: 'c/c++', c: 'c/c++',
+  csharp: 'c#', dotnet: 'aspnet', unity3d: 'unity', js: 'javascript', ts: 'typescript', 'c++': 'c/c++', cpp: 'c/c++', c: 'c/c++',
   html: 'html/css', css: 'html/css', tailwind: 'tailwindcss', sklearn: 'scikitlearn',
   threejs: 'threejs', spring: 'springboot', restapi: 'restapis', restful: 'restapis',
   amazonwebservices: 'aws', githubaction: 'githubactions',
