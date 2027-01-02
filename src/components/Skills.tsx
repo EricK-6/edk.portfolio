@@ -1,7 +1,7 @@
 import Section from './Section'
 import Reveal from './Reveal'
 import { SKILL_GROUPS } from '../content'
-import { projectsUsing, setTechFilter, techsFor, useTechFilter } from '../techFilter'
+import { placesUsing, projectsUsing, setTechFilter, techsFor, toggleTech, useTechFilter } from '../techFilter'
 
 // Five groups, read straight off the two CVs' skills rows (the lists
 // themselves live in content.ts).
@@ -19,15 +19,73 @@ import { projectsUsing, setTechFilter, techsFor, useTechFilter } from '../techFi
 //
 // A skill that a project on the page was built with answers the next
 // question too: pressing it lights those projects up above and takes the
-// reader to the first of them. A skill no project lists (R, JUnit) stays a
-// plain word, so nothing offers a jump that lands nowhere.
+// reader to the first of them. One used in a role or the degree says so in a
+// notice with the logo, and stays put, since those are on other pages. Self
+// study gets the same notice. A skill nothing lists stays a plain word.
 function pick(item: string) {
   const techs = techsFor(item)
   const hits = projectsUsing(techs)
-  if (!hits.length) return
+  if (!hits.length) return toggleTech(item)
   setTechFilter({ label: item, techs })
   // after the fade has started, so the reader lands on the lit work
   requestAnimationFrame(() => document.getElementById(hits[0].slug)?.scrollIntoView({ block: 'start' }))
+}
+
+// The notice: where else the picked skill was used, by logo. It stays until it
+// is closed or another skill is picked. The live region is always there, so a
+// screen reader hears it fill.
+function UsedAt() {
+  const filter = useTechFilter()
+  const places = filter ? placesUsing(filter.techs) : []
+  return (
+    // on a phone it stops short of the chat launcher in the bottom right corner
+    <div aria-live="polite" className="screen-only pointer-events-none fixed bottom-4 left-3 right-[4.5rem] z-30 flex justify-center sm:bottom-6 sm:left-20 sm:right-20">
+      {filter && places.length > 0 && (
+        <div key={filter.label} className="pop pointer-events-auto flex items-start gap-3 rounded-xl border border-grey-200 bg-white p-3 shadow-lg shadow-black/5">
+          <div className="min-w-0">
+            <p className="text-[13px] text-grey-600">
+              <strong className="font-semibold text-grey-900">{filter.label}</strong> {places[0].id === 'self' ? 'was picked up in' : 'was used at'}
+            </p>
+            <ul className="mt-2 flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:gap-x-5">
+              {places.map((p) => (
+                <li key={p.id} className="flex items-center gap-2.5">
+                  {p.logo ? (
+                    <img src={p.logo} alt="" className="h-9 w-9 flex-none rounded-lg bg-white object-contain" />
+                  ) : (
+                    // the easter egg: self study has no logo, so it gets a prompt, and the prompt works
+                    <button
+                      type="button"
+                      onClick={() => window.dispatchEvent(new Event('open-terminal'))}
+                      aria-label="Open the terminal"
+                      data-track="skill-egg-terminal"
+                      className="h-9 w-9 flex-none rounded-lg bg-[#292524] font-mono text-[13px] font-semibold text-[#5eead4] transition-transform hover:scale-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                    >
+                      &gt;_
+                    </button>
+                  )}
+                  <span className="min-w-0 text-[13px] leading-snug">
+                    <span className="block font-medium text-grey-900">{p.name}</span>
+                    <span className={`block text-grey-600 ${p.logo ? '' : 'font-mono text-xs'}`}>{p.detail}</span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <button
+            type="button"
+            onClick={() => setTechFilter(null)}
+            aria-label="Close"
+            data-track="skill-notice-close"
+            className="flex-none rounded-md p-1 text-grey-500 transition-colors hover:text-grey-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+          >
+            <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+              <path d="M18 6 6 18M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+      )}
+    </div>
+  )
 }
 
 export default function Skills() {
@@ -36,7 +94,7 @@ export default function Skills() {
     <Section
       id="skills"
       title="What I work with"
-      subtitle="Pick one to see the projects it was used in."
+      subtitle="Pick one to see where it was used."
       wide
     >
       {/* A row a group, the way the CVs set them: the names down one edge and
@@ -58,16 +116,21 @@ export default function Skills() {
             <ul className="flex flex-wrap gap-1.5">
               {g.items.map((item) => {
                 const chip = 'rounded-md bg-grey-100 px-2.5 py-1 text-sm ring-1 ring-inset ring-grey-200'
-                const n = projectsUsing(techsFor(item)).length
+                const techs = techsFor(item)
+                const n = projectsUsing(techs).length
+                const usedIn = [
+                  ...(n ? [`${n} ${n === 1 ? 'project' : 'projects'}`] : []),
+                  ...placesUsing(techs).map((p) => p.name),
+                ]
                 const on = filter?.label === item
                 return (
                   <li key={item}>
-                    {n > 0 ? (
+                    {usedIn.length > 0 ? (
                       <button
                         type="button"
                         onClick={() => pick(item)}
                         aria-pressed={on}
-                        title={`${n} ${n === 1 ? 'project' : 'projects'} built with ${item}`}
+                        title={`${item}: ${usedIn.join(', ')}`}
                         data-track={`skill-${item}`}
                         className={`${chip} cursor-pointer text-grey-800 transition-colors hover:text-grey-900 hover:ring-grey-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
                           on ? '!bg-accent/10 !text-accent-deep !ring-accent/30' : ''
@@ -85,6 +148,7 @@ export default function Skills() {
           </Reveal>
         ))}
       </div>
+      <UsedAt />
     </Section>
   )
 }

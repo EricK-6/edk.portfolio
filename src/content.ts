@@ -896,6 +896,8 @@ export const EXPERIENCE: {
   detail?: string
   period: string
   image: string
+  // the skills used there, named as on the project cards; Skills reads these
+  tech?: string[]
   bullets: string[]
 }[] = [
   {
@@ -906,6 +908,7 @@ export const EXPERIENCE: {
     detail: 'Data Platform Engineering Team',
     period: 'Nov 2026 - Present',
     image: './mercury.jpg',
+    tech: ['Databricks', 'SQL', 'Python', 'PySpark', 'AWS'],
     bullets: [
       'Working with the data platform squad, using **Databricks on AWS**, to engineer and harden parts of the platform, including access and jobs, and help build a semantic layer for tools like **Databricks Genie**.',
       'Modelling raw data into clean, reusable, well-governed tables alongside data and platform engineers, using **SQL, Python, PySpark, Unity Catalog and Workflows**, to support **self-serve analytics**.',
@@ -919,6 +922,7 @@ export const EXPERIENCE: {
     detail: 'Centre for Automation and Robotic Engineering Science',
     period: 'Jul 2026 - Nov 2026',
     image: './UoA.jpg',
+    tech: ['ROS', 'Python', 'C++'],
     bullets: [
       'Analysed and maintained the **robot soccer system** at UoA’s CARES Lab, working through its camera calibration, **vision processing and decision strategy**, to support its planned migration to a modern framework.',
       'Implemented LiDAR integration and control on a **TurtleBot2**, using **ROS and Python**, to investigate its **navigation algorithms** and build hands-on experience in autonomous systems.',
@@ -931,6 +935,7 @@ export const EXPERIENCE: {
     org: 'Creative Imaginary Lab (ciLab)',
     period: 'Apr 2026 - Nov 2026',
     image: './ciLab.jpg',
+    tech: ['C'],
     bullets: [
       'Taught robotics to **50+ students**, using hands-on **hardware assembly and programming**, to get their robots completing missions.',
       'Supported student development and coached teams, to prepare them for **nationwide robotics competitions**.',
@@ -1083,6 +1088,15 @@ export const SKILL_GROUPS = [
   },
 ]
 
+// Skills learnt outside any project, role or course, each with the line its
+// notice in Skills shows. The last one is a hint: it works in the terminal,
+// which the notice's tile opens.
+export const SELF_STUDY: Record<string, string> = {
+  'Next.js': '404: lecture not found',
+  'ASP.NET': 'await Coffee.BrewAsync();',
+  'Linux/Bash': '$ sudo hire-me',
+}
+
 // --- education ---------------------------------------------------------------
 
 export const DEGREE = {
@@ -1105,6 +1119,8 @@ export const DEGREE = {
     'Software Architecture',
     'AI & Machine Learning',
   ],
+  // skills from the degree that no project or role carries
+  tech: ['R', 'MIPS Assembly', 'Git', 'JUnit', 'Spring Boot', 'Hibernate'],
   logo: './UoA.jpg',
 }
 

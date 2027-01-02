@@ -16,7 +16,7 @@
 // Copy rule, as everywhere on the page: no em or en dashes.
 
 import {
-  CERTS, CLUBS, CLUBS_IN_EXPERIENCE, CLUBS_IN_VOLUNTEERING, DEGREE, EXPERIENCE, EXPERIENCE_SHOWN, HIGHLIGHTS, PROFILE, PROJECTS, RESUMES,
+  CERTS, CLUBS, CLUBS_IN_EXPERIENCE, CLUBS_IN_VOLUNTEERING, DEGREE, EXPERIENCE, EXPERIENCE_SHOWN, HIGHLIGHTS, PROFILE, PROJECTS, RESUMES, SELF_STUDY,
   ROLES, SCHOOL, SKILL_GROUPS, STACK, byRecent, type Project,
 } from '../content'
 
@@ -193,13 +193,13 @@ function findSkill(q: string): string | undefined {
 // a skill the page names one way and the project tags another: "C/C++" in
 // Skills is "C" or "Embedded C" on a card, "AWS" is its services
 const RELATED: Record<string, string[]> = {
-  'c/c++': ['c', 'embeddedc'],
+  'c/c++': ['c', 'c++', 'embeddedc'],
   embeddedc: ['c'],
   aws: ['lambda', 'textract', 'bedrock', 'dynamodb', 's3', 'amazonsns', 'awssam', 'kinesis', 'comprehend', 'awsamplify'],
   sql: ['postgresql'],
 }
 
-const usesSkill = (x: Project, skill: string) => {
+const usesSkill = (x: { tech?: string[] }, skill: string) => {
   const keys = [SKILL_KEY(skill), ...(RELATED[SKILL_KEY(skill)] ?? [])]
   return (x.tech ?? []).some((t) => keys.includes(SKILL_KEY(t)))
 }
@@ -485,12 +485,14 @@ function skill(name: string): Reply {
   const used = PROJECTS.filter((x) => usesSkill(x, name)).sort(byRecent)
   const said = new RegExp(`(^|[^a-z0-9])${name.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')}([^a-z0-9]|$)`, 'i')
   // Unity Catalog is a Databricks product, not the Unity engine
-  const atWork = EXPERIENCE.filter((j) => j.bullets.some((b) => said.test(strip(b).replace('Unity Catalog', ''))))
+  const atWork = EXPERIENCE.filter((j) => usesSkill(j, name) || j.bullets.some((b) => said.test(strip(b).replace('Unity Catalog', ''))))
   const blocks: Block[] = [
     p(group ? `Yes, ${name} is in his ${group.label} skills.` : `Yes, he has used ${name} in his projects.`),
   ]
   if (used.length) blocks.push(p(`He used it in ${list(used.map((x) => x.title))}.`))
   if (atWork.length) blocks.push(p(`It also comes up in his work at ${list(atWork.map((j) => j.org))}.`))
+  if (usesSkill(DEGREE, name)) blocks.push(p(`He used it in his degree at the ${DEGREE.school}.`))
+  if (name in SELF_STUDY) blocks.push(p('He picked it up through self study.'))
   return {
     intent: 'skill',
     blocks,

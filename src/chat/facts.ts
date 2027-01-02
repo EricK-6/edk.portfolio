@@ -10,7 +10,7 @@
 
 import {
   CERTS, CLUBS_IN_VOLUNTEERING, DEGREE, EXPERIENCE_SHOWN, HIGHLIGHTS, PROFILE, PROJECTS, RESUMES,
-  ROLES, SCHOOL, SKILL_GROUPS, byRecent,
+  ROLES, SCHOOL, SELF_STUDY, SKILL_GROUPS, byRecent,
 } from '../content'
 
 const clean = (s: string) => s.replace(/\*\*/g, '').replace(/\s+/g, ' ').trim()
@@ -29,12 +29,13 @@ export function factSheet(): string {
   line('# Education')
   line(`${DEGREE.award}, ${DEGREE.school}, ${DEGREE.period}. Concentrations: ${DEGREE.concentrations}.`)
   if ('coursework' in DEGREE) line(`Coursework: ${join(DEGREE.coursework as string[], ', ')}.`)
+  line(`Used in the degree: ${join(DEGREE.tech, ', ')}.`)
   line(`${SCHOOL.award}, ${SCHOOL.school}, ${SCHOOL.period}. ${SCHOOL.note}.`)
 
   line()
   line('# Experience (newest first)')
   for (const j of EXPERIENCE_SHOWN) {
-    line(`- ${j.role}, ${j.org}${j.detail ? ` (${j.detail})` : ''}, ${j.period}: ${join(j.bullets, ' ')}`)
+    line(`- ${j.role}, ${j.org}${j.detail ? ` (${j.detail})` : ''}, ${j.period}: ${join(j.bullets, ' ')}${'tech' in j && j.tech ? ` Tech: ${join(j.tech, ', ')}.` : ''}`)
   }
 
   line()
@@ -57,6 +58,7 @@ export function factSheet(): string {
   line()
   line('# Skills')
   for (const g of SKILL_GROUPS) line(`${g.label}: ${g.items.join(', ')}.`)
+  line(`Learnt through self study: ${Object.keys(SELF_STUDY).join(', ')}.`)
 
   line()
   line('# Certifications')

@@ -37,7 +37,8 @@ function TechTag({ tech }: { tech: string }) {
 // is hidden: the work around it stays where it was, just quieter.
 function useDimmed(project: Project) {
   const filter = useTechFilter()
-  return filter !== null && !uses(project, filter.techs)
+  // a skill only a role or the degree used has no project to light, so none fade
+  return filter !== null && !uses(project, filter.techs) && projectsUsing(filter.techs).length > 0
 }
 const DIM = 'transition-opacity duration-300'
 const IGNORE = () => {}
@@ -303,7 +304,8 @@ function useActiveShelf(ids: ShelfId[]) {
 // the one state the reader has to be able to leave. Escape puts it down too.
 function ShelfSwitcher() {
   const filter = useTechFilter()
-  const matched = filter ? projectsUsing(filter.techs) : null
+  const hits = filter ? projectsUsing(filter.techs) : []
+  const matched = hits.length ? hits : null
   const shown = SHELVES.filter((s) => SHELVED[s.id].length > 0)
   const active = useActiveShelf(shown.map((s) => s.id))
 
