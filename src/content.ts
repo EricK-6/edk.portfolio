@@ -784,7 +784,7 @@ export const PROJECTS: Project[] = [
       'Built a desktop analytics app, using **PyQt6, pandas and Matplotlib** on **52,000+ records** from **3 business units**, to replace a manual Excel workflow and cut reporting from a full day to **under 30 seconds**.',
       "Added **3 forecasting models**, using **scikit-learn** regression and a **NumPy** build of Holt's Exponential Smoothing on **36 months of data**, to project revenue, cost and margin up to **9 months ahead**, scored by MAE and RMSE.",
     ],
-    tech: ['Python', 'PyQt6', 'Pandas', 'Matplotlib', 'scikit-learn', 'NumPy'],
+    tech: ['Python', 'PyQt', 'Pandas', 'Matplotlib', 'Scikit-Learn', 'NumPy'],
     image: './roastworks.webp',
     // Coursework repo, private university org: see Smart Energy Monitor.
     links: [],
@@ -807,7 +807,7 @@ export const PROJECTS: Project[] = [
       'Built the **recipe details screen** in **Java**, using **Firebase Firestore** and an image slider that advances every **3 seconds**, to show ingredients, steps and **4 nutrition metrics** for each meal in one place.',
       'Added **user reviews** to that screen, using **Firestore** to store them and **SharedPreferences** to remember which ones a phone wrote, to let people post a review and delete their own.',
     ],
-    tech: ['Java', 'Android', 'XML', 'Figma', 'Firebase Firestore'],
+    tech: ['Java', 'Android', 'XML', 'Figma', 'Firebase'],
     image: './MealHub.webp',
     // Coursework repo, private university org: see Smart Energy Monitor.
     links: [],
@@ -830,7 +830,7 @@ export const PROJECTS: Project[] = [
       'Trained a traffic sign classifier on **625 self collected images**, using a **scikit-learn SVM** tuned with GridSearchCV, to reach **99.6% cross validation accuracy** and **97.0% on unseen recordings**.',
       'Deployed it on a **Raspberry Pi 5** robot over SSH, using **Python on Linux** and a vote over the **last 5 frames**, to handle all **5 signs** correctly on full laps of **both test tracks**.',
     ],
-    tech: ['Python', 'OpenCV', 'scikit-learn', 'NumPy', 'Embedded Linux'],
+    tech: ['Python', 'OpenCV', 'Scikit-Learn', 'NumPy', 'Embedded Linux'],
     image: './jetbot.webp', // also the video's poster
     video: './jetbot.mp4',
     // landscape clip: the robot sits just left of centre, low in the frame
@@ -1013,7 +1013,7 @@ export const STACK: Floor[] = [
     name: 'Robotics',
     title: 'Machines that sense, plan and move.',
     body: 'A traffic sign classifier steering a robot in real time, BFS path planning through a projected maze, and LiDAR navigation on a TurtleBot2 in ROS.',
-    tools: ['ROS', 'OpenCV', 'scikit-learn', 'Embedded Linux'],
+    tools: ['ROS', 'OpenCV', 'Scikit-Learn', 'Embedded Linux'],
     lead: 'embedded-vision-jetbot',
   },
   {
@@ -1069,17 +1069,15 @@ export const SKILL_GROUPS = [
   {
     id: 'cloud-devops',
     label: 'Cloud & DevOps',
-    // The CV collapses the AWS services to the word "AWS" because a one-page
-    // PDF has no room (Docker, Terraform and GitHub Actions sit here on the CV
-    // too). The site names the services the CV's project bullets lean on, and
-    // leaves out the plumbing (SNS, SAM, Amplify) so the row stays readable.
-    items: ['AWS', 'Lambda', 'DynamoDB', 'S3', 'Bedrock', 'Kinesis', 'Textract', 'Comprehend', 'Docker', 'Terraform', 'GitHub Actions', 'Linux/Bash'],
+    // The SWE CV's own row, with the AWS services it puts in brackets set out
+    // one by one. The rest (Textract, Comprehend, SAM) stay on the cards.
+    items: ['AWS', 'Lambda', 'DynamoDB', 'S3', 'Bedrock', 'Kinesis', 'Docker', 'Terraform', 'GitHub Actions', 'Linux/Bash'],
   },
   {
     id: 'data-ai',
     label: 'Data & AI',
     // The SWE CV's own Data & AI row, as it is written there.
-    items: ['Databricks', 'PySpark', 'PostgreSQL', 'PyTorch', 'scikit-learn', 'OpenCV', 'LangGraph', 'LangChain', 'Ollama', 'RAG', 'MCP'],
+    items: ['Databricks', 'PySpark', 'PostgreSQL', 'PyTorch', 'Scikit-Learn', 'OpenCV', 'LangGraph', 'LangChain', 'Ollama', 'RAG', 'MCP'],
   },
   {
     id: 'hardware-eda',
